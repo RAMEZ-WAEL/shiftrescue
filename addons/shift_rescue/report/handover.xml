@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_handover" model="ir.actions.report">
+        <field name="name">Recovery handover</field>
+        <field name="model">shift.rescue.scenario</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">shift_rescue.report_handover</field>
+        <field name="report_file">shift_rescue.report_handover</field>
+        <field name="print_report_name">'Recovery handover %s' % object.name.replace('/', '-')</field>
+        <field name="paperformat_id" ref="base.paperformat_euro"/>
+        <field name="group_ids" eval="[(6, 0, [ref('shift_rescue.group_viewer')])]"/>
+        <field name="binding_model_id" ref="model_shift_rescue_scenario"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_handover">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <t t-call="shift_rescue.report_handover_page"/>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- A slot, with its date only when the plan covers more than one day. -->
+    <template id="report_handover_slot">
+        <span t-out="slot_center"/>,
+        <span style="white-space: nowrap;"><span t-out="slot_start" t-options="moment"/><span class="to">to</span><span t-out="slot_end" t-options="moment"/></span>
+    </template>
+
+    <template id="report_handover_page">
+        <!-- get_workspace checks the reader's access and returns stored values only. -->
+        <t t-set="data" t-value="doc.get_workspace()"/>
+        <t t-set="scenario" t-value="data['scenario']"/>
+        <t t-set="run" t-value="data['run'] or {}"/>
+        <!-- Before the first comparison there is no stored zone, so ask the stations. -->
+        <t t-set="zones" t-value="doc.sudo().line_ids.workorder_id.workcenter_id.resource_calendar_id.mapped('tz') or ['UTC']"/>
+        <t t-set="zone" t-value="run.get('tz') or zones[0]"/>
+        <t t-set="full" t-value="{'widget': 'datetime', 'tz_name': zone, 'format': 'EEE d MMM y, HH:mm'}"/>
+        <t t-set="days" t-value="{row['start'][:10] for row in run.get('operations') or data['lines'] if row['start']}"/>
+        <t t-set="moment" t-value="dict(full, format='HH:mm' if len(days) == 1 else 'EEE d MMM, HH:mm')"/>
+        <t t-set="plan" t-value="([c for c in run.get('candidates', []) if c['id'] == data['selected_candidate_id']] or [{}])[0]"/>
+        <t t-set="slots" t-value="plan.get('slots') or {}"/>
+        <t t-set="centers" t-value="{row['key']: row['name'] for row in run.get('centers', [])}"/>
+        <t t-set="applied" t-value="scenario['state'] == 'applied'"/>
+        <!-- After an apply, show the slots that were read back from Odoo. -->
+        <t t-set="stored" t-value="{row['key']: row['final'] for row in data['result']['operations']} if applied else {}"/>
+
+        <div class="page o_shift_rescue_handover">
+            <style>
+                .o_shift_rescue_handover { font-size: 12px; }
+                .o_shift_rescue_handover h2 { font-size: 20px; margin: 0 0 8px; }
+                .o_shift_rescue_handover h3 { font-size: 14px; margin: 16px 0 4px; }
+                .o_shift_rescue_handover table { width: 100%; border-collapse: collapse; border: 0 !important; }
+                .o_shift_rescue_handover thead { display: table-header-group; }
+                .o_shift_rescue_handover tr { page-break-inside: avoid; }
+                .o_shift_rescue_handover th, .o_shift_rescue_handover td {
+                    padding: 3px 6px; text-align: left; vertical-align: top;
+                    border: 0 !important; border-bottom: 1px solid #ced4da !important; word-wrap: break-word; }
+                .o_shift_rescue_handover .facts th { width: 20%; font-weight: normal; color: #495057; }
+                .o_shift_rescue_handover .status { border: 2px solid #212529; padding: 6px 10px; margin: 0 0 10px; }
+                /* The PDF engine drops spaces between inline elements. */
+                .o_shift_rescue_handover .to { padding: 0 4px; }
+                .o_shift_rescue_handover .status strong { padding-right: 4px; }
+                .o_shift_rescue_handover .slots { table-layout: fixed; }
+            </style>
+            <h2>Recovery handover <span t-out="scenario['name']"/></h2>
+            <div class="status">
+                <t t-if="applied"><strong>Applied to Odoo.</strong> The new slots below were read back after saving.</t>
+                <t t-else="">
+                    <strong>Not applied.</strong> This plan has not changed the schedule in Odoo.
+                    Status: <span t-out="scenario['state_label']"/>.
+                    <div t-if="scenario['decision_note']" t-out="scenario['decision_note']"/>
+                </t>
+            </div>
+
+            <table class="facts">
+                <tr><th>Company</th><td t-out="scenario['company']"/></tr>
+                <tr><th>Outage</th>
+                    <td>
+                        <t t-if="scenario['outage']">
+                            <span t-out="scenario['outage']['center']"/>,
+                            <span t-out="scenario['outage']['start']" t-options="full"/><span class="to">to</span><span t-out="scenario['outage']['end']" t-options="full"/>
+                        </t>
+                        <t t-else="">None</t>
+                    </td></tr>
+                <tr t-if="scenario['reason']"><th>Reason</th><td t-out="scenario['reason']"/></tr>
+                <tr><th>Proposed</th>
+                    <td><t t-if="scenario['submitted_by']"><span t-out="scenario['submitted_by']"/>,
+                        <span t-out="scenario['submitted_at']" t-options="full"/></t><t t-else="">Not yet</t></td></tr>
+                <tr><th>Approved</th>
+                    <td><t t-if="scenario['approved_by']"><span t-out="scenario['approved_by']"/>,
+                        <span t-out="scenario['approved_at']" t-options="full"/></t><t t-else="">Not approved</t></td></tr>
+                <tr><th>Applied</th>
+                    <td><t t-if="scenario['applied_by']"><span t-out="scenario['applied_by']"/>,
+                        <span t-out="scenario['applied_at']" t-options="full"/></t><t t-else="">Not applied</t></td></tr>
+                <tr t-if="slots"><th>Plan</th>
+                    <td><span t-out="plan['name']"/>:
+                        <span t-out="plan['changes']"/> of <span t-out="len(slots)"/> operations changed,
+                        <span t-out="plan['late_orders']"/> of <span t-out="len(run['orders'])"/> orders late,
+                        <span t-out="plan['late_minutes']"/> minutes late in total.
+                        <t t-if="plan['kind'] == 'search'">Search status: <span t-out="plan['status_label']"/>.</t>
+                        <t t-else="">This is a fixed comparison policy, not a search result.</t></td></tr>
+                <tr t-if="run"><th>Input version</th>
+                    <td><span t-out="run['input_version']"/>, captured
+                        <span t-out="run['captured_at']" t-options="full"/></td></tr>
+                <tr><th>Timezone of all times</th><td t-out="zone"/></tr>
+            </table>
+
+            <t t-if="run">
+                <h3>Orders</h3>
+                <table class="orders">
+                    <thead><tr><th>Order</th><th>Product</th><th>Due</th><th>Planned finish</th><th>Result</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="run['orders']" t-as="order">
+                            <t t-set="outcome" t-value="(plan.get('orders') or {}).get(order['key'])"/>
+                            <td t-out="order['name']"/>
+                            <td t-out="order['product']"/>
+                            <td><span t-out="order['due']" t-options="full"/></td>
+                            <td><span t-if="outcome" t-out="outcome['finish']" t-options="full"/><t t-else="">No plan</t></td>
+                            <td><t t-if="not outcome">Not known</t>
+                                <strong t-elif="outcome['late_minutes']"><span t-out="outcome['late_minutes']"/> min late</strong>
+                                <t t-else="">On time</t></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </t>
+
+            <h3>Operations</h3>
+            <p t-if="run and not slots">No plan has been proposed yet. These are the original slots.</p>
+            <p t-if="not run">No comparison has been made yet. These are the current slots.</p>
+            <table class="slots">
+                <thead><tr>
+                    <th style="width: 24%;">Operation</th>
+                    <th style="width: 26%;">Original slot</th>
+                    <th t-if="slots" style="width: 26%;">New slot</th>
+                    <th t-if="slots" style="width: 24%;">Why</th>
+                </tr></thead>
+                <tbody>
+                    <t t-if="run">
+                        <tr t-foreach="run['operations']" t-as="op">
+                            <t t-set="slot" t-value="slots.get(op['key'])"/>
+                            <td><span t-out="op['order_name']"/>&#160;<span t-out="op['name']"/></td>
+                            <td><t t-call="shift_rescue.report_handover_slot">
+                                <t t-set="slot_center" t-value="centers.get(op['center'])"/>
+                                <t t-set="slot_start" t-value="op['start']"/>
+                                <t t-set="slot_end" t-value="op['end']"/>
+                            </t></td>
+                            <td t-if="slots">
+                                <t t-if="slot['changed']">
+                                    <strong>Changed:</strong>
+                                    <t t-set="final" t-value="stored.get(op['key']) or dict(slot, center=centers.get(slot['center']))"/>
+                                    <t t-call="shift_rescue.report_handover_slot">
+                                        <t t-set="slot_center" t-value="final['center']"/>
+                                        <t t-set="slot_start" t-value="final['start']"/>
+                                        <t t-set="slot_end" t-value="final['end']"/>
+                                    </t>
+                                </t>
+                                <t t-else="">Same slot</t>
+                            </td>
+                            <td t-if="slots" t-out="slot['reason']"/>
+                        </tr>
+                    </t>
+                    <t t-else="">
+                        <tr t-foreach="data['lines']" t-as="line">
+                            <td t-out="line['name']"/>
+                            <td t-if="line['start'] and line['end']"><t t-call="shift_rescue.report_handover_slot">
+                                <t t-set="slot_center" t-value="line['center']"/>
+                                <t t-set="slot_start" t-value="line['start']"/>
+                                <t t-set="slot_end" t-value="line['end']"/>
+                            </t></td>
+                            <td t-else="">Not planned</td>
+                        </tr>
+                    </t>
+                </tbody>
+            </table>
+        </div>
+    </template>
+</odoo>

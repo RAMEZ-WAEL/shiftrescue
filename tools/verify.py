@@ -1,0 +1,402 @@
+"""Checks behind make lint, unit, test, verify, benchmark, package and rehearse.
+
+A check passes only when the expected tests were discovered and executed. The
+isolated test stack only holds disposable databases.
+"""
+import ast
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import time
+import zipfile
+
+from stack import ADDON, ROOT, STATE, Stack, StackError, addon_digest, say
+
+TEMPLATE = "shiftrescue_template"
+RUFF = "ghcr.io/astral-sh/ruff:0.17.8"
+ACTIONLINT = "rhysd/actionlint:1.7.7"
+
+
+def native_suites():
+    """Map each test file to its classes and test count, read from the source.
+
+    A missing import or a renamed class then shows up as a count mismatch.
+    """
+    suites = {}
+    for path in sorted((ROOT / "addons" / ADDON / "tests").glob("test_*.py")):
+        classes = [node for node in ast.parse(path.read_text()).body
+                   if isinstance(node, ast.ClassDef)]
+        counts = {node.name: sum(isinstance(item, ast.FunctionDef) and item.name.startswith("test_")
+                                 for item in node.body) for node in classes}
+        suites[path.stem] = {name: count for name, count in counts.items() if count}
+    return {name: classes for name, classes in suites.items() if classes}
+
+
+def prepare_template(stack):
+    """Install once. Every suite then works on its own copy of this database."""
+    stack.prepare()
+    stack.up("db")
+    marker = stack.dir / "template.sha256"
+    # Client files and test files do not change the installed database.
+    digest = addon_digest(skip=("static", "tests"))
+    if marker.exists() and marker.read_text() == digest and stack.database_ready(TEMPLATE):
+        return
+    marker.unlink(missing_ok=True)
+    stack.drop_database(TEMPLATE)
+    say("Installing the addon in a new test database without demo data")
+    stack.odoo("-i", ADDON, database=TEMPLATE, log="install.log")
+    marker.write_text(digest)
+
+
+def copy_database(stack, name):
+    stack.drop_database(name)
+    stack.psql(f'CREATE DATABASE "{name}" TEMPLATE "{TEMPLATE}"')
+
+
+def copy_files(stack, name):
+    """A web session also needs the attachments of the copied database."""
+    code, output = stack.task("sh", "-c", f"cd /var/lib/odoo/filestore && rm -rf {name} && "
+                              f"cp -r {TEMPLATE} {name}")
+    if code:
+        raise StackError(f"Could not copy the filestore: {output[-300:]}")
+
+
+def native_suite(stack, name, classes):
+    """Run one test file. Reject failures, skips and a wrong number of tests."""
+    database = f"shiftrescue_{name}"
+    copy_database(stack, database)
+    tags = ",".join(f"/{ADDON}:{cls}" for cls in classes)
+    code, output = stack.task(
+        "odoo", "-d", database, "--no-http", "--stop-after-init", "--max-cron-threads=0",
+        "--test-tags", tags, log=f"{name}.log")
+    stack.drop_database(database)
+    found = re.search(r"(\d+) failed, (\d+) error\(s\) of (\d+) tests", output)
+    if not found:
+        return {"suite": name, "ok": False, "why": "no test summary", "ran": 0, "log": f"{name}.log"}
+    failed, errors, ran = map(int, found.groups())
+    skipped = len(re.findall(r"\bskipped\b", output))
+    expected = sum(classes.values())
+    why = []
+    if code or failed or errors:
+        why.append(f"exit {code}, {failed} failed, {errors} errors")
+    if ran != expected:
+        why.append(f"{ran} tests ran, {expected} expected")
+    if skipped:
+        why.append(f"{skipped} skipped")
+    return {"suite": name, "ok": not why, "why": "; ".join(why), "ran": ran, "skipped": skipped,
+            "log": f"{name}.log"}
+
+
+def run_native(stack, only=(), extra=()):
+    """Run test files side by side, each on its own database copy.
+
+    ``extra`` are further independent checks that share the worker pool.
+    """
+    prepare_template(stack)
+    suites = {name: classes for name, classes in native_suites().items()
+              if not only or name in only}
+    if not suites:
+        raise StackError("No native tests were discovered")
+    with ThreadPoolExecutor(3) as pool:
+        others = [pool.submit(check, stack) for check in extra]
+        rows = list(pool.map(lambda item: native_suite(stack, *item), suites.items()))
+    for row in rows:
+        print(f"  {'PASS' if row['ok'] else 'FAIL'}  {row['suite']}: {row['ran']} tests"
+              + (f" ({row['why']}, see {stack.dir / row['log']})" if row["why"] else ""))
+    results = [other.result() for other in others]
+    if not all(row["ok"] for row in rows):
+        raise StackError("Native Odoo tests failed")
+    native = {"tests": sum(row["ran"] for row in rows),
+              "suites": {row["suite"]: row["ran"] for row in rows}}
+    return [native, *results]
+
+
+def unittest_summary(output, label):
+    """Return the number of tests that ran, or fail on errors, skips and zero."""
+    found = re.search(r"^Ran (\d+) tests? in", output, re.M)
+    last = output.strip().splitlines()[-1] if output.strip() else ""
+    if not found or not int(found[1]) or last != "OK":
+        print(output[-6000:])
+        raise StackError(f"{label} failed, was skipped or ran no test")
+    return int(found[1])
+
+
+def run_transactions(stack):
+    prepare_template(stack)
+    copy_database(stack, "shiftrescue_transactions")
+    code, output = stack.task("python3", "/mnt/tools/transactions.py", "--database",
+                              "shiftrescue_transactions", log="transactions.log")
+    ran = unittest_summary(output, "Transaction tests")
+    if code:
+        raise StackError(f"Transaction tests exited with {code}")
+    stack.drop_database("shiftrescue_transactions")
+    print(f"  PASS  transactions: {ran} tests on independent connections")
+    return {"tests": ran}
+
+
+def run_lifecycle(stack):
+    """S01 on a copy of the clean install: seed twice, use, update."""
+    database = "shiftrescue_lifecycle"
+    prepare_template(stack)
+    copy_database(stack, database)
+
+    def state(*flags):
+        output = stack.script("lifecycle.py", *flags, database=database, log="lifecycle.log")
+        return json.loads(re.search(r"^STATE (.*)$", output, re.M)[1])
+
+    clean = state()
+    if clean["modules_with_demo_data"] or clean["records"]["mrp.production"][0]:
+        raise StackError("The clean installation contains demo data")
+    first = stack.seed(database=database)
+    after_first = state()
+    second = stack.seed(database=database)
+    after_second = state()
+    if not first["created"] or second["created"] or after_first != after_second:
+        raise StackError("Seeding twice changed the database")
+    if [after_first["records"][m][0] for m in ("mrp.production", "mrp.workorder")] != [3, 6]:
+        raise StackError("The demo does not hold three orders and six work orders")
+    used = state("--exercise")
+    stack.odoo("-u", ADDON, database=database, log="lifecycle_update.log")
+    if state() != used:
+        raise StackError("The module update changed stored records")
+    third = stack.seed(database=database)
+    if third["created"] or state() != used:
+        raise StackError("Seeding after use changed the applied demo")
+    stack.drop_database(database)
+    print("  PASS  lifecycle: clean install, seed twice, recovery, update, records kept")
+    return {"records": {k: v[0] for k, v in used["records"].items()}, "version": used["version"]}
+
+
+def run_web(stack):
+    """S09 on a seeded server, then the restart part of S01 on the same records."""
+    from browser import run_browser
+    copy_database(stack, stack.database)
+    copy_files(stack, stack.database)
+    stack.seed()
+    stack.up("odoo", "gateway")
+    result = run_browser(stack)
+    if not result.get("checks"):
+        raise StackError("No browser check ran")
+    print(f"  PASS  browser: {result['checks']} checks")
+
+    def state():
+        output = stack.script("lifecycle.py", log="restart.log")
+        return re.search(r"^STATE (.*)$", output, re.M)[1]
+
+    stack.compose("stop", "gateway", "odoo", capture_output=True)
+    before = state()
+    stack.compose("restart", "db", capture_output=True)
+    stack.up("odoo", "gateway")
+    if state() != before:
+        raise StackError("A restart changed stored records")
+    print("  PASS  restart: database and server restarted, records kept")
+    stack.compose("stop", "gateway", "odoo", capture_output=True)
+    return result
+
+
+def run_lint():
+    mount = ["docker", "run", "--rm", "--network", "none", "--user",
+             f"{os.getuid()}:{os.getgid()}", "-v", f"{ROOT}:/src:ro", "-w", "/src"]
+    for name, command in (("ruff", [*mount, RUFF, "check", "--no-cache", "."]),
+                          ("actionlint", [*mount, ACTIONLINT, "-no-color",
+                                          ".github/workflows/ci.yml"])):
+        done = subprocess.run(command, capture_output=True, text=True)
+        if done.returncode:
+            print(done.stdout[-6000:], done.stderr[-2000:])
+            raise StackError(f"{name} reported problems")
+    unpinned = [line.strip() for line in (ROOT / "compose.yaml").read_text().splitlines()
+                if re.match(r"\s*image: (?!\*)", line) and "@sha256:" not in line]
+    if unpinned:
+        raise StackError(f"Unpinned images: {unpinned}")
+    print("  PASS  lint: ruff, actionlint, image digests pinned")
+
+
+def run_unit():
+    done = subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"],
+                          cwd=ROOT, capture_output=True, text=True)
+    ran = unittest_summary(done.stderr, "Reference tests")
+    demo = ROOT / "examples" / "ShiftRescue.html"
+    before = demo.read_bytes()
+    subprocess.run([sys.executable, "-B", "tools/simulate.py"], cwd=ROOT, check=True,
+                   capture_output=True)
+    if demo.read_bytes() != before:
+        raise StackError("The offline demo was not generated from the current engine")
+    print(f"  PASS  unit: {ran} tests, offline demo matches the engine")
+    return {"tests": ran}
+
+
+def run_offline_demo(stack):
+    stack.compose("build", "-q", "browser", capture_output=True)
+    done = stack.compose("run", "--rm", "--no-deps", "-T", "browser", "python3",
+                         "tools/test_browser.py", check=False, capture_output=True, text=True)
+    if done.returncode or "PASS, 40 scenarios" not in done.stdout:
+        print(done.stdout[-3000:], done.stderr[-3000:])
+        raise StackError("The offline demo check failed")
+    print("  PASS  offline demo: 40 scenarios at two widths")
+
+
+def run_benchmark(path):
+    done = subprocess.run([sys.executable, "-B", "tools/benchmark.py", str(path)], cwd=ROOT,
+                          capture_output=True, text=True)
+    if done.returncode:
+        raise StackError(f"The benchmark failed: {done.stderr[-2000:]}")
+    return done.stdout
+
+
+# -- commands ------------------------------------------------------------------
+def lint(_args):
+    run_lint()
+
+
+def unit(_args):
+    run_unit()
+
+
+def benchmark(_args):
+    print(run_benchmark(STATE / "benchmark.json"))
+
+
+def test(args):
+    stack = Stack("test")
+    only = set(args.extra)
+    known = set(native_suites()) | {"transactions", "lifecycle"}
+    if only - known:
+        raise StackError(f"Unknown suite. Choose from {', '.join(sorted(known))}")
+    with stack.exclusive():
+        extra = [check for name, check in (
+            ("transactions", run_transactions), ("lifecycle", run_lifecycle))
+            if not only or name in only]
+        if not only or only & set(native_suites()):
+            run_native(stack, only, extra)
+        else:
+            for check in extra:
+                check(stack)
+
+
+def browser(args):
+    from browser import browser as journeys
+    journeys(args)
+
+
+def verify(_args):
+    """Everything except packaging. Stops at the first failed group."""
+    stack = Stack("test")
+    with stack.exclusive():
+        started = time.monotonic()
+        with ThreadPoolExecutor(3) as pool:
+            jobs = [pool.submit(run_lint), pool.submit(run_unit),
+                    pool.submit(prepare_template, stack)]
+            unit_result = [job.result() for job in jobs][1]
+        native, transactions, lifecycle = run_native(
+            stack, extra=[run_transactions, run_lifecycle])
+        run_offline_demo(stack)
+        web = run_web(stack)
+        table = run_benchmark(STATE / "benchmark.json")
+        summary = {
+            "source": source_digest(), "addon_version": lifecycle["version"],
+            "unit": unit_result["tests"], "native": native, "transactions": transactions["tests"],
+            "lifecycle_records": lifecycle["records"], "browser": web,
+            "skipped": 0, "seconds": round(time.monotonic() - started)}
+        (STATE / "verify.json").write_text(json.dumps(summary, indent=2) + "\n")
+        (STATE / "benchmark.md").write_text(table)
+    total = summary["unit"] + native["tests"] + transactions["tests"]
+    say(f"Verified: {total} tests ({summary['unit']} unit, {native['tests']} Odoo, "
+        f"{transactions['tests']} transaction) and {web['checks']} browser checks, 0 skipped")
+
+
+# -- release -------------------------------------------------------------------
+PUBLIC = ("README.md", "LICENSE", "Makefile", "compose.yaml", "pyproject.toml", ".gitignore",
+          ".dockerignore", ".github", "addons", "docker", "docs", "examples", "tests",
+          "tests_browser", "tools")
+
+
+def public_files():
+    for name in PUBLIC:
+        path = ROOT / name
+        if not path.exists():
+            raise StackError(f"{name} is missing from the release")
+        for file in sorted(path.rglob("*")) if path.is_dir() else [path]:
+            if file.is_file() and "__pycache__" not in file.parts and file.suffix != ".pyc":
+                yield file
+
+
+def source_digest():
+    digest = hashlib.sha256()
+    for file in public_files():
+        # Evidence documents describe a revision, so they are not part of it.
+        if "docs" not in file.relative_to(ROOT).parts and file.name != "README.md":
+            digest.update(str(file.relative_to(ROOT)).encode() + b"\0" + file.read_bytes())
+    return digest.hexdigest()
+
+
+def package(_args):
+    version = ast.literal_eval((ROOT / "addons" / ADDON / "__manifest__.py").read_text())["version"]
+    secrets = [str(ROOT), str(Path.home())]
+    for path in STATE.glob("*/credentials.json"):
+        secrets += json.loads(path.read_text()).values()
+    secrets += [path.read_text() for path in STATE.glob("*/db_password")]
+    target = ROOT / "dist" / f"shiftrescue-{version}.zip"
+    target.parent.mkdir(exist_ok=True)
+    count = 0
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
+        for file in public_files():
+            data = file.read_bytes()
+            if any(secret.encode() in data for secret in secrets):
+                raise StackError(f"{file.relative_to(ROOT)} contains a local path or credential")
+            info = zipfile.ZipInfo(f"shiftrescue/{file.relative_to(ROOT)}", (2026, 1, 1, 0, 0, 0))
+            info.compress_type, info.external_attr = zipfile.ZIP_DEFLATED, 0o644 << 16
+            archive.writestr(info, data)
+            count += 1
+    checksum = hashlib.sha256(target.read_bytes()).hexdigest()
+    target.with_suffix(".zip.sha256").write_text(f"{checksum}  {target.name}\n")
+    say(f"{target.relative_to(ROOT)}: {count} files, sha256 {checksum}")
+    return target, checksum
+
+
+def rehearse(_args):
+    """S12: use the package like a stranger would, on its own names and ports."""
+    archives = sorted((ROOT / "dist").glob("shiftrescue-*.zip"))
+    if not archives:
+        raise StackError("Run make package first")
+    archive = archives[-1]
+    checksum = hashlib.sha256(archive.read_bytes()).hexdigest()
+    base = STATE / "rehearsal" / time.strftime("%Y%m%d-%H%M%S")
+    base.mkdir(parents=True)
+    with zipfile.ZipFile(archive) as handle:
+        handle.extractall(base)
+    copy = base / "shiftrescue"
+    tag = hashlib.sha256(str(copy.resolve()).encode()).hexdigest()[:8]
+    steps = []
+    try:
+        for target in ("doctor", "demo", "incident", "verify", "stop"):
+            started = time.monotonic()
+            done = subprocess.run(["make", target], cwd=copy, capture_output=True, text=True)
+            steps.append({"command": f"make {target}", "exit": done.returncode,
+                          "seconds": round(time.monotonic() - started)})
+            say(f"make {target}: exit {done.returncode} in {steps[-1]['seconds']}s")
+            if done.returncode:
+                print(done.stdout[-5000:], done.stderr[-3000:])
+                raise StackError(f"make {target} failed in the extracted copy")
+        port = int((copy / ".local" / "demo" / "port").read_text())
+        verified = json.loads((copy / ".local" / "verify.json").read_text())
+        evidence = {"archive": archive.name, "sha256": checksum, "steps": steps,
+                    "demo_port": port, "projects": [f"shiftrescue-{tag}-demo",
+                                                    f"shiftrescue-{tag}-test"],
+                    "verify": verified}
+        (ROOT / "dist" / "rehearsal.json").write_text(json.dumps(evidence, indent=2) + "\n")
+    finally:
+        # Only the two projects this rehearsal created, named after its directory.
+        for mode in ("demo", "test"):
+            subprocess.run(["docker", "compose", "-p", f"shiftrescue-{tag}-{mode}", "down",
+                            "--volumes", "--remove-orphans"], capture_output=True)
+        shutil.rmtree(base)
+
+
+COMMANDS = {"browser": browser, "lint": lint, "unit": unit, "test": test,
+            "verify": verify, "benchmark": benchmark, "package": package, "rehearse": rehearse}

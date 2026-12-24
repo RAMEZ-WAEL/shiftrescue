@@ -1,0 +1,165 @@
+"""S02 and S03: live comparisons against literal expected schedules."""
+from datetime import timedelta
+from unittest.mock import patch
+
+from odoo.exceptions import UserError
+from odoo.tests import tagged
+
+from odoo.addons.shift_rescue.models import run as run_module
+
+from .common import RescueCase
+
+ORIGINAL = {
+    "101-B": ("Binding A", "08:00", "09:00"), "101-P": ("Packing", "09:00", "09:30"),
+    "102-B": ("Binding A", "09:00", "10:00"), "102-P": ("Packing", "10:00", "10:30"),
+    "103-B": ("Binding B", "09:00", "10:00"), "103-P": ("Packing", "10:30", "11:00")}
+TWO = {**ORIGINAL, "102-B": ("Binding B", "10:00", "11:00"), "102-P": ("Packing", "11:00", "11:30")}
+THREE = {**ORIGINAL, "102-B": ("Binding B", "09:00", "10:00"),
+         "103-B": ("Binding B", "10:00", "11:00"), "103-P": ("Packing", "11:00", "11:30")}
+
+
+@tagged("post_install", "-at_install")
+class TestCompare(RescueCase):
+    def test_reference_outcomes_from_live_records(self):
+        before = self.native_state()
+        scenario = self.scenario()
+        run = self.simulate(scenario)
+        self.assertEqual(scenario.state, "simulated")
+        self.assertEqual(self.option(run, 0).status, "infeasible")
+        self.assertEqual(self.option(run, 1).status, "infeasible")
+        self.assertEqual(self.metrics(self.option(run, 2)), ("optimal", 1, 60, 2))
+        self.assertEqual(self.local_plan(run, self.option(run, 2)), TWO)
+        self.assertEqual(self.metrics(self.option(run, 3)), ("optimal", 0, 0, 3))
+        self.assertEqual(self.local_plan(run, self.option(run, 3)), THREE)
+        self.assertEqual(self.metrics(self.option(run, 4)), ("optimal", 0, 0, 3))
+        self.assertTrue(all(c.checked for c in run.candidate_ids if c.plan))
+        self.assertEqual(self.native_state(), before, "A preview must not change Odoo")
+
+    def test_baseline_is_separate_and_honest(self):
+        run = self.simulate(self.scenario())
+        baseline = self.option(run, 0, "baseline")
+        self.assertEqual(self.metrics(baseline), ("feasible", 1, 90, 2))
+        self.assertEqual(self.local_plan(run, baseline)["102-B"], ("Binding A", "10:30", "11:30"))
+
+    def test_no_outage_control(self):
+        scenario = self.scenario(outage=None)
+        run = self.simulate(scenario)
+        for limit in range(5):
+            self.assertEqual(self.metrics(self.option(run, limit)), ("optimal", 0, 0, 0))
+            self.assertEqual(self.local_plan(run, self.option(run, limit)), ORIGINAL)
+        with self.assertRaisesRegex(UserError, "changes nothing"):
+            scenario.action_submit(self.option(run, 4).id)
+
+    def test_locking_103_removes_the_on_time_option(self):
+        run = self.simulate(self.scenario(locked=("101", "103")))
+        for limit in (2, 3, 4):
+            self.assertEqual(self.metrics(self.option(run, limit)), ("optimal", 1, 60, 2))
+
+    def test_shorter_outage_changes_the_answer(self):
+        # Free again at 09:30, so 102 stays on A. Packing is taken by 103 from 10:30
+        # to 11:00, so 102 still packs at 11:00.
+        run = self.simulate(self.scenario(outage=("09:00", "09:30")))
+        self.assertEqual(self.metrics(self.option(run, 2)), ("optimal", 1, 60, 2))
+        self.assertEqual(self.local_plan(run, self.option(run, 2)), {
+            **ORIGINAL, "102-B": ("Binding A", "09:30", "10:30"),
+            "102-P": ("Packing", "11:00", "11:30")})
+        self.assertEqual(self.metrics(self.option(run, 3)), ("optimal", 0, 0, 3))
+
+    def test_later_deadline_makes_two_changes_enough(self):
+        self.orders["102"].date_deadline = self.at("11:30")
+        run = self.simulate(self.scenario())
+        self.assertEqual(self.metrics(self.option(run, 2)), ("optimal", 0, 0, 2))
+
+    def test_tighter_deadline_makes_the_third_change_useless(self):
+        self.orders["103"].date_deadline = self.at("11:00")
+        run = self.simulate(self.scenario())
+        self.assertEqual(self.option(run, 3).late_orders, 1)
+        self.assertEqual(self.option(run, 3).late_minutes, 30)
+
+    def test_workspace_explains_the_plan(self):
+        scenario = self.scenario()
+        self.simulate(scenario)
+        data = scenario.get_workspace()
+        two, three = data["run"]["candidates"][2:4]
+        self.assertIn("One more change", two["next"]["text"])
+        self.assertEqual(two["next"]["limit"], 3)
+        self.assertFalse(three["next"])
+        slot = three["slots"][f"wo:{self.work['103-B'].id:08d}"]
+        self.assertTrue(slot["changed"])
+        self.assertIn("NB/102 - Bind takes over its original slot", slot["reason"])
+        self.assertEqual(sum(s["changed"] for s in three["slots"].values()), 3)
+
+    def test_editing_inputs_detaches_the_comparison(self):
+        scenario = self.scenario()
+        first = self.simulate(scenario)
+        scenario.line_ids.filtered(lambda line: line.workorder_id == self.work["103-B"]).locked = True
+        self.assertEqual(scenario.state, "draft")
+        self.assertFalse(scenario.run_id)
+        second = self.simulate(scenario)
+        self.assertNotEqual(first.fingerprint, second.fingerprint)
+        self.assertEqual(scenario.run_ids, second | first)
+
+    def test_editing_only_the_reason_keeps_the_comparison(self):
+        scenario = self.scenario()
+        run = self.simulate(scenario)
+        scenario.reason = "Motor repair takes longer"
+        self.assertEqual((scenario.state, scenario.run_id), ("simulated", run))
+
+    def test_too_many_start_times_are_refused_before_the_search(self):
+        for work in self.work.values():
+            work.workcenter_id.resource_calendar_id.attendance_ids.write({"hour_to": 18})
+        scenario = self.scenario()
+        scenario.write({"step_minutes": "5", "horizon_end": self.at("08:00") + timedelta(days=14)})
+        with self.assertRaisesRegex(UserError, "increase the grid interval"):
+            scenario.action_simulate()
+        self.assertFalse(scenario.run_ids)
+
+    def test_late_old_run_does_not_replace_a_newer_one(self):
+        scenario = self.scenario()
+        scenario.action_simulate()
+        old = scenario.sudo().run_id
+        run_module.internal(scenario).write({"state": "draft"})
+        scenario.action_simulate({"max_changes": 2})
+        new = scenario.sudo().run_id
+        old._process()
+        self.assertEqual((scenario.state, scenario.run_id), ("queued", new))
+        new._process()
+        self.assertEqual((scenario.state, scenario.run_id), ("simulated", new))
+
+    def test_search_limit_is_reported(self):
+        scenario = self.scenario()
+        scenario.write({"node_limit": 1})
+        run = self.simulate(scenario)
+        self.assertEqual(self.option(run, 0).status, "infeasible")
+        # Two changes: the delay policy seeds a plan, which stays unproven.
+        self.assertEqual(self.option(run, 2).status, "feasible")
+
+    def test_worker_failure_ends_in_a_visible_state(self):
+        scenario = self.scenario()
+        with patch.object(run_module, "solve_in_worker", side_effect=OSError("no process")), \
+                self.assertLogs("odoo.addons.shift_rescue.models.run", "ERROR"):
+            run = self.simulate(scenario)
+        self.assertEqual((run.status, scenario.state), ("failed", "draft"))
+        self.assertNotIn("no process", run.error)
+
+    def test_interrupted_worker_reports_unknown(self):
+        scenario = self.scenario()
+        with patch.object(run_module, "solve_in_worker", return_value=([], "stopped")):
+            run = self.simulate(scenario)
+        self.assertEqual(self.option(run, 3).status, "unknown")
+        self.assertTrue(run.error)
+        with self.assertRaisesRegex(UserError, "no valid plan"):
+            scenario.action_submit(self.option(run, 3).id)
+
+    def test_forged_worker_answer_is_rejected(self):
+        original = run_module.solve_in_worker
+
+        def tampered(*args):
+            rows, note = original(*args)
+            rows[3]["metrics"] = [0, 0, 0, 0]
+            return rows, note
+        scenario = self.scenario()
+        with patch.object(run_module, "solve_in_worker", tampered), \
+                self.assertLogs("odoo.addons.shift_rescue.models.run", "ERROR"):
+            self.simulate(scenario)
+        self.assertEqual(scenario.state, "draft")

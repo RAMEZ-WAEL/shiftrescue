@@ -1,0 +1,12 @@
+.handoff
+.local
+.git
+.venv
+dist
+.env*
+**/__pycache__
+private
+*.log
+*.zip
+PROGRESS.md
+03_SHIFTRESCUE.md

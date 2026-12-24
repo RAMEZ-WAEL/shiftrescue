@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="shift_rescue.Timeline">
+        <div class="o_sr_timeline" role="group" aria-label="Original and proposed schedule">
+            <div class="o_sr_canvas" t-attf-style="--sr-width:{{axis.width}}px">
+                <div class="o_sr_line o_sr_axis">
+                    <div class="o_sr_name"/>
+                    <div class="o_sr_track" aria-hidden="true">
+                        <span t-foreach="ticks" t-as="tick" t-key="tick.key" class="o_sr_tick"
+                              t-attf-style="left:{{tick.left}}%" t-esc="tick.label"/>
+                    </div>
+                </div>
+                <div class="o_sr_line o_sr_dues" t-attf-style="--sr-levels:{{dueLevels}}">
+                    <div class="o_sr_name">Due</div>
+                    <div class="o_sr_track">
+                        <span t-foreach="dues" t-as="due" t-key="due.key" class="o_sr_due"
+                              t-att-class="{ o_sr_late: due.late, o_sr_flip: due.flip }" t-att-title="due.title"
+                              t-att-data-due="due.key"
+                              t-attf-style="left:{{due.left}}%;--sr-level:{{due.level}}" t-esc="due.text"/>
+                    </div>
+                </div>
+                <div t-foreach="centers" t-as="center" t-key="center.key" class="o_sr_line o_sr_center"
+                     role="group" t-att-aria-label="center.name" t-att-data-center="center.key">
+                    <div class="o_sr_name">
+                        <strong t-esc="center.name" t-att-title="center.name"/>
+                        <span>Original</span>
+                        <span>Proposed</span>
+                    </div>
+                    <div class="o_sr_track">
+                        <span t-foreach="ticks" t-as="tick" t-key="tick.key" class="o_sr_grid"
+                              t-attf-style="left:{{tick.left}}%"/>
+                        <div t-foreach="center.blocks" t-as="block" t-key="block.key"
+                             t-attf-class="o_sr_block o_sr_block_{{block.kind}}"
+                             t-att-style="block.style" t-att-title="block.label"
+                             t-att-data-block="block.kind">
+                            <span t-esc="block.label"/>
+                        </div>
+                        <span t-foreach="dues" t-as="due" t-key="due.key" class="o_sr_dueline"
+                              t-att-class="{ o_sr_late: due.late }"
+                              t-attf-style="left:{{due.left}}%"/>
+                        <div t-foreach="[center.original, center.proposed]" t-as="lane"
+                             t-key="lane_index" class="o_sr_lane">
+                            <button t-foreach="lane" t-as="bar" t-key="bar.key" type="button"
+                                    class="o_sr_bar" t-att-style="bar.style"
+                                    t-att-class="{
+                                        o_sr_moved: bar.moved,
+                                        o_sr_original: bar.version === 'original',
+                                        o_sr_selected: bar.selected,
+                                    }"
+                                    t-att-aria-label="bar.label" t-att-title="bar.label"
+                                    t-att-aria-pressed="bar.selected ? 'true' : 'false'"
+                                    t-att-data-op="bar.key" t-att-data-start="bar.slot.start"
+                                    t-att-data-end="bar.slot.end" t-att-data-center="bar.slot.center"
+                                    t-att-data-version="bar.version"
+                                    t-on-click="() => props.onSelect(bar.key)">
+                                <i t-if="bar.fixed" class="fa fa-lock" aria-hidden="true"/>
+                                <i t-if="bar.late" class="fa fa-clock-o" aria-hidden="true"/>
+                                <span t-esc="bar.name"/>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

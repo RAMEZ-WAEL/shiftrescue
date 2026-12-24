@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_scenario_list" model="ir.ui.view">
+        <field name="name">shift.rescue.scenario.list</field>
+        <field name="model">shift.rescue.scenario</field>
+        <field name="arch" type="xml">
+            <list string="Recovery scenarios" sample="1">
+                <field name="name"/>
+                <field name="workcenter_id"/>
+                <field name="outage_start"/>
+                <field name="outage_end"/>
+                <field name="reason"/>
+                <field name="submitted_by_id" optional="show"/>
+                <field name="approved_by_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'applied'"
+                       decoration-info="state in ('submitted', 'approved')"
+                       decoration-warning="state in ('stale', 'failed')"
+                       decoration-danger="state == 'rejected'"/>
+                <button name="action_open_workspace" type="object" string="Open comparison"
+                        icon="fa-tasks"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_scenario_form" model="ir.ui.view">
+        <field name="name">shift.rescue.scenario.form</field>
+        <field name="model">shift.rescue.scenario</field>
+        <field name="arch" type="xml">
+            <form string="Recovery scenario">
+                <header>
+                    <button name="action_open_workspace" type="object" string="Open comparison"
+                            class="btn-primary" invisible="not id"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,simulated,submitted,approved,applied"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Disruption">
+                            <field name="reason" readonly="state not in ('draft', 'simulated')"
+                                   placeholder="Binding A stopped for a motor repair"/>
+                            <field name="workcenter_id" options="{'no_create': True}"
+                                   readonly="state not in ('draft', 'simulated')"/>
+                            <field name="outage_start" required="workcenter_id"
+                                   readonly="state not in ('draft', 'simulated')"/>
+                            <field name="outage_end" required="workcenter_id"
+                                   readonly="state not in ('draft', 'simulated')"/>
+                        </group>
+                        <group string="Comparison">
+                            <field name="horizon_start" readonly="state not in ('draft', 'simulated')"/>
+                            <field name="horizon_end" readonly="state not in ('draft', 'simulated')"/>
+                            <field name="step_minutes" readonly="state not in ('draft', 'simulated')"/>
+                            <field name="max_changes" readonly="state not in ('draft', 'simulated')"/>
+                            <field name="node_limit" readonly="state not in ('draft', 'simulated')"/>
+                            <field name="time_limit" readonly="state not in ('draft', 'simulated')"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Work orders" name="lines">
+                            <field name="line_ids" readonly="state not in ('draft', 'simulated')">
+                                <list editable="bottom">
+                                    <field name="company_id" column_invisible="True"/>
+                                    <field name="workorder_id" options="{'no_create': True}"
+                                           domain="[('state', 'in', ('blocked', 'ready', 'progress')), ('date_start', '!=', False), ('company_id', '=', parent.company_id)]"/>
+                                    <field name="workcenter_id"/>
+                                    <field name="date_start"/>
+                                    <field name="date_finished"/>
+                                    <field name="locked"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Decision" name="decision">
+                            <group>
+                                <field name="candidate_id"/>
+                                <field name="submitted_by_id"/>
+                                <field name="submitted_at"/>
+                                <field name="approved_by_id"/>
+                                <field name="approved_at"/>
+                                <field name="applied_by_id"/>
+                                <field name="applied_at"/>
+                                <field name="decision_note"/>
+                                <field name="revision_of_id"/>
+                            </group>
+                        </page>
+                        <page string="Audit trail" name="events">
+                            <field name="event_ids">
+                                <list>
+                                    <field name="create_date" string="Time"/>
+                                    <field name="user_id"/>
+                                    <field name="old_state"/>
+                                    <field name="new_state"/>
+                                    <field name="message"/>
+                                    <field name="input_version" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_scenario_search" model="ir.ui.view">
+        <field name="name">shift.rescue.scenario.search</field>
+        <field name="model">shift.rescue.scenario</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="workcenter_id"/>
+                <field name="reason"/>
+                <filter name="open" string="Open"
+                        domain="[('state', 'in', ('draft', 'queued', 'simulated', 'submitted', 'approved'))]"/>
+                <filter name="to_decide" string="Awaiting approval" domain="[('state', '=', 'submitted')]"/>
+                <group>
+                    <filter name="by_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_scenarios" model="ir.actions.act_window">
+        <field name="name">Recovery scenarios</field>
+        <field name="res_model">shift.rescue.scenario</field>
+        <field name="path">shift-rescue</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No recovery scenario yet</p>
+            <p>Select planned work orders in Manufacturing, then choose
+               <b>Plan a recovery</b> in the Actions menu.</p>
+        </field>
+    </record>
+
+    <record id="action_workorder_recovery" model="ir.actions.server">
+        <field name="name">Plan a recovery</field>
+        <field name="model_id" ref="mrp.model_mrp_workorder"/>
+        <field name="binding_model_id" ref="mrp.model_mrp_workorder"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="group_ids" eval="[(4, ref('group_planner'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_rescue_plan()</field>
+    </record>
+
+    <record id="view_operation_form_rescue" model="ir.ui.view">
+        <field name="name">mrp.routing.workcenter.form.shift.rescue</field>
+        <field name="model">mrp.routing.workcenter</field>
+        <field name="inherit_id" ref="mrp.mrp_routing_workcenter_form_view"/>
+        <field name="arch" type="xml">
+            <field name="workcenter_id" position="after">
+                <field name="rescue_policy" groups="shift_rescue.group_viewer"/>
+                <field name="rescue_center_ids" widget="many2many_tags"
+                       groups="shift_rescue.group_viewer" options="{'no_create': True}"
+                       invisible="rescue_policy != 'listed'"/>
+            </field>
+        </field>
+    </record>
+
+    <menuitem id="menu_root" name="ShiftRescue" action="action_scenarios"
+              groups="group_viewer" sequence="145"/>
+</odoo>

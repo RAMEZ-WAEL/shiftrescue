@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="shift_rescue.Workspace">
+        <Layout display="{ controlPanel: {} }" className="'o_sr_page'">
+            <div class="visually-hidden" role="status" aria-live="polite" t-esc="state.live"/>
+            <div t-if="state.phase === 'loading'" class="o_sr_message">Loading the recovery...</div>
+            <div t-elif="state.phase === 'empty'" class="o_sr_message">
+                <h1>No recovery is selected</h1>
+                <p>Open one from the list, or select planned work orders in Manufacturing and choose
+                   Plan a recovery.</p>
+                <button type="button" class="btn btn-primary" t-on-click="openList">Recovery scenarios</button>
+            </div>
+            <div t-elif="state.phase !== 'ready'" class="o_sr_message" role="alert">
+                <h1 t-if="state.phase === 'denied'">You cannot open this recovery</h1>
+                <h1 t-else="">This recovery could not be loaded</h1>
+                <p t-esc="state.loadError"/>
+                <button t-if="state.phase === 'error'" type="button" class="btn btn-primary"
+                        t-on-click="refresh">Try again</button>
+            </div>
+            <div t-else="" class="o_sr_body" t-att-data-state="scenario.state"
+                 t-att-data-run="run ? run.id : ''" t-att-data-busy="state.busy || ''">
+                <t t-call="shift_rescue.Workspace.Header"/>
+                <t t-call="shift_rescue.Workspace.Notice"/>
+                <t t-if="showsInputs" t-call="shift_rescue.Workspace.Inputs"/>
+                <p t-if="searching" class="o_sr_searching">
+                    <i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"/>
+                    Searching every limit up to <t t-esc="scenario.max_changes"/> changes. This takes a few seconds.
+                </p>
+                <t t-if="compared" t-call="shift_rescue.Workspace.Comparison"/>
+                <section t-if="run" class="o_sr_section o_sr_schedule">
+                    <h2>Schedule</h2>
+                    <RescueTimeline run="run" candidate="candidate" selected="state.operation"
+                                    onSelect.bind="chooseOperation"/>
+                    <p t-if="chosenRow" class="o_sr_detail" role="status">
+                        <strong><t t-esc="chosenRow.order"/> <t t-esc="chosenRow.name"/></strong>
+                        <span t-if="chosenRow.reason" t-esc="chosenRow.reason"/>
+                        <span t-elif="chosenRow.fixed" t-esc="chosenRow.fixed"/>
+                        <span t-else="">Original slot only. Choose an option with a plan to see its new slot.</span>
+                    </p>
+                    <p class="o_sr_quiet o_sr_legend">
+                        <span><i class="o_sr_key o_sr_key_moved" aria-hidden="true"/>Changed</span>
+                        <span><i class="o_sr_key" aria-hidden="true"/>Not changed</span>
+                        <span><i class="fa fa-lock" aria-hidden="true"/>Fixed</span>
+                        <span><i class="fa fa-clock-o" aria-hidden="true"/>Ends late</span>
+                        <span>Select a bar to see why it is there.</span>
+                        <span t-esc="zoneNote"/>
+                    </p>
+                </section>
+                <t t-call="shift_rescue.Workspace.Table"/>
+                <details class="o_sr_section o_sr_history">
+                    <summary>History</summary>
+                    <ol>
+                        <li t-foreach="history" t-as="event" t-key="event.id">
+                            <span t-esc="event.time"/> <strong t-esc="event.by"/> <span t-esc="event.message"/>
+                        </li>
+                    </ol>
+                </details>
+            </div>
+        </Layout>
+    </t>
+
+    <t t-name="shift_rescue.Workspace.Error">
+        <p t-if="state.error and state.error.at === place" class="o_sr_error" role="alert">
+            <i class="fa fa-exclamation-triangle" aria-hidden="true"/> <t t-esc="state.error.text"/>
+        </p>
+    </t>
+
+    <t t-name="shift_rescue.Workspace.Header">
+        <header class="o_sr_header">
+            <div class="o_sr_about">
+                <h1 t-ref="title" tabindex="-1">
+                    <t t-esc="scenario.name"/>
+                    <span class="o_sr_state" t-att-class="stateClass" t-esc="scenario.state_label"/>
+                </h1>
+                <p class="o_sr_outage" t-esc="outageSentence"/>
+                <p t-if="scenario.reason and !can.submit" t-esc="scenario.reason"/>
+                <p t-if="waiting" class="o_sr_waiting" t-esc="waiting"/>
+                <p t-if="scenario.revision_of" class="o_sr_quiet">Follows <t t-esc="scenario.revision_of.name"/>.</p>
+                <p class="o_sr_tools">
+                    <button type="button" class="btn btn-link" t-on-click="print" t-att-disabled="state.busy">
+                        <i class="fa fa-print" aria-hidden="true"/><span>Print handover</span>
+                    </button>
+                    <button type="button" class="btn btn-link" t-on-click="openDetails">
+                        <i class="fa fa-list-alt" aria-hidden="true"/><span>Scenario details</span>
+                    </button>
+                    <button type="button" class="btn btn-link" t-on-click="refresh" t-att-disabled="state.busy">
+                        <i class="fa fa-refresh" aria-hidden="true"/><span>Refresh</span>
+                    </button>
+                </p>
+                <t t-set="place" t-value="'page'"/>
+                <t t-call="shift_rescue.Workspace.Error"/>
+                <p t-if="state.offline" class="o_sr_error" role="alert">The connection was lost. Trying again.</p>
+            </div>
+            <div class="o_sr_decision">
+                <t t-if="canPropose">
+                    <label t-attf-for="sr_reason_{{scenario.id}}">Reason for the approver</label>
+                    <input type="text" class="form-control" t-attf-id="sr_reason_{{scenario.id}}"
+                           t-att-value="reason" t-on-input="(ev) => this.state.reason = ev.target.value"/>
+                    <button type="button" class="btn btn-primary" name="submit" t-on-click="submit"
+                            t-att-disabled="state.busy">Propose this plan</button>
+                </t>
+                <t t-elif="can.submit and !dirty">
+                    <p class="o_sr_quiet">Choose an option with a plan to propose it.</p>
+                </t>
+                <t t-elif="can.approve or can.apply">
+                    <t t-if="state.rejecting">
+                        <label t-attf-for="sr_note_{{scenario.id}}">What should the planner change?</label>
+                        <input type="text" class="form-control" t-ref="note" t-attf-id="sr_note_{{scenario.id}}"
+                               t-att-value="state.rejection"
+                               t-on-input="(ev) => this.state.rejection = ev.target.value"/>
+                        <div class="o_sr_buttons">
+                            <button type="button" class="btn btn-primary" name="reject" t-on-click="reject"
+                                    t-att-disabled="state.busy">Reject plan</button>
+                            <button type="button" class="btn btn-secondary" t-on-click="stopReject">Back</button>
+                        </div>
+                    </t>
+                    <div t-else="" class="o_sr_buttons">
+                        <button t-if="!showsProposal" type="button" class="btn btn-primary"
+                                name="show_proposal" t-on-click="showProposal">Show the proposed plan</button>
+                        <button t-elif="can.approve" type="button" class="btn btn-primary" name="approve"
+                                t-on-click="approve" t-att-disabled="state.busy">Approve plan</button>
+                        <button t-else="" type="button" class="btn btn-primary" name="apply"
+                                t-on-click="apply" t-att-disabled="state.busy">Apply to Odoo</button>
+                        <button type="button" class="btn btn-secondary" name="start_reject"
+                                t-on-click="startReject" t-att-disabled="state.busy">Reject</button>
+                    </div>
+                </t>
+                <button t-elif="can.revise" type="button" class="btn btn-primary" name="revise"
+                        t-on-click="revise" t-att-disabled="state.busy">Start a new revision</button>
+                <t t-set="place" t-value="'decision'"/>
+                <t t-call="shift_rescue.Workspace.Error"/>
+            </div>
+        </header>
+    </t>
+
+    <t t-name="shift_rescue.Workspace.Notice">
+        <t t-set="message" t-value="notice"/>
+        <div t-if="message" t-attf-class="o_sr_notice o_sr_notice_{{message.kind}}">
+            <strong t-esc="message.title"/>
+            <p t-if="message.text" t-esc="message.text"/>
+            <ul t-if="message.changes and message.changes.length">
+                <li t-foreach="message.changes" t-as="change" t-key="change_index" t-esc="change"/>
+            </ul>
+            <p t-if="message.after" t-esc="message.after"/>
+        </div>
+    </t>
+
+    <t t-name="shift_rescue.Workspace.Inputs">
+        <form class="o_sr_inputs" aria-label="Comparison inputs" t-on-submit.prevent="compare">
+            <fieldset t-att-disabled="searching or state.busy">
+                <div class="o_sr_field">
+                    <label for="sr_station">Unavailable station</label>
+                    <select id="sr_station" class="o_input" t-on-change="onStation">
+                        <option value="" t-att-selected="!inputs.center">No outage</option>
+                        <option t-foreach="stationChoices" t-as="station" t-key="station.id"
+                                t-att-value="station.id" t-att-selected="station.id === inputs.center"
+                                t-esc="station.name"/>
+                    </select>
+                </div>
+                <t t-if="inputs.center">
+                    <div class="o_sr_field">
+                        <label for="sr_start">From</label>
+                        <DateTimeInput id="'sr_start'" format="inputFormat" value="inputs.start"
+                                       rounding="scenario.step" onApply="(value) => this.edit({ start: value })"/>
+                    </div>
+                    <div class="o_sr_field">
+                        <label for="sr_end">Until</label>
+                        <DateTimeInput id="'sr_end'" format="inputFormat" value="inputs.end"
+                                       rounding="scenario.step" onApply="(value) => this.edit({ end: value })"/>
+                    </div>
+                </t>
+                <div class="o_sr_field">
+                    <label for="sr_limit">Compare up to</label>
+                    <select id="sr_limit" class="o_input" t-on-change="onLimit">
+                        <option t-foreach="limits" t-as="limit" t-key="limit" t-att-value="limit"
+                                t-att-selected="limit === inputs.limit">
+                            <t t-esc="limit"/> <t t-if="limit === 1">change</t><t t-else="">changes</t>
+                        </option>
+                    </select>
+                </div>
+                <button type="submit" class="btn" name="compare"
+                        t-att-class="dirty or !compared ? 'btn-primary' : 'btn-secondary'">Compare schedules</button>
+                <button t-if="dirty" type="button" class="btn btn-link" t-on-click="undoEdits">Undo edits</button>
+            </fieldset>
+            <p t-if="outdated" class="o_sr_hint">The inputs changed. Compare again before you propose a plan.</p>
+            <t t-set="place" t-value="'inputs'"/>
+            <t t-call="shift_rescue.Workspace.Error"/>
+        </form>
+    </t>
+
+    <t t-name="shift_rescue.Workspace.Comparison">
+        <section class="o_sr_section o_sr_comparison" t-att-class="{ o_sr_outdated: outdated }">
+            <h2 class="o_sr_answer" t-esc="headline"/>
+            <div class="o_sr_options" role="radiogroup" aria-label="Largest number of operations that may change">
+                <div class="o_sr_limits">
+                    <t t-foreach="options" t-as="option" t-key="option.id">
+                        <t t-call="shift_rescue.Workspace.Option"/>
+                    </t>
+                </div>
+                <div t-if="baseline" class="o_sr_baseline">
+                    <t t-set="option" t-value="baseline"/>
+                    <t t-call="shift_rescue.Workspace.Option"/>
+                    <p class="o_sr_quiet">A simple policy for comparison: same stations, later slots, no change limit.
+                        It is not Odoo's planner.</p>
+                </div>
+            </div>
+            <dl t-if="candidate.slots" class="o_sr_facts">
+                <div><dt>Orders late</dt><dd data-fact="orders"><t t-esc="candidate.late_orders"/> of <t t-esc="run.orders.length"/></dd></div>
+                <div><dt>Minutes late</dt><dd data-fact="minutes" t-esc="candidate.late_minutes"/></div>
+                <div><dt>Changed operations</dt><dd data-fact="changes"><t t-esc="candidate.changes"/> of <t t-esc="run.operations.length"/></dd></div>
+                <div class="o_sr_next"><dt>Next trade-off</dt><dd data-fact="next" t-esc="tradeoff"/></div>
+            </dl>
+            <div t-else="" class="o_sr_gap">
+                <p t-esc="gap"/>
+                <p t-if="candidate.next" data-fact="next" t-esc="candidate.next.text"/>
+            </div>
+            <p class="o_sr_quiet" data-fact="search" t-esc="searchNote"/>
+        </section>
+    </t>
+
+    <t t-name="shift_rescue.Workspace.Option">
+        <label class="o_sr_option" t-att-class="{
+                   o_sr_chosen: option.id === candidate.id, o_sr_none: !option.slots }">
+            <input type="radio" t-attf-name="sr_option_{{scenario.id}}" t-att-value="option.id"
+                   t-att-checked="option.id === candidate.id" t-att-data-kind="option.kind"
+                   t-att-data-limit="option.limit" t-on-change="() => this.choose(option)"/>
+            <span class="o_sr_option_title"><t t-if="option.kind === 'search'">Up to </t><t t-esc="optionTitle(option)"/></span>
+            <span class="o_sr_option_result" t-esc="optionResult(option)"/>
+            <span t-if="option.id === proposedId" class="o_sr_tag">Proposed plan</span>
+            <span t-elif="option.status === 'feasible' and option.kind === 'search'" class="o_sr_tag">Not proven best</span>
+        </label>
+    </t>
+
+    <t t-name="shift_rescue.Workspace.Table">
+        <section class="o_sr_section o_sr_operations">
+            <h2>Operations</h2>
+            <p t-if="!rows.length">No work orders yet. Add them in the scenario details.</p>
+            <table t-else="" role="table">
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th role="columnheader" scope="col">Operation</th>
+                        <th role="columnheader" scope="col">Original slot</th>
+                        <th t-if="run" role="columnheader" scope="col">Proposed slot</th>
+                        <th role="columnheader" scope="col">Order due</th>
+                        <th t-if="run" role="columnheader" scope="col">Why</th>
+                        <th role="columnheader" scope="col">Commitment</th>
+                    </tr>
+                </thead>
+                <tbody role="rowgroup">
+                    <tr t-foreach="rows" t-as="row" t-key="row.key" role="row" t-att-data-row="row.key"
+                        t-att-data-workorder="row.workorderId"
+                        t-att-class="{ o_sr_changed: row.changed, o_sr_selected: row.key === state.operation }">
+                        <td role="cell" class="o_sr_cell_name">
+                            <t t-if="row.order">
+                                <a t-if="can.native" t-attf-href="/odoo/mrp.production/{{row.productionId}}"
+                                   t-on-click.stop.prevent="() => this.open('mrp.production', row.productionId)" t-esc="row.order"/>
+                                <span t-else="" t-esc="row.order"/>
+                            </t>
+                            <a t-if="can.native" t-attf-href="/odoo/mrp.workorder/{{row.workorderId}}"
+                               t-on-click.stop.prevent="() => this.open('mrp.workorder', row.workorderId)" t-esc="row.name"/>
+                            <span t-else="" t-esc="row.name"/>
+                            <span t-if="row.changed" class="o_sr_tag o_sr_tag_changed">Changed</span>
+                        </td>
+                        <td role="cell" data-label="Original slot">
+                            <span><t t-esc="row.original.center"/>, </span><span class="text-nowrap" t-esc="row.original.time"/>
+                        </td>
+                        <td t-if="run" role="cell" data-label="Proposed slot">
+                            <t t-if="row.changed"><span><t t-esc="row.proposed.center"/>, </span><strong class="text-nowrap" t-esc="row.proposed.time"/></t>
+                            <t t-elif="row.proposed">Same slot</t>
+                            <t t-else="">No plan</t>
+                        </td>
+                        <td role="cell" data-label="Order due">
+                            <span class="text-nowrap" t-esc="row.due"/><t t-if="row.judged">, <span class="text-nowrap" t-att-class="{ o_sr_late_text: row.late }"><t t-if="row.late"><t t-esc="row.late"/> min late</t><t t-else="">on time</t></span></t>
+                        </td>
+                        <td t-if="run" role="cell" data-label="Why" class="o_sr_cell_reason" t-esc="row.reason or ''"/>
+                        <td role="cell" data-label="Commitment">
+                            <label t-if="row.line and can.edit and row.fixed !== 'Started'" class="o_sr_lock">
+                                <input type="checkbox" class="form-check-input" t-att-checked="isLocked(row.line)"
+                                       t-att-disabled="state.busy" t-on-change="(ev) => this.onLock(row.line, ev)"/>
+                                <span>Keep slot<span class="visually-hidden"> of <t t-esc="row.order"/> <t t-esc="row.name"/></span></span>
+                            </label>
+                            <span t-elif="row.fixed or (row.line and row.line.locked)"><i class="fa fa-lock" aria-hidden="true"/> <t t-esc="row.fixed or 'Locked'"/></span>
+                            <span t-else="" class="o_sr_quiet">Can move</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </t>
+</templates>

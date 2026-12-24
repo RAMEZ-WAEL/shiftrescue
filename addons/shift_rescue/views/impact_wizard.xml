@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_shift_rescue_impact_form" model="ir.ui.view">
+        <field name="name">shift.rescue.impact.form</field>
+        <field name="model">shift.rescue.impact</field>
+        <field name="arch" type="xml">
+            <form string="Outage impact">
+                <group>
+                    <field name="workorder_ids" widget="many2many_tags"
+                           options="{'no_create': True}" readonly="summary != False"/>
+                    <field name="center_id" options="{'no_create': True}" readonly="summary != False"/>
+                    <field name="starts_at" readonly="summary != False"/>
+                    <field name="ends_at" readonly="summary != False"/>
+                </group>
+                <group invisible="not summary">
+                    <field name="summary" nolabel="1" colspan="2"/>
+                </group>
+                <footer>
+                    <button type="object" name="action_assess" string="Assess impact"
+                            class="btn-primary" invisible="summary != False"/>
+                    <button type="object" name="action_plan_recovery" string="Plan a recovery"
+                            class="btn-primary" invisible="not summary"
+                            groups="shift_rescue.group_planner"/>
+                    <button special="cancel" string="Close" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_shift_rescue_impact" model="ir.actions.act_window">
+        <field name="name">ShiftRescue · Outage impact</field>
+        <field name="res_model">shift.rescue.impact</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_shift_rescue_impact_form"/>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="mrp.model_mrp_workorder"/>
+        <field name="binding_view_types">list,form</field>
+    </record>
+</odoo>

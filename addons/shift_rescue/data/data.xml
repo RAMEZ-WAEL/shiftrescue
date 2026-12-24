@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="sequence_scenario" model="ir.sequence">
+        <field name="name">ShiftRescue scenario</field>
+        <field name="code">shift.rescue.scenario</field>
+        <field name="prefix">SR/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <!-- Started on demand by a trigger. The interval only recovers missed work. -->
+    <record id="cron_process_runs" model="ir.cron">
+        <field name="name">ShiftRescue: process schedule searches</field>
+        <field name="model_id" ref="model_shift_rescue_run"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_process()</field>
+        <field name="interval_number">10</field>
+        <field name="interval_type">minutes</field>
+    </record>
+</odoo>

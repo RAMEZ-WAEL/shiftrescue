@@ -1,0 +1,23 @@
+name: verify
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: make doctor
+      # Lint, unit, Odoo, transaction, lifecycle and browser checks in containers.
+      - run: make verify
+      - if: always()
+        run: make stop

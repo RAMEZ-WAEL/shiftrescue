@@ -1,0 +1,16 @@
+.handoff/
+.local/
+03_SHIFTRESCUE.md
+PROGRESS.md
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+!.env.example
+*.log
+*.dump
+*.zip
+dist/
+node_modules/
+private/

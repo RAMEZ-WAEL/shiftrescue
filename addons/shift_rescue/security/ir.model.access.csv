@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_shift_rescue_impact,ShiftRescue incident preview,model_shift_rescue_impact,mrp.group_mrp_user,1,1,1,1
+access_scenario_viewer,ShiftRescue scenario viewer,model_shift_rescue_scenario,group_viewer,1,0,0,0
+access_scenario_planner,ShiftRescue scenario planner,model_shift_rescue_scenario,group_planner,1,1,1,0
+access_line_viewer,ShiftRescue line viewer,model_shift_rescue_line,group_viewer,1,0,0,0
+access_line_planner,ShiftRescue line planner,model_shift_rescue_line,group_planner,1,1,1,1
+access_run_viewer,ShiftRescue run viewer,model_shift_rescue_run,group_viewer,1,0,0,0
+access_candidate_viewer,ShiftRescue candidate viewer,model_shift_rescue_candidate,group_viewer,1,0,0,0
+access_event_viewer,ShiftRescue event viewer,model_shift_rescue_event,group_viewer,1,0,0,0

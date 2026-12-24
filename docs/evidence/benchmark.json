@@ -1,0 +1,235 @@
+{
+  "python": "3.14.10",
+  "cpu": "AMD Ryzen 7 2700X Eight-Core Processor",
+  "node_limit": 60000,
+  "repeat": 3,
+  "rows": [
+    {
+      "case": "Notebook case, 6 operations",
+      "method": "Delay in place",
+      "limit": null,
+      "status": "policy",
+      "metrics": [
+        1,
+        90,
+        2,
+        180
+      ],
+      "nodes": 0,
+      "ms": null
+    },
+    {
+      "case": "Notebook case, 6 operations",
+      "method": "Search",
+      "limit": 2,
+      "status": "optimal",
+      "metrics": [
+        1,
+        60,
+        2,
+        120
+      ],
+      "nodes": 51,
+      "ms": 0.6
+    },
+    {
+      "case": "Notebook case, 6 operations",
+      "method": "Search",
+      "limit": 3,
+      "status": "optimal",
+      "metrics": [
+        0,
+        0,
+        3,
+        90
+      ],
+      "nodes": 44,
+      "ms": 0.4
+    },
+    {
+      "case": "Notebook case, 6 operations",
+      "method": "Search",
+      "limit": 4,
+      "status": "optimal",
+      "metrics": [
+        0,
+        0,
+        3,
+        90
+      ],
+      "nodes": 44,
+      "ms": 0.4
+    },
+    {
+      "case": "12 operations",
+      "method": "Delay in place",
+      "limit": null,
+      "status": "policy",
+      "metrics": [
+        1,
+        90,
+        4,
+        390
+      ],
+      "nodes": 0,
+      "ms": null
+    },
+    {
+      "case": "12 operations",
+      "method": "Search",
+      "limit": 2,
+      "status": "infeasible",
+      "metrics": null,
+      "nodes": 35,
+      "ms": 1.3
+    },
+    {
+      "case": "12 operations",
+      "method": "Search",
+      "limit": 4,
+      "status": "optimal",
+      "metrics": [
+        1,
+        90,
+        4,
+        300
+      ],
+      "nodes": 15430,
+      "ms": 161.4
+    },
+    {
+      "case": "12 operations",
+      "method": "Search",
+      "limit": 6,
+      "status": "optimal",
+      "metrics": [
+        1,
+        15,
+        6,
+        165
+      ],
+      "nodes": 25026,
+      "ms": 131.4
+    },
+    {
+      "case": "12 operations",
+      "method": "Search",
+      "limit": 8,
+      "status": "feasible",
+      "metrics": [
+        1,
+        15,
+        6,
+        165
+      ],
+      "nodes": 38714,
+      "ms": 217.5
+    },
+    {
+      "case": "20 operations",
+      "method": "Delay in place",
+      "limit": null,
+      "status": "policy",
+      "metrics": [
+        3,
+        90,
+        9,
+        675
+      ],
+      "nodes": 0,
+      "ms": null
+    },
+    {
+      "case": "20 operations",
+      "method": "Search",
+      "limit": 4,
+      "status": "unknown",
+      "metrics": null,
+      "nodes": 35000,
+      "ms": 429.7
+    },
+    {
+      "case": "20 operations",
+      "method": "Search",
+      "limit": 8,
+      "status": "feasible",
+      "metrics": [
+        2,
+        45,
+        8,
+        540
+      ],
+      "nodes": 54352,
+      "ms": 633.3
+    },
+    {
+      "case": "20 operations",
+      "method": "Search",
+      "limit": 12,
+      "status": "feasible",
+      "metrics": [
+        0,
+        0,
+        10,
+        450
+      ],
+      "nodes": 40297,
+      "ms": 340.5
+    },
+    {
+      "case": "32 operations",
+      "method": "Delay in place",
+      "limit": null,
+      "status": "policy",
+      "metrics": [
+        4,
+        165,
+        15,
+        885
+      ],
+      "nodes": 0,
+      "ms": null
+    },
+    {
+      "case": "32 operations",
+      "method": "Search",
+      "limit": 4,
+      "status": "unknown",
+      "metrics": null,
+      "nodes": 35000,
+      "ms": 455.7
+    },
+    {
+      "case": "32 operations",
+      "method": "Search",
+      "limit": 8,
+      "status": "unknown",
+      "metrics": null,
+      "nodes": 35000,
+      "ms": 474.7
+    },
+    {
+      "case": "32 operations",
+      "method": "Search",
+      "limit": 12,
+      "status": "unknown",
+      "metrics": null,
+      "nodes": 35000,
+      "ms": 501.1
+    },
+    {
+      "case": "32 operations",
+      "method": "Search",
+      "limit": 16,
+      "status": "feasible",
+      "metrics": [
+        3,
+        150,
+        14,
+        855
+      ],
+      "nodes": 60000,
+      "ms": 856.7
+    }
+  ]
+}
