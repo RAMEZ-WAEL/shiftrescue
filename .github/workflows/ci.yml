@@ -19,5 +19,7 @@ jobs:
       - run: make doctor
       # Lint, unit, Odoo, transaction, lifecycle and browser checks in containers.
       - run: make verify
+      # The summary that docs/evidence/verify.json is copied from.
+      - run: cat .local/verify.json
       - if: always()
         run: make stop

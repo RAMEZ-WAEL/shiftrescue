@@ -4,7 +4,7 @@ Run on 25 December 2026, on one Linux machine that also ran other work. All data
 
 ## Revision and environment
 
-- Addon version 19.0.3.0.1
+- Addon version 19.0.3.0.2
 - Source SHA-256 `3b0c9e4465ca510401063b5f2f5214d411f8bdba8621b8a1f19105cb354a8d10`. It covers every published file except this folder and the README. `tools/verify.py` computes it.
 - Odoo 19.0-20261215 Community, PostgreSQL 17.12, nginx 1.29, OR-Tools 9.15.6755, Playwright 1.66.1, axe-core 4.14.1
 - Images are pinned by digest, Python packages by hash and GitHub Actions by commit
@@ -42,10 +42,17 @@ A browser journey that fails is repeated once, and only if the disk of the machi
 | S09 | Browser journey, stale refusal, narrow screen, accessibility, PDF | PASS | `tests_browser/` |
 | S10 | Benchmark against a baseline, explicit limits, no search in a web request | PASS | [Benchmark](benchmark.md), `test_compare` |
 | S11 | Lint, test discovery, version pins, CI definition, local execution | PASS | `make verify` |
-| S11 | Hosted CI | NOT RUN | The repository has not been published |
+| S11 | Hosted CI | PASS | [GitHub Actions](https://github.com/RAMEZ-WAEL/shiftrescue/actions), on every push |
 | S12 | Extract the archive, then demo and verify on new ports and volumes | Recorded outside | `rehearsal.json` beside the archive, written by `make rehearse` |
 
 An archive cannot contain the result of its own rehearsal, so S12 has no status here.
+
+Added in 19.0.3.0.2:
+
+| Requirement | Status | Evidence |
+| --- | --- | --- |
+| Overdue orders at every change limit, in both searches and against the oracle | PASS | `test_overdue_orders_against_oracle`, `test_overdue_orders_at_every_limit` |
+| Overdue orders and deadlines with seconds from native records | PASS | `test_snapshot` |
 
 Added in 19.0.3.0.1:
 
@@ -82,8 +89,7 @@ Synthetic print shop, one run. Queries are exact. Times vary with the load of th
 - axe-core checks the recovery page, not Odoo's own menu bar around it.
 - Odoo Community has no dark theme. The dark check adds a dark palette in a test database. Enterprise's theme was not tested.
 - The Arabic text has not been reviewed by a second person.
-- CI has never run on GitHub. Its machines are slower and build all images first, so the time it needs is unknown.
-- Two CPUs were simulated by limiting the containers on a larger machine. No small machine was used, and less memory was not tested.
+- Less than 7 GiB of memory was not tested.
 - No production data, real plant or load with many simultaneous users was tested.
 
 ## Repeat it
