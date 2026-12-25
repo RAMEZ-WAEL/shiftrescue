@@ -1,10 +1,12 @@
 # ShiftRescue
 
+[![verify](https://github.com/RAMEZ-WAEL/shiftrescue/actions/workflows/ci.yml/badge.svg)](https://github.com/RAMEZ-WAEL/shiftrescue/actions/workflows/ci.yml)
+
 **A binder stops for 90 minutes. How many operations have to move to keep every order on time?**
 
 ShiftRescue is an Odoo 19 Community addon for that decision. It reads planned work orders, compares recovery plans under a hard limit on changes, and lets a second person approve and apply one of them to the native schedule.
 
-![Comparison of recovery plans in Odoo](docs/images/compare.png)
+![A recovery from the work order list to the applied plan](docs/images/recovery.gif)
 
 ## The decision
 
@@ -18,6 +20,8 @@ Three notebook orders share two binders and one packing station. Binding A stops
 | 4 | 0 | 0 | The fourth change is not needed |
 
 The third change moves an order that the outage never touched. That is the trade-off the screen makes visible. Lock order 103 and the on-time option disappears.
+
+![Comparison of recovery plans in Odoo](docs/images/compare.png)
 
 These figures come from live Odoo records on synthetic data. They are not business savings.
 
@@ -50,11 +54,11 @@ The demo listens on the loopback address only, and Odoo has no internet access. 
 | --- | --- |
 | ![Stale refusal](docs/images/stale.png) | ![Applied result](docs/images/applied.png) |
 
-A [short silent recording](docs/images/recovery.webm) shows a recovery from the work order list to the applied plan. Without Odoo, open [the offline demo](examples/ShiftRescue.html). It replays saved results of the same engine.
+The recording at the top is also available [as a video](docs/images/recovery.webm). Without Odoo, open [the offline demo](examples/ShiftRescue.html). It replays saved results of the same engine.
 
 ## What it does
 
-- **Reads real inputs.** Slots, deadlines, material dates, calendars, other bookings, started work and alternative stations come from Odoo.
+- **Reads real inputs.** Slots, deadlines, also overdue ones, material dates, calendars, other bookings, started work and alternative stations come from Odoo.
 - **Handles more than one problem at a time.** Several stations can stop. Locks, maintenance and material shortages count.
 - **Explains itself.** Each move names the constraint that forced it. The page shows station load, the bottleneck and orders at risk.
 - **Tries assumptions.** Extra working time can be tested as a [what-if](docs/images/whatif.png). Such a plan cannot be proposed, because the time is not in the calendar.
@@ -84,14 +88,14 @@ It needs about 100 MB more memory. At 100 and 250 operations the plans are valid
 
 | Page | Content |
 | --- | --- |
-| [Case study](docs/case-study.md) | Three problems that changed the design |
+| [Case study](docs/case-study.md) | Four problems that changed the design |
 | [Architecture](docs/architecture.md) | Components, data model, sequence, access |
 | [Algorithm](docs/algorithm.md) | Model, objective, proofs, complexity, alternatives |
 | [Benchmark](docs/benchmark.md) | Both engines, 6 to 250 operations |
 | [Transactions and concurrency](docs/concurrency.md) | Protocol, tests, remaining boundary |
 | [Installation](docs/installation.md) | Server setup, troubleshooting, dependency updates |
 | [Verification](docs/verification.md) | Release checks and their results |
-| [Research](docs/research.md) | Why this project |
+| [Research](docs/research.md) | Existing products and where this one stops |
 | [Changelog](CHANGELOG.md) | What each release changed |
 
 ## Assumptions and limits
@@ -131,3 +135,11 @@ Limits per order would need a new rule in both searches, the plan checker and th
 | `tests_browser` | Browser journeys |
 | `tools` | Lifecycle, transactions, upgrade, scale, benchmark, packaging |
 
+## How this was built
+
+
+The design decisions, the measurements and the checks are written down in [docs](docs/), so you can judge the result yourself.
+
+## Copyright
+
+Copyright (c) 2026 Ramez Wael. All rights reserved. The code is published for viewing as a portfolio project. Odoo, PostgreSQL, OR-Tools and the test tools keep their own licenses and are not part of this repository.

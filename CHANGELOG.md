@@ -1,5 +1,17 @@
 # Changelog
 
+## 19.0.3.0.2
+
+### Fixed
+
+- One overdue order stopped the whole comparison with "Invalid deadline". Overdue orders are common after an outage, so the page failed exactly when it was needed. They are now planned like the others, and their delay counts from the original deadline.
+- A deadline that contains seconds was refused as well. Odoo copies such deadlines from sales orders. They are rounded down to the minute, never up.
+- The timeline draws a due line only for deadlines inside the planning window.
+
+### Documentation
+
+- The README shows a recording of the whole recovery.
+
 ## 19.0.3.0.1
 
 A maintenance release. The scheduling engine, the data model and the stored records are the same as in 19.0.3.0.0.

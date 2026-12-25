@@ -1,6 +1,6 @@
 # Engineering case study
 
-ShiftRescue started as a small scheduler with an Odoo screen. This page describes three problems that changed its design. All workloads are synthetic. No factory uses the software.
+ShiftRescue started as a small scheduler with an Odoo screen. This page describes four problems that changed it. All workloads are synthetic. No factory uses the software.
 
 ## 1. The search gave up, and said so
 
@@ -47,6 +47,12 @@ Reading 32 or 248 work orders took 41 queries in both cases. Applying did not sc
 | Milliseconds after | 224 | 541 |
 
 The cause was a `browse()` inside a loop. Each call created a record without the shared prefetch of its siblings, so every field was read one record at a time. The machine was shared with other work, so the query counts are the reliable part. `make verify` now fails if the number of queries passes a fixed limit.
+
+## 4. The order that was already late
+
+Every test order had a deadline in the future, on the planning grid. Real orders do not. In a last review before publishing, one order that was due yesterday made the page refuse all of them, and so did a deadline of 10:30:15. An outage is exactly the moment when some orders are already late.
+
+The check protected nothing. The searches only compare a finish with a deadline, so a negative one works. The fix is three lines. The tests are longer: the exhaustive oracle and both searches now agree on overdue orders at every change limit, and native Odoo records cover both cases.
 
 ## What we would do next
 
