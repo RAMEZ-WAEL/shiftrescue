@@ -5,21 +5,21 @@ Run on 25 December 2026, on one Linux machine that also ran other work. All data
 ## Revision and environment
 
 - Addon version 19.0.3.0.0
-- Source SHA-256 `267069d2982053ccb54bd45eae6ec07989fab8be681f59b1b93f7e40f61a27ac`. It covers every published file except this folder and the README. `tools/verify.py` computes it.
+- Source SHA-256 `93252af70afec0001815b8e05299abb1d6a918dfb6950bbd009c9f2ef301bbdc`. It covers every published file except this folder and the README. `tools/verify.py` computes it.
 - Odoo 19.0-20261215 Community, PostgreSQL 17.12, nginx 1.29, OR-Tools 9.15.6755, Playwright 1.66.1, axe-core 4.14.1
 - Images are pinned by digest, Python packages by hash and GitHub Actions by commit
 - Docker 29.10.1, Compose 5.8.1, AMD Ryzen 7 2700X, 23 GiB of memory
 
 ## Result
 
-`make verify` passed in 589 seconds: 207 tests, 166 browser checks, no skips.
+`make verify` passed in 503 seconds: 207 tests, 167 browser checks, no skips.
 
 | Group | Count |
 | --- | ---: |
 | Engine tests, including an exhaustive oracle and 250 operations | 77 |
 | Tests inside Odoo (access 16, apply 15, compare 19, factory 19, report 13, snapshot 23, wizard 5) | 110 |
 | Transaction tests on independent database connections | 20 |
-| Browser checks in Odoo | 166 |
+| Browser checks in Odoo | 167 |
 
 The run also covers a clean installation, a second seed, an update, an uninstall, a restart, 40 scenarios in the offline demo and a short benchmark. It upgrades a database of release 19.0.2.0.0 and compares 55 records. A suite that runs fewer tests than it defines, or skips one, fails the command.
 
@@ -64,8 +64,8 @@ Synthetic print shop, one run. Queries are exact. Times vary with the load of th
 
 | Operations | Snapshot queries | ms | Page queries | ms | Approve queries | ms | Apply queries | ms |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 32 | 41 | 85 | 24 | 52 | 48 | 60 | 146 | 298 |
-| 248 | 41 | 176 | 16 | 132 | 48 | 255 | 154 | 715 |
+| 32 | 41 | 51 | 24 | 53 | 48 | 48 | 146 | 202 |
+| 248 | 41 | 135 | 16 | 102 | 48 | 143 | 154 | 525 |
 
 `make verify` fails when a step needs more queries than its fixed limit.
 

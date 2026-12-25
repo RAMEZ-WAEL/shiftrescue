@@ -477,6 +477,8 @@ def large(browser, check, seed):
     expect(page.locator("[data-fact=proof]")).to_contain_text("orders will be late in any plan")
     expect(page.locator("[data-fact=proof]")).to_contain_text("This plan is valid, but not proven best.")
     check("a proven minimum is given in plain words", True)
+    check("the page does not judge limits that were not tried",
+          "A larger one was not tried" in planner.fact("next"), planner.fact("next"))
     accessible(check, page, "250 operations")
     page.locator("[data-view=changed_only]").click()
     expect(page.locator("tr[data-row]")).to_have_count(60)

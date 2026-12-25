@@ -433,8 +433,13 @@ export class RescueWorkspace extends Component {
         if (option.next) {
             return option.next.text;
         }
-        return option.slots && !option.late_orders
-            ? _t("None needed. All orders are on time.")
+        if (option.slots && !option.late_orders) {
+            return _t("None needed. All orders are on time.");
+        }
+        const limits = this.options.map((row) => row.limit);
+        // Nothing is known about limits that were not tried, unless every operation may move.
+        return option.limit === Math.max(...limits) && option.limit < this.run.operations.length
+            ? _t("This is the largest limit compared. A larger one was not tried.")
             : _t("A larger limit in this comparison does not help.");
     }
 

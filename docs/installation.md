@@ -13,7 +13,7 @@ make credentials
 | Command | What it does |
 | --- | --- |
 | `make incident` | Opens a fresh disruption. Uses new orders if the last plan was decided |
-| `make shop` | Adds a print shop with 48 work orders and four prepared scenarios. `python3 tools/stack.py shop 62` builds 248 |
+| `make shop` | Adds a print shop with 48 work orders and four prepared scenarios. A comparison takes about half a minute. `python3 tools/stack.py shop 62` builds 248 |
 | `make stop` | Stops everything and keeps the demo database |
 
 The demo listens on `127.0.0.1` only. It prefers port 38069 and takes the next free one if needed. Logins are generated per checkout in `.local/`, which Git and the package exclude.
@@ -50,6 +50,7 @@ The database user needs the right to create triggers on its own tables. The usua
 | *Dependencies outside the selected orders are not supported* | Also select the order it depends on |
 | *Compare at most 32 at a time* | OR-Tools was not found. Check `SHIFT_RESCUE_SOLVER_PATH` |
 | The page says a repeat can give another plan | The clock ended the search. Raise the search time. 60 seconds is enough for 250 operations |
+| `all predefined address pools have been fully subnetted` | Docker has no address range left for new networks. Each environment needs two. Stop a Compose project you no longer need with `docker compose down` |
 | The search never starts | No cron thread. Set `max_cron_threads` to 1 or more |
 | *The search was stopped at its resource limit* | Finished limits are shown. Raise the search time or select fewer orders |
 | *Someone is changing these work orders right now* | Another transaction is open. Try again |

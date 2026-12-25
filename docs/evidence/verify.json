@@ -1,5 +1,5 @@
 {
-  "source": "267069d2982053ccb54bd45eae6ec07989fab8be681f59b1b93f7e40f61a27ac",
+  "source": "93252af70afec0001815b8e05299abb1d6a918dfb6950bbd009c9f2ef301bbdc",
   "addon_version": "19.0.3.0.0",
   "unit": 77,
   "native": {
@@ -30,7 +30,7 @@
     "res.users": 8
   },
   "browser": {
-    "checks": 166,
+    "checks": 167,
     "names": [
       "the viewer has no action, input or native link",
       "the viewer sees all six operations",
@@ -145,6 +145,7 @@
       "station names stay in view while scrolling",
       "nothing overflows with 250 operations",
       "a proven minimum is given in plain words",
+      "the page does not judge limits that were not tried",
       "axe-core ran on the page: 250 operations",
       "axe-core finds no violation: 250 operations",
       "the large plan fits at 390 px",
@@ -211,19 +212,19 @@
       "orders": 8,
       "operations": 32,
       "snapshot": {
-        "ms": 85,
+        "ms": 51,
         "queries": 41
       },
       "request comparison": {
-        "ms": 115,
+        "ms": 58,
         "queries": 57
       },
       "background search": {
-        "ms": 3939,
+        "ms": 1962,
         "queries": 10
       },
       "open workspace": {
-        "ms": 52,
+        "ms": 53,
         "queries": 24
       },
       "payload": {
@@ -237,7 +238,7 @@
           0,
           0,
           0,
-          22.9
+          15.4
         ],
         [
           "search",
@@ -246,7 +247,7 @@
           0,
           0,
           2,
-          30.4
+          23.0
         ],
         [
           "search",
@@ -255,7 +256,7 @@
           0,
           0,
           2,
-          1.1
+          0.7
         ],
         [
           "search",
@@ -264,7 +265,7 @@
           0,
           0,
           2,
-          1.0
+          0.5
         ],
         [
           "search",
@@ -273,7 +274,7 @@
           0,
           0,
           2,
-          1.1
+          0.5
         ],
         [
           "search",
@@ -282,7 +283,7 @@
           0,
           0,
           2,
-          0.9
+          0.6
         ],
         [
           "search",
@@ -291,7 +292,7 @@
           0,
           0,
           2,
-          1.0
+          0.6
         ],
         [
           "search",
@@ -300,7 +301,7 @@
           0,
           0,
           2,
-          0.9
+          0.6
         ],
         [
           "search",
@@ -309,7 +310,7 @@
           0,
           0,
           2,
-          1.1
+          0.6
         ],
         [
           "search",
@@ -318,7 +319,7 @@
           0,
           0,
           2,
-          0.9
+          0.5
         ],
         [
           "search",
@@ -327,7 +328,7 @@
           0,
           0,
           2,
-          0.9
+          0.6
         ],
         [
           "search",
@@ -336,7 +337,7 @@
           0,
           0,
           2,
-          0.9
+          0.6
         ],
         [
           "search",
@@ -345,7 +346,7 @@
           0,
           0,
           2,
-          22.3
+          16.7
         ],
         [
           "baseline",
@@ -354,15 +355,15 @@
           2,
           300,
           5,
-          1.2
+          1.6
         ]
       ],
       "approve": {
-        "ms": 60,
+        "ms": 48,
         "queries": 48
       },
       "apply": {
-        "ms": 298,
+        "ms": 202,
         "queries": 146,
         "status": "applied",
         "moved": 2
@@ -372,19 +373,19 @@
       "orders": 62,
       "operations": 248,
       "snapshot": {
-        "ms": 176,
+        "ms": 135,
         "queries": 41
       },
       "request comparison": {
-        "ms": 212,
+        "ms": 168,
         "queries": 57
       },
       "background search": {
-        "ms": 1079,
+        "ms": 1672,
         "queries": 10
       },
       "open workspace": {
-        "ms": 132,
+        "ms": 102,
         "queries": 16
       },
       "payload": {
@@ -398,7 +399,7 @@
           0,
           0,
           0,
-          185.6
+          208.4
         ],
         [
           "search",
@@ -407,7 +408,7 @@
           0,
           0,
           3,
-          5.0
+          6.6
         ],
         [
           "search",
@@ -416,7 +417,7 @@
           0,
           0,
           3,
-          4.8
+          7.2
         ],
         [
           "search",
@@ -425,7 +426,7 @@
           0,
           0,
           3,
-          4.9
+          6.4
         ],
         [
           "search",
@@ -434,7 +435,7 @@
           0,
           0,
           3,
-          123.8
+          102.9
         ],
         [
           "baseline",
@@ -443,15 +444,15 @@
           3,
           150,
           10,
-          23.9
+          29.2
         ]
       ],
       "approve": {
-        "ms": 255,
+        "ms": 143,
         "queries": 48
       },
       "apply": {
-        "ms": 715,
+        "ms": 525,
         "queries": 154,
         "status": "applied",
         "moved": 3
@@ -459,5 +460,5 @@
     }
   ],
   "skipped": 0,
-  "seconds": 589
+  "seconds": 503
 }

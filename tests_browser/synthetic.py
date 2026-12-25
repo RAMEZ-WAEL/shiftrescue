@@ -1,6 +1,6 @@
 """An invented answer of get_workspace, for the sizes and states a demo cannot reach quickly.
 
-The shape follows models/scenario.py. The journeys serve it through route
+The shape follows models/workspace.py. The journeys serve it through route
 interception, so the page under test is the real one and Odoo stores nothing.
 """
 from datetime import datetime, timedelta

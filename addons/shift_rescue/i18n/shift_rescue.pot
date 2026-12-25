@@ -2890,6 +2890,12 @@ msgstr ""
 #. module: shift_rescue
 #. odoo-javascript
 #: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "This is the largest limit compared. A larger one was not tried."
+msgstr ""
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
 msgid "This operation is fixed and keeps its slot."
 msgstr ""
 
