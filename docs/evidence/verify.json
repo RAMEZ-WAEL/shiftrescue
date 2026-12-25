@@ -1,16 +1,16 @@
 {
-  "source": "3b0c9e4465ca510401063b5f2f5214d411f8bdba8621b8a1f19105cb354a8d10",
-  "addon_version": "19.0.3.0.1",
-  "unit": 77,
+  "source": "986f766f0fd21e6017dc6081c354a1c438bcf597e4ebbf850722fed9989380bd",
+  "addon_version": "19.0.3.0.2",
+  "unit": 79,
   "native": {
-    "tests": 113,
+    "tests": 115,
     "suites": {
       "test_access": 16,
       "test_apply": 15,
       "test_compare": 22,
       "test_factory": 19,
       "test_report": 13,
-      "test_snapshot": 23,
+      "test_snapshot": 25,
       "test_wizard": 5
     }
   },
@@ -202,29 +202,25 @@
     ],
     "repeated_after_stall": {}
   },
-  "upgrade": {
-    "from": "19.0.2.0.0",
-    "to": "19.0.3.0.1",
-    "records": 55
-  },
+  "upgrade": "not run",
   "scale": [
     {
       "orders": 8,
       "operations": 32,
       "snapshot": {
-        "ms": 55,
+        "ms": 31,
         "queries": 41
       },
       "request comparison": {
-        "ms": 68,
+        "ms": 40,
         "queries": 57
       },
       "background search": {
-        "ms": 1292,
+        "ms": 454,
         "queries": 10
       },
       "open workspace": {
-        "ms": 56,
+        "ms": 24,
         "queries": 24
       },
       "payload": {
@@ -238,7 +234,7 @@
           0,
           0,
           0,
-          14.3
+          8.3
         ],
         [
           "search",
@@ -247,7 +243,7 @@
           0,
           0,
           2,
-          20.7
+          11.6
         ],
         [
           "search",
@@ -256,7 +252,7 @@
           0,
           0,
           2,
-          0.6
+          0.4
         ],
         [
           "search",
@@ -265,7 +261,7 @@
           0,
           0,
           2,
-          0.6
+          0.4
         ],
         [
           "search",
@@ -274,7 +270,7 @@
           0,
           0,
           2,
-          0.6
+          0.4
         ],
         [
           "search",
@@ -283,7 +279,7 @@
           0,
           0,
           2,
-          0.6
+          0.4
         ],
         [
           "search",
@@ -292,7 +288,7 @@
           0,
           0,
           2,
-          0.6
+          0.4
         ],
         [
           "search",
@@ -301,7 +297,7 @@
           0,
           0,
           2,
-          0.6
+          0.4
         ],
         [
           "search",
@@ -310,7 +306,7 @@
           0,
           0,
           2,
-          0.6
+          0.4
         ],
         [
           "search",
@@ -319,7 +315,7 @@
           0,
           0,
           2,
-          0.6
+          0.4
         ],
         [
           "search",
@@ -328,7 +324,7 @@
           0,
           0,
           2,
-          0.6
+          0.4
         ],
         [
           "search",
@@ -337,7 +333,7 @@
           0,
           0,
           2,
-          0.6
+          0.4
         ],
         [
           "search",
@@ -346,7 +342,7 @@
           0,
           0,
           2,
-          15.0
+          9.1
         ],
         [
           "baseline",
@@ -355,15 +351,15 @@
           2,
           300,
           5,
-          1.8
+          0.5
         ]
       ],
       "approve": {
-        "ms": 59,
+        "ms": 35,
         "queries": 48
       },
       "apply": {
-        "ms": 222,
+        "ms": 147,
         "queries": 146,
         "status": "applied",
         "moved": 2
@@ -373,19 +369,19 @@
       "orders": 62,
       "operations": 248,
       "snapshot": {
-        "ms": 125,
+        "ms": 73,
         "queries": 41
       },
       "request comparison": {
-        "ms": 161,
+        "ms": 91,
         "queries": 57
       },
       "background search": {
-        "ms": 880,
+        "ms": 559,
         "queries": 10
       },
       "open workspace": {
-        "ms": 104,
+        "ms": 56,
         "queries": 16
       },
       "payload": {
@@ -399,7 +395,7 @@
           0,
           0,
           0,
-          159.4
+          87.7
         ],
         [
           "search",
@@ -408,7 +404,7 @@
           0,
           0,
           3,
-          4.5
+          3.0
         ],
         [
           "search",
@@ -417,7 +413,7 @@
           0,
           0,
           3,
-          4.7
+          3.0
         ],
         [
           "search",
@@ -426,7 +422,7 @@
           0,
           0,
           3,
-          4.6
+          3.1
         ],
         [
           "search",
@@ -435,7 +431,7 @@
           0,
           0,
           3,
-          96.8
+          55.4
         ],
         [
           "baseline",
@@ -444,15 +440,15 @@
           3,
           150,
           10,
-          17.4
+          11.3
         ]
       ],
       "approve": {
-        "ms": 164,
+        "ms": 90,
         "queries": 48
       },
       "apply": {
-        "ms": 549,
+        "ms": 306,
         "queries": 154,
         "status": "applied",
         "moved": 3
@@ -462,5 +458,5 @@
   "cpus": 2,
   "jobs": 1,
   "skipped": 0,
-  "seconds": 581
+  "seconds": 492
 }

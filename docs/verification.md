@@ -1,27 +1,27 @@
 # Verification
 
-Run on 25 December 2026, on one Linux machine that also ran other work. All data is synthetic.
+Run on 25 December 2026 on GitHub, on a machine with 2 CPUs. The same command runs [on every push](https://github.com/RAMEZ-WAEL/shiftrescue/actions). All data is synthetic.
 
 ## Revision and environment
 
 - Addon version 19.0.3.0.2
-- Source SHA-256 `3b0c9e4465ca510401063b5f2f5214d411f8bdba8621b8a1f19105cb354a8d10`. It covers every published file except this folder and the README. `tools/verify.py` computes it.
+- Source SHA-256 `986f766f0fd21e6017dc6081c354a1c438bcf597e4ebbf850722fed9989380bd`. It covers every published file except this folder and the README. `tools/verify.py` computes it.
 - Odoo 19.0-20261215 Community, PostgreSQL 17.12, nginx 1.29, OR-Tools 9.15.6755, Playwright 1.66.1, axe-core 4.14.1
 - Images are pinned by digest, Python packages by hash and GitHub Actions by commit
-- Docker 29.10.1, Compose 5.8.1, AMD Ryzen 7 2700X, 23 GiB of memory
+- GitHub `ubuntu-24.04`, Docker 28.0.4, Compose 2.38.2, 7 GiB of free memory
 
 ## Result
 
-`make verify` passed in 581 seconds with 2 CPUs, 1 check at a time: 210 tests, 167 browser checks, no skips. The command and its containers were limited to these CPUs. The machine has 16.
+`make verify` passed in 492 seconds, 1 check at a time: 214 tests, 167 browser checks, no skips.
 
 | Group | Count |
 | --- | ---: |
-| Engine tests, including an exhaustive oracle and 250 operations | 77 |
-| Tests inside Odoo (access 16, apply 15, compare 22, factory 19, report 13, snapshot 23, wizard 5) | 113 |
+| Engine tests, including an exhaustive oracle and 250 operations | 79 |
+| Tests inside Odoo (access 16, apply 15, compare 22, factory 19, report 13, snapshot 25, wizard 5) | 115 |
 | Transaction tests on independent database connections | 20 |
 | Browser checks in Odoo | 167 |
 
-The run also covers a clean installation, a second seed, an update, an uninstall, a restart, 40 scenarios in the offline demo and a short benchmark. It upgrades a database of release 19.0.2.0.0 and compares 55 records. A suite that runs fewer tests than it defines, or skips one, fails the command.
+The run also covers a clean installation, a second seed, an update, an uninstall, a restart, 40 scenarios in the offline demo and a short benchmark. The upgrade from 19.0.2.0.0 needs the archive of that release, which is not in the repository. It passed locally with 19.0.3.0.1, comparing 55 records, and was not repeated for this release. A suite that runs fewer tests than it defines, or skips one, fails the command.
 
 A browser journey that fails is repeated once, and only if the disk of the machine stood still for more than 10 seconds while it ran. No journey was repeated in this run.
 
@@ -74,7 +74,7 @@ Added in 19.0.3.0.0:
 
 ## Odoo side by size
 
-Synthetic print shop, one run. Queries are exact. Times vary with the load of the machine.
+Synthetic print shop, one local run with 19.0.3.0.1. Queries are exact. Times vary with the load of the machine.
 
 | Operations | Snapshot queries | ms | Page queries | ms | Approve queries | ms | Apply queries | ms |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

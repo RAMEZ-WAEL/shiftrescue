@@ -4,6 +4,8 @@
 
 **A binder stops for 90 minutes. How many operations have to move to keep every order on time?**
 
+**[Try it in the browser](https://ramez-wael.github.io/shiftrescue/examples/ShiftRescue.html)** (no installation, saved results of the same engine) · [the case study](docs/case-study.md) · [what the tests prove](docs/verification.md)
+
 ShiftRescue is an Odoo 19 Community addon for that decision. It reads planned work orders, compares recovery plans under a hard limit on changes, and lets a second person approve and apply one of them to the native schedule.
 
 ![A recovery from the work order list to the applied plan](docs/images/recovery.gif)
@@ -54,7 +56,7 @@ The demo listens on the loopback address only, and Odoo has no internet access. 
 | --- | --- |
 | ![Stale refusal](docs/images/stale.png) | ![Applied result](docs/images/applied.png) |
 
-The recording at the top is also available [as a video](docs/images/recovery.webm). Without Odoo, open [the offline demo](examples/ShiftRescue.html). It replays saved results of the same engine.
+The recording at the top is also available [as a video](docs/images/recovery.webm). Without Odoo, open [the browser demo](https://ramez-wael.github.io/shiftrescue/examples/ShiftRescue.html) or [the same file](examples/ShiftRescue.html) offline. It replays 40 saved results of the engine.
 
 ## What it does
 
