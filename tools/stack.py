@@ -27,6 +27,11 @@ ADDON = "shift_rescue"
 PREFERRED_PORT = {"demo": 38069, "test": 38169, "ui": 38269}
 DISPOSABLE = {"test", "ui"}
 ROLES = ("planner", "supervisor", "viewer", "operator")
+CPUS = sorted(os.sched_getaffinity(0))
+# Containers stay on the CPUs this command may use, as in: taskset -c 0,1 make verify
+CPUSET = ",".join(map(str, CPUS)) if len(CPUS) < (os.cpu_count() or 1) else ""
+JOBS = max(1, min(3, len(CPUS) // 4))  # Independent checks that run side by side.
+LOCK_SECONDS = 3600
 
 
 class StackError(Exception):
@@ -94,7 +99,8 @@ class Stack:
 
     def env(self):
         return {**os.environ, "SR_DATABASE": self.database, "SR_PORT": str(self.port),
-                "SR_STATE_DIR": str(self.dir), "SR_FSYNC": "on" if self.mode == "demo" else "off"}
+                "SR_STATE_DIR": str(self.dir), "SR_FSYNC": "on" if self.mode == "demo" else "off",
+                "SR_CPUSET": CPUSET}
 
     # -- compose -------------------------------------------------------------
     def compose(self, *args, check=True, **kwargs):
@@ -149,11 +155,18 @@ class Stack:
         """One command at a time per stack. A second one waits for its turn."""
         self.prepare()
         with open(self.dir / "lock", "w") as handle:
-            try:
-                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError:
-                say(f"Waiting for another command on the {self.mode} stack")
-                fcntl.flock(handle, fcntl.LOCK_EX)
+            started, told = time.monotonic(), False
+            while True:
+                try:
+                    fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    if time.monotonic() - started > LOCK_SECONDS:
+                        raise StackError(f"The {self.mode} stack is still in use") from None
+                    if not told:
+                        say(f"Waiting for another command on the {self.mode} stack")
+                        told = True
+                    time.sleep(1)
             yield
 
     # -- databases -----------------------------------------------------------
@@ -238,6 +251,7 @@ def doctor(_args):
     if meminfo.exists():
         free = int(re.search(r"MemAvailable:\s+(\d+)", meminfo.read_text())[1]) / 1048576
         check("Available memory", free >= 3, f"{free:.1f} GiB, 3 GiB advised", fatal=False)
+    check("CPUs", True, f"{len(CPUS)}, so {JOBS} of the independent checks run at a time")
     disk = shutil.disk_usage(ROOT).free / 2 ** 30
     check("Free disk", disk >= 10, f"{disk:.0f} GiB")
     port_file = STATE / "demo" / "port"

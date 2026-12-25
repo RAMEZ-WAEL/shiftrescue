@@ -250,14 +250,41 @@ class ShiftRescueScenario(models.Model):
                     "Allow %s more changes to get a working plan.", extra) if extra > 1
                     else _("Allow one more change to get a working plan.")}
             if (other["late_orders"], other["late_minutes"]) < base:
-                saved = base[1] - other["late_minutes"]
-                if extra == 1:
-                    text = _("One more change brings late orders from %(old)s to %(new)s "
-                             "and saves %(saved)s late minutes.",
-                             old=base[0], new=other["late_orders"], saved=saved)
-                else:
-                    text = _("%(extra)s more changes bring late orders from %(old)s to %(new)s "
-                             "and save %(saved)s late minutes.", extra=extra,
-                             old=base[0], new=other["late_orders"], saved=saved)
+                text = self._word_tradeoff(
+                    extra, base, (other["late_orders"], other["late_minutes"]))
                 return {"limit": other["limit"], "text": text}
         return False
+
+    def _word_tradeoff(self, extra, base, better):
+        """Say what a larger limit gains and what it costs.
+
+        Fewer late orders rank first, so a better plan can have more late minutes in total.
+        """
+        _ = self.env._
+        (old, before), (new, after) = base, better
+        change = abs(before - after)
+        minutes = _("1 late minute") if change == 1 else _("%s late minutes", change)
+        if new == old:
+            if extra == 1:
+                return _("One more change saves %(minutes)s. Late orders stay at %(old)s.",
+                         minutes=minutes, old=old)
+            return _("%(extra)s more changes save %(minutes)s. Late orders stay at %(old)s.",
+                     extra=extra, minutes=minutes, old=old)
+        if after < before:
+            if extra == 1:
+                return _("One more change brings late orders from %(old)s to %(new)s "
+                         "and saves %(minutes)s.", old=old, new=new, minutes=minutes)
+            return _("%(extra)s more changes bring late orders from %(old)s to %(new)s "
+                     "and save %(minutes)s.", extra=extra, old=old, new=new, minutes=minutes)
+        if after > before:
+            if extra == 1:
+                return _("One more change brings late orders from %(old)s to %(new)s, "
+                         "but adds %(minutes)s in total.", old=old, new=new, minutes=minutes)
+            return _("%(extra)s more changes bring late orders from %(old)s to %(new)s, "
+                     "but add %(minutes)s in total.",
+                     extra=extra, old=old, new=new, minutes=minutes)
+        if extra == 1:
+            return _("One more change brings late orders from %(old)s to %(new)s. "
+                     "Total late minutes stay the same.", old=old, new=new)
+        return _("%(extra)s more changes bring late orders from %(old)s to %(new)s. "
+                 "Total late minutes stay the same.", extra=extra, old=old, new=new)

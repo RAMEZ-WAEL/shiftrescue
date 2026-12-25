@@ -2,6 +2,8 @@
 
 This page compares the current search with the one in version 19.0.2.0.0. All workloads are synthetic. How the search works is in [algorithm.md](algorithm.md).
 
+The numbers were measured with 19.0.3.0.0. The engine in 19.0.3.0.1 is the same code, so the full benchmark was not repeated.
+
 ## Method
 
 - **Same terms.** Each measurement is one worker process, pinned to one CPU, with 20 s for all change limits of a case.

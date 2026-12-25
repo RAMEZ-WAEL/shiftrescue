@@ -1,13 +1,13 @@
 {
-  "source": "93252af70afec0001815b8e05299abb1d6a918dfb6950bbd009c9f2ef301bbdc",
-  "addon_version": "19.0.3.0.0",
+  "source": "3b0c9e4465ca510401063b5f2f5214d411f8bdba8621b8a1f19105cb354a8d10",
+  "addon_version": "19.0.3.0.1",
   "unit": 77,
   "native": {
-    "tests": 110,
+    "tests": 113,
     "suites": {
       "test_access": 16,
       "test_apply": 15,
-      "test_compare": 19,
+      "test_compare": 22,
       "test_factory": 19,
       "test_report": 13,
       "test_snapshot": 23,
@@ -204,7 +204,7 @@
   },
   "upgrade": {
     "from": "19.0.2.0.0",
-    "to": "19.0.3.0.0",
+    "to": "19.0.3.0.1",
     "records": 55
   },
   "scale": [
@@ -212,19 +212,19 @@
       "orders": 8,
       "operations": 32,
       "snapshot": {
-        "ms": 51,
+        "ms": 55,
         "queries": 41
       },
       "request comparison": {
-        "ms": 58,
+        "ms": 68,
         "queries": 57
       },
       "background search": {
-        "ms": 1962,
+        "ms": 1292,
         "queries": 10
       },
       "open workspace": {
-        "ms": 53,
+        "ms": 56,
         "queries": 24
       },
       "payload": {
@@ -238,7 +238,7 @@
           0,
           0,
           0,
-          15.4
+          14.3
         ],
         [
           "search",
@@ -247,7 +247,7 @@
           0,
           0,
           2,
-          23.0
+          20.7
         ],
         [
           "search",
@@ -256,7 +256,7 @@
           0,
           0,
           2,
-          0.7
+          0.6
         ],
         [
           "search",
@@ -265,7 +265,7 @@
           0,
           0,
           2,
-          0.5
+          0.6
         ],
         [
           "search",
@@ -274,7 +274,7 @@
           0,
           0,
           2,
-          0.5
+          0.6
         ],
         [
           "search",
@@ -319,7 +319,7 @@
           0,
           0,
           2,
-          0.5
+          0.6
         ],
         [
           "search",
@@ -346,7 +346,7 @@
           0,
           0,
           2,
-          16.7
+          15.0
         ],
         [
           "baseline",
@@ -355,15 +355,15 @@
           2,
           300,
           5,
-          1.6
+          1.8
         ]
       ],
       "approve": {
-        "ms": 48,
+        "ms": 59,
         "queries": 48
       },
       "apply": {
-        "ms": 202,
+        "ms": 222,
         "queries": 146,
         "status": "applied",
         "moved": 2
@@ -373,19 +373,19 @@
       "orders": 62,
       "operations": 248,
       "snapshot": {
-        "ms": 135,
+        "ms": 125,
         "queries": 41
       },
       "request comparison": {
-        "ms": 168,
+        "ms": 161,
         "queries": 57
       },
       "background search": {
-        "ms": 1672,
+        "ms": 880,
         "queries": 10
       },
       "open workspace": {
-        "ms": 102,
+        "ms": 104,
         "queries": 16
       },
       "payload": {
@@ -399,7 +399,7 @@
           0,
           0,
           0,
-          208.4
+          159.4
         ],
         [
           "search",
@@ -408,7 +408,7 @@
           0,
           0,
           3,
-          6.6
+          4.5
         ],
         [
           "search",
@@ -417,7 +417,7 @@
           0,
           0,
           3,
-          7.2
+          4.7
         ],
         [
           "search",
@@ -426,7 +426,7 @@
           0,
           0,
           3,
-          6.4
+          4.6
         ],
         [
           "search",
@@ -435,7 +435,7 @@
           0,
           0,
           3,
-          102.9
+          96.8
         ],
         [
           "baseline",
@@ -444,21 +444,23 @@
           3,
           150,
           10,
-          29.2
+          17.4
         ]
       ],
       "approve": {
-        "ms": 143,
+        "ms": 164,
         "queries": 48
       },
       "apply": {
-        "ms": 525,
+        "ms": 549,
         "queries": 154,
         "status": "applied",
         "moved": 3
       }
     }
   ],
+  "cpus": 2,
+  "jobs": 1,
   "skipped": 0,
-  "seconds": 503
+  "seconds": 581
 }

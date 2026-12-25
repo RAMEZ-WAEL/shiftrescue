@@ -4,20 +4,20 @@ Run on 25 December 2026, on one Linux machine that also ran other work. All data
 
 ## Revision and environment
 
-- Addon version 19.0.3.0.0
-- Source SHA-256 `93252af70afec0001815b8e05299abb1d6a918dfb6950bbd009c9f2ef301bbdc`. It covers every published file except this folder and the README. `tools/verify.py` computes it.
+- Addon version 19.0.3.0.1
+- Source SHA-256 `3b0c9e4465ca510401063b5f2f5214d411f8bdba8621b8a1f19105cb354a8d10`. It covers every published file except this folder and the README. `tools/verify.py` computes it.
 - Odoo 19.0-20261215 Community, PostgreSQL 17.12, nginx 1.29, OR-Tools 9.15.6755, Playwright 1.66.1, axe-core 4.14.1
 - Images are pinned by digest, Python packages by hash and GitHub Actions by commit
 - Docker 29.10.1, Compose 5.8.1, AMD Ryzen 7 2700X, 23 GiB of memory
 
 ## Result
 
-`make verify` passed in 503 seconds: 207 tests, 167 browser checks, no skips.
+`make verify` passed in 581 seconds with 2 CPUs, 1 check at a time: 210 tests, 167 browser checks, no skips. The command and its containers were limited to these CPUs. The machine has 16.
 
 | Group | Count |
 | --- | ---: |
 | Engine tests, including an exhaustive oracle and 250 operations | 77 |
-| Tests inside Odoo (access 16, apply 15, compare 19, factory 19, report 13, snapshot 23, wizard 5) | 110 |
+| Tests inside Odoo (access 16, apply 15, compare 22, factory 19, report 13, snapshot 23, wizard 5) | 113 |
 | Transaction tests on independent database connections | 20 |
 | Browser checks in Odoo | 167 |
 
@@ -47,7 +47,14 @@ A browser journey that fails is repeated once, and only if the disk of the machi
 
 An archive cannot contain the result of its own rehearsal, so S12 has no status here.
 
-Added in this release:
+Added in 19.0.3.0.1:
+
+| Requirement | Status | Evidence |
+| --- | --- | --- |
+| Trade-off text for less delay, more delay, no improvement, one and many, English and Arabic | PASS | `test_compare` |
+| Complete run on two CPUs | PASS | `cpus` in [verify.json](evidence/verify.json) |
+
+Added in 19.0.3.0.0:
 
 | Requirement | Status | Evidence |
 | --- | --- | --- |
@@ -64,8 +71,8 @@ Synthetic print shop, one run. Queries are exact. Times vary with the load of th
 
 | Operations | Snapshot queries | ms | Page queries | ms | Approve queries | ms | Apply queries | ms |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 32 | 41 | 51 | 24 | 53 | 48 | 48 | 146 | 202 |
-| 248 | 41 | 135 | 16 | 102 | 48 | 143 | 154 | 525 |
+| 32 | 41 | 55 | 24 | 56 | 48 | 59 | 146 | 222 |
+| 248 | 41 | 125 | 16 | 104 | 48 | 164 | 154 | 549 |
 
 `make verify` fails when a step needs more queries than its fixed limit.
 
@@ -75,7 +82,8 @@ Synthetic print shop, one run. Queries are exact. Times vary with the load of th
 - axe-core checks the recovery page, not Odoo's own menu bar around it.
 - Odoo Community has no dark theme. The dark check adds a dark palette in a test database. Enterprise's theme was not tested.
 - The Arabic text has not been reviewed by a second person.
-- CI has never run on GitHub.
+- CI has never run on GitHub. Its machines are slower and build all images first, so the time it needs is unknown.
+- Two CPUs were simulated by limiting the containers on a larger machine. No small machine was used, and less memory was not tested.
 - No production data, real plant or load with many simultaneous users was tested.
 
 ## Repeat it
@@ -87,4 +95,4 @@ make package
 make rehearse
 ```
 
-The upgrade check needs the archive of release 19.0.2.0.0 in `releases/19.0.2.0.0/`. Without it, `make verify` prints *NOT RUN* for that step and continues.
+The upgrade check needs the archive of release 19.0.2.0.0 in `releases/19.0.2.0.0/`. Without it, `make verify` prints *NOT RUN* for that step and continues. `make upgrade` and `make rehearse` stop without it. The archive is not part of the repository, so CI on GitHub will not cover the upgrade.

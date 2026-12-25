@@ -68,9 +68,25 @@ msgstr ""
 #. module: shift_rescue
 #. odoo-python
 #: code:addons/shift_rescue/models/workspace.py:0
-msgid ""
-"%(extra)s more changes bring late orders from %(old)s to %(new)s and save "
-"%(saved)s late minutes."
+msgid "%(extra)s more changes bring late orders from %(old)s to %(new)s and save %(minutes)s."
+msgstr ""
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "%(extra)s more changes bring late orders from %(old)s to %(new)s, but add %(minutes)s in total."
+msgstr ""
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "%(extra)s more changes bring late orders from %(old)s to %(new)s. Total late minutes stay the same."
+msgstr ""
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "%(extra)s more changes save %(minutes)s. Late orders stay at %(old)s."
 msgstr ""
 
 #. module: shift_rescue
@@ -291,6 +307,12 @@ msgstr ""
 
 #. module: shift_rescue
 #. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "%s late minutes"
+msgstr ""
+
+#. module: shift_rescue
+#. odoo-python
 #: code:addons/shift_rescue/models/adapter.py:0
 msgid "%s lies outside the planning window. Extend the window."
 msgstr ""
@@ -387,6 +409,12 @@ msgstr ""
 #. module: shift_rescue
 #: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
 msgid ", captured"
+msgstr ""
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "1 late minute"
 msgstr ""
 
 #. module: shift_rescue
@@ -1816,9 +1844,25 @@ msgstr ""
 #. module: shift_rescue
 #. odoo-python
 #: code:addons/shift_rescue/models/workspace.py:0
-msgid ""
-"One more change brings late orders from %(old)s to %(new)s and saves "
-"%(saved)s late minutes."
+msgid "One more change brings late orders from %(old)s to %(new)s and saves %(minutes)s."
+msgstr ""
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "One more change brings late orders from %(old)s to %(new)s, but adds %(minutes)s in total."
+msgstr ""
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "One more change brings late orders from %(old)s to %(new)s. Total late minutes stay the same."
+msgstr ""
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "One more change saves %(minutes)s. Late orders stay at %(old)s."
 msgstr ""
 
 #. module: shift_rescue

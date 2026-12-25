@@ -69,10 +69,26 @@ msgstr "مستحق: %(due)s، متأخر: %(late)s"
 #. module: shift_rescue
 #. odoo-python
 #: code:addons/shift_rescue/models/workspace.py:0
-msgid ""
-"%(extra)s more changes bring late orders from %(old)s to %(new)s and save "
-"%(saved)s late minutes."
-msgstr "بزيادة الحد بمقدار %(extra)s من التغييرات ينخفض عدد الأوامر المتأخرة من %(old)s إلى %(new)s، ويقل التأخير بمقدار %(saved)s دقيقة."
+msgid "%(extra)s more changes bring late orders from %(old)s to %(new)s and save %(minutes)s."
+msgstr "برفع حد التغييرات بمقدار %(extra)s ينخفض عدد الأوامر المتأخرة من %(old)s إلى %(new)s، ويقل التأخير بمقدار %(minutes)s."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "%(extra)s more changes bring late orders from %(old)s to %(new)s, but add %(minutes)s in total."
+msgstr "برفع حد التغييرات بمقدار %(extra)s ينخفض عدد الأوامر المتأخرة من %(old)s إلى %(new)s، لكن إجمالي التأخير يزيد بمقدار %(minutes)s."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "%(extra)s more changes bring late orders from %(old)s to %(new)s. Total late minutes stay the same."
+msgstr "برفع حد التغييرات بمقدار %(extra)s ينخفض عدد الأوامر المتأخرة من %(old)s إلى %(new)s، ويبقى إجمالي التأخير كما هو."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "%(extra)s more changes save %(minutes)s. Late orders stay at %(old)s."
+msgstr "برفع حد التغييرات بمقدار %(extra)s يقل التأخير بمقدار %(minutes)s، ويبقى عدد الأوامر المتأخرة %(old)s."
 
 #. module: shift_rescue
 #. odoo-javascript
@@ -292,6 +308,12 @@ msgstr "متأخر %s"
 
 #. module: shift_rescue
 #. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "%s late minutes"
+msgstr "%s د"
+
+#. module: shift_rescue
+#. odoo-python
 #: code:addons/shift_rescue/models/adapter.py:0
 msgid "%s lies outside the planning window. Extend the window."
 msgstr "تقع العملية %s خارج نافذة التخطيط. وسّع النافذة."
@@ -389,6 +411,12 @@ msgstr "'تسليم خطة الاستعادة %s' % object.name.replace('/', '-'
 #: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
 msgid ", captured"
 msgstr "، التُقطت في"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "1 late minute"
+msgstr "دقيقة تأخير واحدة"
 
 #. module: shift_rescue
 #. odoo-javascript
@@ -1817,10 +1845,26 @@ msgstr "حارس واحد لكل مركز عمل."
 #. module: shift_rescue
 #. odoo-python
 #: code:addons/shift_rescue/models/workspace.py:0
-msgid ""
-"One more change brings late orders from %(old)s to %(new)s and saves "
-"%(saved)s late minutes."
-msgstr "بتغيير واحد إضافي ينخفض عدد الأوامر المتأخرة من %(old)s إلى %(new)s، ويقل التأخير بمقدار %(saved)s دقيقة."
+msgid "One more change brings late orders from %(old)s to %(new)s and saves %(minutes)s."
+msgstr "بتغيير واحد إضافي ينخفض عدد الأوامر المتأخرة من %(old)s إلى %(new)s، ويقل التأخير بمقدار %(minutes)s."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "One more change brings late orders from %(old)s to %(new)s, but adds %(minutes)s in total."
+msgstr "بتغيير واحد إضافي ينخفض عدد الأوامر المتأخرة من %(old)s إلى %(new)s، لكن إجمالي التأخير يزيد بمقدار %(minutes)s."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "One more change brings late orders from %(old)s to %(new)s. Total late minutes stay the same."
+msgstr "بتغيير واحد إضافي ينخفض عدد الأوامر المتأخرة من %(old)s إلى %(new)s، ويبقى إجمالي التأخير كما هو."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "One more change saves %(minutes)s. Late orders stay at %(old)s."
+msgstr "بتغيير واحد إضافي يقل التأخير بمقدار %(minutes)s، ويبقى عدد الأوامر المتأخرة %(old)s."
 
 #. module: shift_rescue
 #. odoo-python

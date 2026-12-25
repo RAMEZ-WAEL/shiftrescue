@@ -92,6 +92,7 @@ It needs about 100 MB more memory. At 100 and 250 operations the plans are valid
 | [Installation](docs/installation.md) | Server setup, troubleshooting, dependency updates |
 | [Verification](docs/verification.md) | Release checks and their results |
 | [Research](docs/research.md) | Why this project |
+| [Changelog](CHANGELOG.md) | What each release changed |
 
 ## Assumptions and limits
 
@@ -103,6 +104,20 @@ It needs about 100 MB more memory. At 100 and 250 operations the plans are valid
 - Odoo allows a person to overbook a station after a plan was applied. ShiftRescue reports it and does not prevent it.
 - Odoo already plans around dependencies, alternatives and time off. ShiftRescue does not replace that planner or a commercial scheduling product.
 - Tested on synthetic data only. No factory has used it.
+
+### No customer priorities
+
+Every production order counts the same. There is no customer priority, no VIP weight and no maximum delay per order. The priority star of an Odoo manufacturing order is not read.
+
+The search first minimizes the number of late orders, then the total late minutes. One order may therefore be very late so that the others are on time. A plan that is *proven best* is best by this order of goals. It is not a statement about which customer matters.
+
+A planner who has to protect an order can:
+
+- **Check the order list before proposing.** It names every late order and its delay.
+- **Lock all operations of that order.** They keep their current slots, so its finish does not change. If the outage hits one of these slots, no plan exists.
+- **Compare another change limit.** The late order can differ between limits.
+
+Limits per order would need a new rule in both searches, the plan checker and the tests. That is future work, not a setting.
 
 ## Repository
 

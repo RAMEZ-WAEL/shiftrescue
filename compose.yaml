@@ -3,6 +3,7 @@
 # outside: only the gateway is attached to the published network.
 services:
   db:
+    cpuset: "${SR_CPUSET}"
     image: postgres:17.12-trixie@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
     # Disposable test databases do not need to survive a power cut. The demo does.
     command: ["postgres", "-c", "fsync=${SR_FSYNC}"]
@@ -14,6 +15,7 @@ services:
     volumes:
       - db-data:/var/lib/postgresql/data
     networks: [backend]
+    mem_limit: 1g
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U odoo -d postgres"]
       interval: 3s
@@ -21,6 +23,7 @@ services:
       retries: 40
 
   odoo:
+    cpuset: "${SR_CPUSET}"
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
     build: &odoo
@@ -53,6 +56,7 @@ services:
 
   # One-off maintenance and test processes share the image and volumes.
   task:
+    cpuset: "${SR_CPUSET}"
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
     build: *odoo
@@ -73,6 +77,7 @@ services:
     mem_limit: 2g
 
   gateway:
+    cpuset: "${SR_CPUSET}"
     security_opt: ["no-new-privileges:true"]
     image: nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de
     volumes:
@@ -86,6 +91,7 @@ services:
     mem_limit: 128m
 
   browser:
+    cpuset: "${SR_CPUSET}"
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
     build:

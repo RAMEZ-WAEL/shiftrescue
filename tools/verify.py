@@ -16,10 +16,12 @@ import sys
 import time
 import zipfile
 
-from stack import ADDON, ROOT, STATE, Stack, StackError, addon_digest, say
+from stack import (ADDON, CPUS, CPUSET, JOBS, ROOT, STATE, Stack, StackError, addon_digest,
+                   say)
 
 TEMPLATE = "shiftrescue_template"
 PREVIOUS = "19.0.2.0.0"
+CPU_FLAGS = ["--cpuset-cpus", CPUSET] if CPUSET else []
 RUFF = ("ghcr.io/astral-sh/ruff:0.17.8@sha256:"
         "49a800f3cfca89f992186078528dc5b8d331c25256b215b598dabcaa982f98fb")
 ACTIONLINT = ("rhysd/actionlint:1.7.7@sha256:"
@@ -98,7 +100,7 @@ def native_suite(stack, name, classes):
 
 
 def run_native(stack, only=(), extra=()):
-    """Run test files side by side, each on its own database copy.
+    """Run test files, up to JOBS at a time, each on its own database copy.
 
     ``extra`` are further independent checks that share the worker pool.
     """
@@ -107,7 +109,7 @@ def run_native(stack, only=(), extra=()):
               if not only or name in only}
     if not suites:
         raise StackError("No native tests were discovered")
-    with ThreadPoolExecutor(3) as pool:
+    with ThreadPoolExecutor(JOBS) as pool:
         others = [pool.submit(check, stack) for check in extra]
         rows = list(pool.map(lambda item: native_suite(stack, *item), suites.items()))
     for row in rows:
@@ -300,7 +302,7 @@ def unpinned_references():
 
 
 def run_lint():
-    mount = ["docker", "run", "--rm", "--network", "none", "--user",
+    mount = ["docker", "run", "--rm", "--network", "none", *CPU_FLAGS, "--user",
              f"{os.getuid()}:{os.getgid()}", "-v", f"{ROOT}:/src:ro", "-w", "/src"]
     for name, command in (("ruff", [*mount, RUFF, "check", "--no-cache", "."]),
                           ("actionlint", [*mount, ACTIONLINT, "-no-color",
@@ -315,10 +317,12 @@ def run_lint():
     print("  PASS  lint: ruff, actionlint, images, actions and packages pinned")
 
 
-def in_image(stack, *command, memory="3g", cpus="4"):
+def in_image(stack, *command, memory="3g", cpus=4):
     """Run a command without network in the Odoo image, which holds the solver."""
+    cpus = str(min(cpus, len(CPUS)))  # Docker refuses more than the machine has.
     return subprocess.run(
         ["docker", "run", "--rm", "--network", "none", "--memory", memory, "--cpus", cpus,
+         *CPU_FLAGS,
          "--cap-drop", "ALL", "--user", f"{os.getuid()}:{os.getgid()}",
          "-v", f"{ROOT}:/src:ro", "-w", "/src",
          "-e", "PYTHONDONTWRITEBYTECODE=1", "--entrypoint", "python3", f"{stack.project}-odoo",
@@ -416,7 +420,7 @@ def verify(_args):
     stack = Stack("test")
     with stack.exclusive():
         started = time.monotonic()
-        with ThreadPoolExecutor(3) as pool:
+        with ThreadPoolExecutor(JOBS) as pool:
             jobs = [pool.submit(run_lint), pool.submit(run_unit),
                     pool.submit(prepare_template, stack)]
             unit_result = [job.result() for job in jobs][1]
@@ -437,7 +441,7 @@ def verify(_args):
             "unit": unit_result["tests"], "native": native, "transactions": transactions["tests"],
             "lifecycle_records": lifecycle["records"], "browser": web,
             "upgrade": upgraded[0] if upgraded else "not run", "scale": rows,
-            "skipped": 0, "seconds": round(time.monotonic() - started)}
+            "cpus": len(CPUS), "jobs": JOBS, "skipped": 0, "seconds": round(time.monotonic() - started)}
         (STATE / "verify.json").write_text(json.dumps(summary, indent=2) + "\n")
         (STATE / "benchmark.md").write_text(table)
     total = summary["unit"] + native["tests"] + transactions["tests"]
@@ -446,7 +450,7 @@ def verify(_args):
 
 
 # -- release -------------------------------------------------------------------
-PUBLIC = ("README.md", "LICENSE", "Makefile", "compose.yaml", "pyproject.toml", ".gitignore",
+PUBLIC = ("README.md", "CHANGELOG.md", "Makefile", "compose.yaml", "pyproject.toml", ".gitignore",
           ".dockerignore", ".github", "addons", "docker", "docs", "examples", "tests",
           "tests_browser", "tools")
 

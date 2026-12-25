@@ -94,6 +94,60 @@ class TestCompare(RescueCase):
         self.assertIn("NB/102 - Bind takes over its original slot", slot["reason"])
         self.assertEqual(sum(s["changed"] for s in three["slots"].values()), 3)
 
+    def test_trade_off_says_what_it_gains_and_costs(self):
+        word = self.env["shift.rescue.scenario"]._word_tradeoff
+        for extra, base, better, text in (
+                (2, (2, 1980), (2, 1635),
+                 "2 more changes save 345 late minutes. Late orders stay at 2."),
+                (1, (1, 60), (1, 15), "One more change saves 45 late minutes. Late orders stay at 1."),
+                (1, (1, 16), (1, 15), "One more change saves 1 late minute. Late orders stay at 1."),
+                (2, (2, 900), (1, 825),
+                 "2 more changes bring late orders from 2 to 1 and save 75 late minutes."),
+                (1, (1, 60), (0, 0),
+                 "One more change brings late orders from 1 to 0 and saves 60 late minutes."),
+                # Recorded in docs/evidence/benchmark-13-limits.json. The old text said "save -795".
+                (21, (4, 3210), (3, 4005), "21 more changes bring late orders from 4 to 3, "
+                 "but add 795 late minutes in total."),
+                (1, (2, 90), (1, 91), "One more change brings late orders from 2 to 1, "
+                 "but adds 1 late minute in total."),
+                (3, (2, 90), (1, 90), "3 more changes bring late orders from 2 to 1. "
+                 "Total late minutes stay the same."),
+                (1, (2, 90), (1, 90), "One more change brings late orders from 2 to 1. "
+                 "Total late minutes stay the same.")):
+            with self.subTest(extra=extra, base=base, better=better):
+                self.assertEqual(word(extra, base, better), text)
+
+    def test_trade_off_in_arabic(self):
+        self.env["res.lang"]._activate_lang("ar_001")
+        word = self.env["shift.rescue.scenario"].with_context(lang="ar_001")._word_tradeoff
+        english = self.env["shift.rescue.scenario"]._word_tradeoff
+        for extra in (1, 3):
+            for base, better in (((2, 90), (2, 85)), ((2, 90), (1, 85)), ((2, 90), (1, 95)),
+                                 ((2, 90), (1, 90)), ((2, 90), (2, 89))):
+                with self.subTest(extra=extra, base=base, better=better):
+                    text = word(extra, base, better)
+                    self.assertNotEqual(text, english(extra, base, better))
+                    self.assertNotRegex(text, r"[A-Za-z]|%|-\d")
+        self.assertIn("يزيد بمقدار 5 د", word(3, (2, 90), (1, 95)))
+        self.assertIn("يقل التأخير بمقدار 5 د", word(3, (2, 90), (2, 85)))
+
+    def test_trade_off_is_silent_without_an_improvement(self):
+        def option(limit, orders, minutes, slots=True):
+            return {"limit": limit, "late_orders": orders, "late_minutes": minutes, "slots": slots}
+        following = self.env["shift.rescue.scenario"]._next_tradeoff
+        chosen = option(2, 1, 60)
+        self.assertFalse(following(chosen, []))
+        self.assertFalse(following(chosen, [option(3, 1, 60), option(4, 1, 60)]))
+        self.assertFalse(following(chosen, [option(3, 0, 0, slots=False)]))
+        # The first limit that helps is named, not the one next to the choice.
+        self.assertEqual(following(chosen, [option(3, 1, 60), option(4, 1, 30)]), {
+            "limit": 4, "text": "2 more changes save 30 late minutes. Late orders stay at 1."})
+        stuck = option(0, 0, 0, slots=False)
+        self.assertEqual(following(stuck, [option(1, 1, 60)])["text"],
+                         "Allow one more change to get a working plan.")
+        self.assertEqual(following(stuck, [option(2, 1, 60)])["text"],
+                         "Allow 2 more changes to get a working plan.")
+
     def test_editing_inputs_detaches_the_comparison(self):
         scenario = self.scenario()
         first = self.simulate(scenario)

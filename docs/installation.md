@@ -18,6 +18,18 @@ make credentials
 
 The demo listens on `127.0.0.1` only. It prefers port 38069 and takes the next free one if needed. Logins are generated per checkout in `.local/`, which Git and the package exclude.
 
+### Small or shared machines
+
+`make verify` runs one check at a time below 8 CPUs, two below 12 and three from there on. Two CPUs are enough, it only takes longer. Every check is the same.
+
+To leave room for other work, limit the CPUs. The containers then stay on them too:
+
+```sh
+taskset -c 0,1 make verify
+```
+
+Building the images is not covered by this limit.
+
 ## An existing Odoo 19 server
 
 1. Copy `addons/shift_rescue` to your addons path. The only dependency is Manufacturing (`mrp`).
@@ -36,7 +48,7 @@ Set `SHIFT_RESCUE_SOLVER_PATH=/opt/solver` in the environment of the Odoo servic
 
 The database user needs the right to create triggers on its own tables. The usual Odoo owner has it.
 
-**Update:** replace the directory and run `odoo -u shift_rescue`. Stored scenarios, plans and the audit trail stay as they are. A plan approved before the update is refused as out of date, because the input format changed. Compare again.
+**Update:** replace the directory and run `odoo -u shift_rescue`. Stored scenarios, plans and the audit trail stay as they are. A plan approved with 19.0.2.0.0 is refused as out of date, because the input format changed. Compare again. The step from 19.0.3.0.0 to 19.0.3.0.1 changes texts only.
 
 **Uninstall:** use the Apps menu. Work orders stay as they are. The addon's own records are deleted.
 
