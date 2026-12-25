@@ -1,13 +1,51 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="shift_rescue.Timeline">
-        <div class="o_sr_timeline" role="group" aria-label="Original and proposed schedule">
-            <div class="o_sr_canvas" t-attf-style="--sr-width:{{axis.width}}px">
+        <div class="o_sr_controls" role="group" aria-label="Schedule display">
+            <button type="button" role="checkbox" class="btn btn-link o_sr_check" data-view="original"
+                    t-att-aria-checked="view.original ? 'true' : 'false'" t-on-click="() => this.view.original = !view.original">
+                <i class="fa" t-att-class="view.original ? 'fa-check-square-o' : 'fa-square-o'" aria-hidden="true"/><span>Show original slots</span>
+            </button>
+            <t t-if="days.length > 1">
+                <div class="o_sr_days">
+                    <button type="button" class="btn btn-secondary" data-view="previous_day" aria-label="Previous day"
+                            title="Previous day" t-on-click="() => this.moveDay(-1)"
+                            t-att-disabled="!view.day or dayIndex === 0">
+                        <i class="oi oi-chevron-left" aria-hidden="true"/>
+                    </button>
+                    <select class="o_input" data-view="day" aria-label="Day"
+                            t-on-change="onDay">
+                        <option value="" t-att-selected="!view.day">All days</option>
+                        <option t-foreach="dayChoices" t-as="choice" t-key="choice.value" t-att-value="choice.value"
+                                t-att-selected="choice.value === view.day" t-esc="choice.label"/>
+                    </select>
+                    <button type="button" class="btn btn-secondary" data-view="next_day" aria-label="Next day"
+                            title="Next day" t-on-click="() => this.moveDay(1)"
+                            t-att-disabled="!view.day or dayIndex === days.length - 1">
+                        <i class="oi oi-chevron-right" aria-hidden="true"/>
+                    </button>
+                </div>
+            </t>
+            <div t-if="axis.tight" class="o_sr_days">
+                <button type="button" class="btn btn-secondary" data-view="zoom_out" aria-label="Zoom out"
+                        title="Zoom out" t-on-click="() => this.zoom(-1)" t-att-disabled="!view.zoom">
+                    <i class="fa fa-search-minus" aria-hidden="true"/>
+                </button>
+                <button type="button" class="btn btn-secondary" data-view="zoom_in" aria-label="Zoom in"
+                        title="Zoom in" t-on-click="() => this.zoom(1)" t-att-disabled="!canZoomIn">
+                    <i class="fa fa-search-plus" aria-hidden="true"/>
+                </button>
+            </div>
+        </div>
+        <div class="o_sr_timeline" role="group" aria-label="Original and proposed schedule" t-ref="root"
+             t-on-keydown="onKeydown" t-on-focusin="onFocusin">
+            <div class="o_sr_canvas" t-attf-style="--sr-width:{{axis.width}}px" t-att-class="{ o_sr_single: !view.original }">
                 <div class="o_sr_line o_sr_axis">
                     <div class="o_sr_name"/>
                     <div class="o_sr_track" aria-hidden="true">
                         <span t-foreach="ticks" t-as="tick" t-key="tick.key" class="o_sr_tick"
-                              t-attf-style="left:{{tick.left}}%" t-esc="tick.label"/>
+                              t-att-class="{ o_sr_new_day: tick.newDay }"
+                              t-attf-style="inset-inline-start:{{tick.left}}%" t-esc="tick.label"/>
                     </div>
                 </div>
                 <div class="o_sr_line o_sr_dues" t-attf-style="--sr-levels:{{dueLevels}}">
@@ -15,52 +53,62 @@
                     <div class="o_sr_track">
                         <span t-foreach="dues" t-as="due" t-key="due.key" class="o_sr_due"
                               t-att-class="{ o_sr_late: due.late, o_sr_flip: due.flip }" t-att-title="due.title"
-                              t-att-data-due="due.key"
-                              t-attf-style="left:{{due.left}}%;--sr-level:{{due.level}}" t-esc="due.text"/>
+                              t-att-data-due="due.key" t-att-style="due.style" t-esc="due.text"/>
                     </div>
                 </div>
                 <div t-foreach="centers" t-as="center" t-key="center.key" class="o_sr_line o_sr_center"
                      role="group" t-att-aria-label="center.name" t-att-data-center="center.key">
                     <div class="o_sr_name">
                         <strong t-esc="center.name" t-att-title="center.name"/>
-                        <span>Original</span>
+                        <span t-if="view.original">Original</span>
                         <span>Proposed</span>
                     </div>
                     <div class="o_sr_track">
                         <span t-foreach="ticks" t-as="tick" t-key="tick.key" class="o_sr_grid"
-                              t-attf-style="left:{{tick.left}}%"/>
+                              t-attf-style="inset-inline-start:{{tick.left}}%"/>
                         <div t-foreach="center.blocks" t-as="block" t-key="block.key"
                              t-attf-class="o_sr_block o_sr_block_{{block.kind}}"
                              t-att-style="block.style" t-att-title="block.label"
                              t-att-data-block="block.kind">
                             <span t-esc="block.label"/>
                         </div>
-                        <span t-foreach="dues" t-as="due" t-key="due.key" class="o_sr_dueline"
+                        <span t-foreach="dueLines" t-as="due" t-key="due.key" class="o_sr_dueline"
                               t-att-class="{ o_sr_late: due.late }"
-                              t-attf-style="left:{{due.left}}%"/>
-                        <div t-foreach="[center.original, center.proposed]" t-as="lane"
-                             t-key="lane_index" class="o_sr_lane">
-                            <button t-foreach="lane" t-as="bar" t-key="bar.key" type="button"
+                              t-attf-style="inset-inline-start:{{due.left}}%"/>
+                        <div t-foreach="center.lanes" t-as="lane" t-key="lane.version" class="o_sr_lane">
+                            <button t-foreach="lane.bars" t-as="bar" t-key="bar.key" type="button"
                                     class="o_sr_bar" t-att-style="bar.style"
                                     t-att-class="{
                                         o_sr_moved: bar.moved,
                                         o_sr_original: bar.version === 'original',
                                         o_sr_selected: bar.selected,
+                                        o_sr_short: bar.short,
+                                        o_sr_small: !bar.text,
                                     }"
                                     t-att-aria-label="bar.label" t-att-title="bar.label"
                                     t-att-aria-pressed="bar.selected ? 'true' : 'false'"
+                                    t-att-tabindex="isCurrent(bar) ? '0' : '-1'"
                                     t-att-data-op="bar.key" t-att-data-start="bar.slot.start"
                                     t-att-data-end="bar.slot.end" t-att-data-center="bar.slot.center"
                                     t-att-data-version="bar.version"
                                     t-on-click="() => props.onSelect(bar.key)">
                                 <i t-if="bar.fixed" class="fa fa-lock" aria-hidden="true"/>
                                 <i t-if="bar.late" class="fa fa-clock-o" aria-hidden="true"/>
-                                <span t-esc="bar.name"/>
+                                <span t-esc="bar.text"/>
                             </button>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
+        <p class="o_sr_quiet o_sr_legend">
+            <span><i class="o_sr_key o_sr_key_moved" aria-hidden="true"/><span>Changed</span></span>
+            <span><i class="o_sr_key" aria-hidden="true"/><span>Not changed</span></span>
+            <span t-if="legend.fixed"><i class="fa fa-lock" aria-hidden="true"/><span>Fixed</span></span>
+            <span t-if="legend.late"><i class="fa fa-clock-o" aria-hidden="true"/><span>Ends late</span></span>
+            <span t-if="legend.outage"><i class="o_sr_key o_sr_key_outage" aria-hidden="true"/><span>Outage</span></span>
+            <span t-if="legend.extra"><i class="o_sr_key o_sr_key_extra" aria-hidden="true"/><span>Extra time, assumed</span></span>
+            <span>Select a bar to see why it is there. The arrow keys move between bars.</span>
+        </p>
     </t>
 </templates>

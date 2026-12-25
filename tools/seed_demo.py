@@ -51,11 +51,75 @@ def next_weekday(day):
     return day
 
 
+def shop_scenarios(shop):
+    """Named drafts on the same orders. Drafts never block each other."""
+    from odoo import Command
+    late = max(shop.orders.values(), key=lambda order: order.date_deadline)
+    tight = [key for key, work in shop.work.items()
+             if work.production_id == late]
+
+    def extra(values):
+        values.setdefault("period_ids", []).append(Command.create({
+            "kind": "extra", "workcenter_id": shop.centers["bind_2"].id,
+            "date_start": shop.at("14:00"), "date_end": shop.at("22:00")}))
+        return values
+    return {
+        "press_stop": shop.scenario_values(
+            stops=(("print_1", "08:00", "12:00"),), reason="Press 1 stopped, roller damage"),
+        "two_stops": shop.scenario_values(
+            stops=(("bind_1", "09:00", "13:00"), ("fold_1", "07:00", "10:00")),
+            reason="Power fault: Binder 1 and Folder 1 are down"),
+        "locked_order": shop.scenario_values(
+            stops=(("bind_2", "06:00", "14:00"),), locked=tight,
+            reason="Binder 2 maintenance overruns, last order is promised"),
+        "what_if_overtime": extra(shop.scenario_values(
+            stops=(("bind_1", "06:00", "14:00"),),
+            reason="Would a late shift on Binder 2 cover the stop of Binder 1?")),
+    }
+
+
+def print_shop(args):
+    """A larger plant beside the notebook case. Repeating it changes nothing."""
+    passwords = json.loads(Path("/run/credentials.json").read_text())
+    with environment(args.database) as env:
+        from odoo.addons.shift_rescue.factory import PrintShop
+        settings(env)
+        module = "__shift_rescue_shop__"
+        marker = env["ir.model.data"].search(
+            [("module", "=", module), ("name", "=", "job_000")], limit=1)
+        if marker:  # Keep the plant as it is, whatever number was asked for.
+            args.shop = env["ir.model.data"].search_count(
+                [("module", "=", module), ("name", "=like", "job\\_%")])
+        day = date.today() + timedelta(days=7 - date.today().weekday())
+        from odoo.addons.shift_rescue.reference import ReferenceCase
+        users = people(ReferenceCase(env, day), passwords)
+        shop = PrintShop(env, day, args.shop, module=module).build()
+        built = shop.created
+        shop.env = shop.env(user=users["planner"].id)
+        names = {}
+        if not shop.find("scenario_press_stop"):
+            for key, values in shop_scenarios(shop).items():
+                names[key], _new = shop.ensure(f"scenario_{key}", "shift.rescue.scenario", values)
+        else:
+            for key in ("press_stop", "two_stops", "locked_order", "what_if_overtime"):
+                names[key] = shop.find(f"scenario_{key}")
+        summary = {
+            "created": built, "orders": len(shop.orders), "workorders": len(shop.work),
+            "scenarios": {key: row.id for key, row in names.items()},
+            "scenario_id": names["press_stop"].id, "scenario": names["press_stop"].name,
+            "path": f"/odoo/shift-rescue/{names['press_stop'].id}"}
+    print("SEED " + json.dumps(summary))
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--incident", action="store_true",
                         help="open a fresh draft, on new orders when the last ones were used")
+    parser.add_argument("--shop", type=int, metavar="ORDERS",
+                        help="build the print shop with this many orders of four operations")
     args = setup(parser)
+    if args.shop:
+        return print_shop(args)
     passwords = json.loads(Path("/run/credentials.json").read_text())
     with environment(args.database) as env:
         from odoo.addons.shift_rescue.reference import ReferenceCase

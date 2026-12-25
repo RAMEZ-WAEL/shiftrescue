@@ -1,8 +1,11 @@
+from contextlib import contextmanager
 from datetime import date, timedelta
+from unittest.mock import patch
 
 from odoo import Command, fields
 from odoo.tests import TransactionCase, new_test_user
 
+from odoo.addons.shift_rescue.models.native import ShiftRescueNative
 from odoo.addons.shift_rescue.models.run import internal
 from odoo.addons.shift_rescue.reference import ReferenceCase
 
@@ -12,10 +15,18 @@ def future_weekday(weekday=0, weeks=3):
     return today + timedelta(days=(weekday - today.weekday()) % 7 + 7 * weeks)
 
 
+@contextmanager
+def same_transaction(native):
+    yield native.env
+
+
 class RescueCase(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # These tests share one uncommitted transaction, which no other transaction can
+        # see. tools/transactions.py covers the comparison with a real second one.
+        cls.startClassPatcher(patch.object(ShiftRescueNative, "_committed", same_transaction))
         cls.case = ReferenceCase(cls.env, future_weekday(), module="__rescue_test__").build()
         cls.work, cls.centers, cls.orders = cls.case.work, cls.case.centers, cls.case.orders
         cls.planner = new_test_user(cls.env, "t_planner", "shift_rescue.group_planner")

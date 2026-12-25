@@ -3,6 +3,8 @@
 .git
 .venv
 dist
+releases
+final
 .env*
 **/__pycache__
 private

@@ -12,7 +12,7 @@ from odoo.exceptions import AccessError, UserError
 from ..engine import check_plan
 from ..engine.baseline import delay_in_place
 from ..engine.codec import plan_from_dict, plan_to_dict, problem_from_dict
-from .adapter import digest
+from .adapter import digest, solver_path
 
 _logger = logging.getLogger(__name__)
 
@@ -34,7 +34,8 @@ def is_internal(records):
 
 def solve_in_worker(problem, limits, nodes, seconds):
     """Return (rows, note). Bounded in CPU, memory and wall time by the process."""
-    request = json.dumps({"problem": problem, "limits": limits, "nodes": nodes, "seconds": seconds})
+    request = json.dumps({"problem": problem, "limits": limits, "nodes": nodes, "seconds": seconds,
+                          "solver_path": solver_path(), "progress": True})
     note = False
     try:
         done = subprocess.run(
@@ -69,6 +70,8 @@ class ShiftRescueRun(models.Model):
     snapshot = fields.Json(required=True, readonly=True)
     fingerprint = fields.Char("Input version", required=True, readonly=True)
     max_changes = fields.Integer(required=True, readonly=True)
+    limits = fields.Json("Compared change limits", readonly=True)
+    what_if = fields.Boolean("Uses assumptions", readonly=True)
     node_limit = fields.Integer(required=True, readonly=True)
     time_limit = fields.Integer("Time limit (s)", required=True, readonly=True)
     requested_by_id = fields.Many2one("res.users", required=True, readonly=True)
@@ -115,11 +118,11 @@ class ShiftRescueRun(models.Model):
         self.ensure_one()
         started = time.monotonic()
         problem = problem_from_dict(self.snapshot["problem"])
-        limits = list(range(self.max_changes + 1))
+        limits = self.limits or list(range(self.max_changes + 1))
         try:
             rows, note = solve_in_worker(
                 self.snapshot["problem"], limits, self.node_limit, self.time_limit)
-            by_limit = {row["limit"]: row for row in rows}
+            by_limit = {row["limit"]: row for row in rows}  # The last row counts.
             values = [self._candidate(problem, by_limit.get(limit) or {
                 "limit": limit, "status": "unknown", "metrics": None, "nodes": 0,
                 "elapsed_ms": 0, "plan": None}) for limit in limits]
@@ -140,8 +143,14 @@ class ShiftRescueRun(models.Model):
             metrics = check_plan(problem, plan_from_dict(plan), row["limit"])
             if list(metrics) != list(row["metrics"]):
                 raise ValueError("The worker reported different metrics")
-        return self._values("search", row["limit"], row["status"], row["metrics"], plan,
-                            row["nodes"], row["elapsed_ms"])
+        values = self._values("search", row["limit"], row["status"], row["metrics"], plan,
+                              row["nodes"], row["elapsed_ms"])
+        bounds = row.get("bounds")
+        if bounds and row["metrics"] and tuple(row["metrics"][:2]) < tuple(bounds):
+            raise ValueError("The worker claims a bound that its own plan beats")
+        return {**values, "engine": row.get("engine"), "reproducible": row.get("reproducible", True),
+                "bounded": bool(bounds), "bound_late_orders": bounds[0] if bounds else 0,
+                "bound_late_minutes": bounds[1] if bounds else 0}
 
     def _baseline(self, problem):
         started = time.monotonic()
@@ -186,6 +195,14 @@ class ShiftRescueCandidate(models.Model):
     changes = fields.Integer("Changed operations", readonly=True)
     drift = fields.Integer("Total start shift (min)", readonly=True)
     nodes = fields.Integer("Search nodes", readonly=True)
+    engine = fields.Selection([
+        ("exact", "Exhaustive search"), ("cpsat", "Constraint solver (OR-Tools CP-SAT)"),
+        ("local", "Local search")], "Search method", readonly=True)
+    reproducible = fields.Boolean(
+        readonly=True, default=True, help="Off when the wall clock ended the search.")
+    bounded = fields.Boolean("Has a proven bound", readonly=True)
+    bound_late_orders = fields.Integer("Proven minimum of late orders", readonly=True)
+    bound_late_minutes = fields.Integer("Proven minimum of late minutes", readonly=True)
     elapsed_ms = fields.Float("Elapsed (ms)", readonly=True)
     plan = fields.Json(readonly=True)
     checked = fields.Boolean("Independently checked", readonly=True)

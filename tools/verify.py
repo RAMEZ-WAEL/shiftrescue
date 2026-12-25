@@ -19,8 +19,11 @@ import zipfile
 from stack import ADDON, ROOT, STATE, Stack, StackError, addon_digest, say
 
 TEMPLATE = "shiftrescue_template"
-RUFF = "ghcr.io/astral-sh/ruff:0.17.8"
-ACTIONLINT = "rhysd/actionlint:1.7.7"
+PREVIOUS = "19.0.2.0.0"
+RUFF = ("ghcr.io/astral-sh/ruff:0.17.8@sha256:"
+        "49a800f3cfca89f992186078528dc5b8d331c25256b215b598dabcaa982f98fb")
+ACTIONLINT = ("rhysd/actionlint:1.7.7@sha256:"
+              "887a259a5a534f3c4f36cb02dca341673c6089431057242cdc931e9f133147e9")
 
 
 def native_suites():
@@ -41,6 +44,7 @@ def native_suites():
 def prepare_template(stack):
     """Install once. Every suite then works on its own copy of this database."""
     stack.prepare()
+    stack.build("odoo", "task")
     stack.up("db")
     marker = stack.dir / "template.sha256"
     # Client files and test files do not change the installed database.
@@ -168,9 +172,87 @@ def run_lifecycle(stack):
     third = stack.seed(database=database)
     if third["created"] or state() != used:
         raise StackError("Seeding after use changed the applied demo")
+    stack.script("uninstall.py", database=database, log="uninstall.log")
     stack.drop_database(database)
-    print("  PASS  lifecycle: clean install, seed twice, recovery, update, records kept")
+    print("  PASS  lifecycle: clean install, seed twice, recovery, update, records kept, uninstall")
     return {"records": {k: v[0] for k, v in used["records"].items()}, "version": used["version"]}
+
+
+def previous_release():
+    """The addon and tools of the last release, from its archive."""
+    target = STATE / "previous"
+    shutil.rmtree(target, ignore_errors=True)
+    archive = ROOT / "releases" / PREVIOUS / f"shiftrescue-{PREVIOUS}.zip"
+    if not archive.exists():
+        raise StackError(f"The archive of release {PREVIOUS} is needed: {archive.relative_to(ROOT)}")
+    with zipfile.ZipFile(archive) as handle:
+        handle.extractall(target)
+    return target / "shiftrescue"
+
+
+def run_upgrade(stack):
+    """Install the previous release, use it, then update it to this one."""
+    stack = Stack(stack.mode)  # Its extra mounts must not reach checks that run beside it.
+    old = previous_release()
+    database = "shiftrescue_upgrade"
+    stack.prepare()
+    stack.build("odoo", "task")
+    stack.up("db")
+    stack.drop_database(database)
+
+    def state(output):
+        return json.loads(re.search(r"^STATE (.*)$", output, re.M)[1])
+
+    stack.mounts = [f"{old / 'addons'}:/mnt/extra-addons:ro", f"{old / 'tools'}:/mnt/tools:ro"]
+    try:
+        stack.odoo("-i", ADDON, database=database, log="upgrade_install.log")
+        stack.seed(database=database)
+        before = state(stack.script("lifecycle.py", "--exercise", database=database,
+                                    log="upgrade.log"))
+    finally:
+        stack.mounts = []
+    if before["version"] != PREVIOUS:
+        raise StackError(f"Expected {PREVIOUS}, found {before['version']}")
+    stack.odoo("-u", ADDON, database=database, log="upgrade_update.log")
+    after = state(stack.script("lifecycle.py", database=database, log="upgrade.log"))
+    if after["records"] != before["records"] or after["version"] == PREVIOUS:
+        raise StackError("The upgrade changed stored records")
+    if "UPGRADED OK" not in stack.script("upgraded.py", database=database, log="upgrade.log"):
+        raise StackError("The upgraded database does not work")
+    stack.drop_database(database)
+    shutil.rmtree(old.parent)
+    print(f"  PASS  upgrade: {PREVIOUS} to {after['version']}, records kept, old plan readable, "
+          "new plan applied")
+    return {"from": PREVIOUS, "to": after["version"],
+            "records": sum(row[0] for row in after["records"].values())}
+
+
+# Highest number of queries for any size. More means a query per record came back.
+QUERY_LIMITS = {"snapshot": 60, "request comparison": 80, "background search": 20,
+                "open workspace": 40, "approve": 70, "apply": 220}
+
+
+def run_scale(stack, orders=(8, 25, 62), seconds=60, limit=24):
+    """Queries and time of the Odoo side for growing scenarios."""
+    prepare_template(stack)
+    copy_database(stack, "shiftrescue_scale")
+    output = stack.script("scale.py", "--limit", str(limit), "--seconds", str(seconds), "--orders",
+                          *map(str, orders), database="shiftrescue_scale", log="scale.log")
+    rows = [json.loads(line[6:]) for line in output.splitlines() if line.startswith("SCALE ")]
+    failed = [row for row in rows if "error" in row]
+    if failed or len(rows) != len(orders):
+        raise StackError(f"The scale check failed: {failed or 'no result'}")
+    stack.drop_database("shiftrescue_scale")
+    for row in rows:
+        for step, most in QUERY_LIMITS.items():
+            if row[step]["queries"] > most:
+                raise StackError(f"{step} took {row[step]['queries']} queries for "
+                                 f"{row['operations']} operations, {most} allowed")
+        if row["apply"]["status"] != "applied":
+            raise StackError(f"The plan for {row['operations']} operations was not applied")
+    print(f"  PASS  scale: {', '.join(str(row['operations']) for row in rows)} operations "
+          "compared, approved and applied within the query limits")
+    return rows
 
 
 def run_web(stack):
@@ -200,6 +282,23 @@ def run_web(stack):
     return result
 
 
+def unpinned_references():
+    """Images need a digest, actions a full commit and Python packages a hash."""
+    found = []
+    rules = [("compose.yaml", r"\s*image: (?!\*)", "@sha256:"),
+             (".github/workflows/ci.yml", r"\s*(- )?uses: ", r"@[0-9a-f]{40}\b")]
+    rules += [(str(path.relative_to(ROOT)), r"FROM ", "@sha256:")
+              for path in sorted((ROOT / "docker").glob("*.Dockerfile"))]
+    rules += [(str(path.relative_to(ROOT)), r"[a-z].*==", r"\\$")
+              for path in sorted((ROOT / "docker" / "requirements").glob("*.txt"))]
+    for name, line_rule, pin in rules:
+        lines = [line for line in (ROOT / name).read_text().splitlines() if re.match(line_rule, line)]
+        if not lines:
+            found.append(f"{name} has nothing to check")
+        found += [f"{name}: {line.strip()}" for line in lines if not re.search(pin, line)]
+    return found
+
+
 def run_lint():
     mount = ["docker", "run", "--rm", "--network", "none", "--user",
              f"{os.getuid()}:{os.getgid()}", "-v", f"{ROOT}:/src:ro", "-w", "/src"]
@@ -210,16 +309,27 @@ def run_lint():
         if done.returncode:
             print(done.stdout[-6000:], done.stderr[-2000:])
             raise StackError(f"{name} reported problems")
-    unpinned = [line.strip() for line in (ROOT / "compose.yaml").read_text().splitlines()
-                if re.match(r"\s*image: (?!\*)", line) and "@sha256:" not in line]
+    unpinned = unpinned_references()
     if unpinned:
-        raise StackError(f"Unpinned images: {unpinned}")
-    print("  PASS  lint: ruff, actionlint, image digests pinned")
+        raise StackError(f"Unpinned references: {unpinned}")
+    print("  PASS  lint: ruff, actionlint, images, actions and packages pinned")
+
+
+def in_image(stack, *command, memory="3g", cpus="4"):
+    """Run a command without network in the Odoo image, which holds the solver."""
+    return subprocess.run(
+        ["docker", "run", "--rm", "--network", "none", "--memory", memory, "--cpus", cpus,
+         "--cap-drop", "ALL", "--user", f"{os.getuid()}:{os.getgid()}",
+         "-v", f"{ROOT}:/src:ro", "-w", "/src",
+         "-e", "PYTHONDONTWRITEBYTECODE=1", "--entrypoint", "python3", f"{stack.project}-odoo",
+         "-B", *command], capture_output=True, text=True)
 
 
 def run_unit():
-    done = subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"],
-                          cwd=ROOT, capture_output=True, text=True)
+    stack = Stack("test")
+    stack.prepare()
+    stack.build("odoo")
+    done = in_image(stack, "-m", "unittest", "discover", "-s", "tests")
     ran = unittest_summary(done.stderr, "Reference tests")
     demo = ROOT / "examples" / "ShiftRescue.html"
     before = demo.read_bytes()
@@ -241,11 +351,15 @@ def run_offline_demo(stack):
     print("  PASS  offline demo: 40 scenarios at two widths")
 
 
-def run_benchmark(path):
-    done = subprocess.run([sys.executable, "-B", "tools/benchmark.py", str(path)], cwd=ROOT,
-                          capture_output=True, text=True)
-    if done.returncode:
+def run_benchmark(*options):
+    """A short comparison with the previous engine. ``--full`` repeats the published one."""
+    stack = Stack("test")
+    stack.prepare()
+    stack.build("odoo")
+    done = in_image(stack, "tools/benchmark.py", *options)
+    if done.returncode or "| Current |" not in done.stdout:
         raise StackError(f"The benchmark failed: {done.stderr[-2000:]}")
+    print("  PASS  benchmark: current and previous engine measured")
     return done.stdout
 
 
@@ -259,7 +373,7 @@ def unit(_args):
 
 
 def benchmark(_args):
-    print(run_benchmark(STATE / "benchmark.json"))
+    print(run_benchmark())
 
 
 def test(args):
@@ -279,6 +393,19 @@ def test(args):
                 check(stack)
 
 
+def upgrade(_args):
+    stack = Stack("test")
+    with stack.exclusive():
+        run_upgrade(stack)
+
+
+def scale(args):
+    stack = Stack("test")
+    with stack.exclusive():
+        for row in run_scale(stack, tuple(map(int, args.extra)) or (8, 25, 62)):
+            print(json.dumps(row, indent=1))
+
+
 def browser(args):
     from browser import browser as journeys
     journeys(args)
@@ -293,15 +420,23 @@ def verify(_args):
             jobs = [pool.submit(run_lint), pool.submit(run_unit),
                     pool.submit(prepare_template, stack)]
             unit_result = [job.result() for job in jobs][1]
-        native, transactions, lifecycle = run_native(
-            stack, extra=[run_transactions, run_lifecycle])
+        # The archive of the last release is not in Git, so a fresh clone cannot upgrade it.
+        archive = ROOT / "releases" / PREVIOUS / f"shiftrescue-{PREVIOUS}.zip"
+        upgrades = [run_upgrade] if archive.exists() else []
+        native, transactions, lifecycle, *upgraded = run_native(
+            stack, extra=[run_transactions, run_lifecycle, *upgrades])
+        if not upgraded:
+            print(f"  NOT RUN  upgrade: {archive.relative_to(ROOT)} is not here")
         run_offline_demo(stack)
         web = run_web(stack)
-        table = run_benchmark(STATE / "benchmark.json")
+        # Alone, because these two measure time.
+        rows = run_scale(stack, (8, 62))
+        table = run_benchmark()
         summary = {
             "source": source_digest(), "addon_version": lifecycle["version"],
             "unit": unit_result["tests"], "native": native, "transactions": transactions["tests"],
             "lifecycle_records": lifecycle["records"], "browser": web,
+            "upgrade": upgraded[0] if upgraded else "not run", "scale": rows,
             "skipped": 0, "seconds": round(time.monotonic() - started)}
         (STATE / "verify.json").write_text(json.dumps(summary, indent=2) + "\n")
         (STATE / "benchmark.md").write_text(table)
@@ -371,6 +506,8 @@ def rehearse(_args):
     with zipfile.ZipFile(archive) as handle:
         handle.extractall(base)
     copy = base / "shiftrescue"
+    # The upgrade check needs the previous release, which a package does not contain.
+    shutil.copytree(ROOT / "releases" / PREVIOUS, copy / "releases" / PREVIOUS)
     tag = hashlib.sha256(str(copy.resolve()).encode()).hexdigest()[:8]
     steps = []
     try:
@@ -399,4 +536,5 @@ def rehearse(_args):
 
 
 COMMANDS = {"browser": browser, "lint": lint, "unit": unit, "test": test,
-            "verify": verify, "benchmark": benchmark, "package": package, "rehearse": rehearse}
+            "verify": verify, "benchmark": benchmark, "scale": scale,
+            "upgrade": upgrade, "package": package, "rehearse": rehearse}

@@ -90,6 +90,64 @@ class TestReport(RescueCase):
         self.assertIn("No plan has been proposed yet", text)
         self.assertNotIn("Changed:", text)
 
+    def period(self, scenario, kind, station, start, end):
+        scenario.write({"period_ids": [Command.create({
+            "kind": kind, "workcenter_id": self.centers[station].id,
+            "date_start": self.at(start), "date_end": self.at(end)})]})
+
+    def test_every_stop_and_the_slack_are_listed(self):
+        scenario = self.scenario()
+        self.period(scenario, "stop", "pack", "12:30", "13:00")
+        scenario.write({"horizon_end": self.at("14:00")})
+        self.simulate(scenario)
+        text = self.text(scenario)
+        first, second = text.index("Binding A, "), text.index("Packing, ")
+        self.assertLess(text.index("Outage"), first)
+        self.assertLess(first, second)
+        self.assertIn("12:30 to ", text)
+        self.assertNotIn("What if", text)
+        scenario.action_submit(self.option(scenario.sudo().run_id, 3).id)
+        self.assertIn("On time, no time to spare", self.text(scenario))
+
+    def test_what_if_is_marked_as_not_applicable(self):
+        scenario = self.scenario()
+        self.period(scenario, "extra", "b", "12:00", "14:00")
+        scenario.write({"horizon_end": self.at("14:00")})
+        self.assertTrue(self.simulate(scenario).what_if)
+        text = self.text(scenario)
+        self.assertIn("What if only, not applicable.", text)
+        self.assertIn("cannot be proposed or applied", text)
+        self.assertIn("Extra working time, assumed for a comparison only: Binding B, ", text)
+        self.assertNotIn("Applied to Odoo.", text)
+
+    def test_later_conflicts_are_printed(self):
+        review = self.approved(3)
+        review.action_apply()
+        self.assertNotIn("changed afterwards", self.text(review))
+        work = self.work["103-P"]
+        work.write({"date_start": self.at("14:00"), "date_finished": self.at("14:30")})
+        text = self.text(review)
+        self.assertIn("The schedule in Odoo changed afterwards:", text)
+        self.assertIn("NB/103 - Pack was rescheduled in Odoo.", text)
+
+    def test_arabic_handover_is_translated_and_keeps_names_and_times(self):
+        self.env["res.lang"]._activate_lang("ar_001")
+        self.env["ir.module.module"]._load_module_terms(["shift_rescue"], ["ar_001"])
+        review = self.approved(3)
+        review.action_apply()
+        self.viewer.lang = "ar_001"
+        viewer = self.viewer.with_context(lang="ar_001")
+        content, _kind = self.report(viewer).with_context(
+            lang="ar_001")._render_qweb_html(REPORT, review.ids)
+        text = " ".join(html.fromstring(content).text_content().split())
+        for expected in ("تسليم خطة الاستعادة", "تم التطبيق في Odoo.", "NB/103", "Binding B",
+                         "10:00", "11:00", self.supervisor.name):
+            self.assertIn(expected, text)
+        text = text.replace(self.env.company.name, "")  # "My Company" is a name, not a label.
+        for english in ("Recovery handover", "Original slot", "Not applied", "Planned finish",
+                        "Same slot", "On time", "Company"):
+            self.assertNotIn(english, text)
+
     def test_ordinary_manufacturing_user_is_refused(self):
         scenario = self.scenario()
         with self.assertRaises(AccessError):

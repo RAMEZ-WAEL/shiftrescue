@@ -1,4 +1,4 @@
-"""Recovery scenario: editable inputs, a guarded lifecycle and the review workspace."""
+"""Recovery scenario: its fields, a guarded lifecycle and the check for outdated inputs."""
 from datetime import timedelta
 import logging
 
@@ -10,9 +10,7 @@ from odoo.exceptions import AccessError, LockError, UserError, ValidationError
 
 from ..engine import check_problem
 from ..engine.codec import plan_from_dict, problem_from_dict
-from ..engine.explain import explain
-from ..engine.planner import Slot
-from .adapter import Clock, digest
+from .adapter import digest, solver_path, stops_of
 from .run import internal, is_internal
 
 _logger = logging.getLogger(__name__)
@@ -20,7 +18,12 @@ _logger = logging.getLogger(__name__)
 PLANNER = "shift_rescue.group_planner"
 SUPERVISOR = "shift_rescue.group_supervisor"
 EDITABLE = {"reason", "workcenter_id", "outage_start", "outage_end", "horizon_start",
-            "horizon_end", "step_minutes", "max_changes", "node_limit", "time_limit", "line_ids"}
+            "horizon_end", "step_minutes", "max_changes", "node_limit", "time_limit", "line_ids",
+            "period_ids"}
+MOST_OPTIONS = 13  # Change limits compared in one run.
+# Every limit takes a share of the search time. For large selections, few good answers
+# are worth more than many weak ones. docs/benchmark.md has the measurements.
+LARGE, LARGE_OPTIONS = 50, 5
 TRANSITIONS = {
     ("draft", "queued"), ("simulated", "queued"),
     ("queued", "simulated"), ("queued", "draft"), ("simulated", "draft"),
@@ -62,6 +65,8 @@ class ShiftRescueScenario(models.Model):
     node_limit = fields.Integer("Search nodes per limit", required=True, default=60000)
     time_limit = fields.Integer("Search time (s)", required=True, default=20)
     line_ids = fields.One2many("shift.rescue.line", "scenario_id", "Work orders", copy=False)
+    period_ids = fields.One2many(
+        "shift.rescue.period", "scenario_id", "More stops and assumptions", copy=False)
 
     run_ids = fields.One2many("shift.rescue.run", "scenario_id", "Simulation runs", readonly=True)
     run_id = fields.Many2one("shift.rescue.run", "Current run", readonly=True, copy=False)
@@ -116,11 +121,11 @@ class ShiftRescueScenario(models.Model):
     @api.constrains("max_changes", "node_limit", "time_limit")
     def _check_limits(self):
         for scenario in self:
-            if not 0 <= scenario.max_changes <= 12:
-                raise ValidationError(self.env._("Compare between 0 and 12 changes."))
-            if not 1 <= scenario.node_limit <= 500000 or not 1 <= scenario.time_limit <= 60:
+            if not 0 <= scenario.max_changes <= 250:
+                raise ValidationError(self.env._("Compare between 0 and 250 changes."))
+            if not 1 <= scenario.node_limit <= 500000 or not 1 <= scenario.time_limit <= 120:
                 raise ValidationError(self.env._(
-                    "Use at most 500,000 search nodes per limit and 60 seconds."))
+                    "Use at most 500,000 search nodes per limit and 120 seconds."))
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -217,6 +222,14 @@ class ShiftRescueScenario(models.Model):
                 "%(name)s is %(state)s, so this step is not available. Refresh the page.",
                 name=self.name, state=labels[self.state].lower()))
 
+    @staticmethod
+    def _limits(most, operations=0):
+        """Every limit if there are few, otherwise evenly spaced ones."""
+        options = LARGE_OPTIONS if operations > LARGE else MOST_OPTIONS
+        if most < options:
+            return list(range(most + 1))
+        return sorted({round(index * most / (options - 1)) for index in range(options)})
+
     def action_simulate(self, vals=None):
         """Save optional input edits, snapshot the live records and queue a search."""
         self.ensure_one()
@@ -228,13 +241,15 @@ class ShiftRescueScenario(models.Model):
         scenario = self.with_company(self.company_id)
         snapshot = scenario.env["shift.rescue.adapter"]._capture(scenario)
         try:
-            check_problem(problem_from_dict(snapshot["problem"]))
+            check_problem(problem_from_dict(snapshot["problem"]), cpsat=bool(solver_path()))
         except ValueError as error:
             raise UserError(self.env._("These inputs cannot be compared: %s.", error)) from error
+        most = min(self.max_changes, len(snapshot["problem"]["operations"]))
         run = internal(self.env["shift.rescue.run"]).create({
             "scenario_id": self.id, "number": len(self.sudo().run_ids) + 1,
             "snapshot": snapshot, "fingerprint": snapshot["fingerprint"],
-            "max_changes": min(self.max_changes, len(snapshot["problem"]["operations"])),
+            "max_changes": most, "limits": self._limits(most, len(snapshot["problem"]["operations"])),
+            "what_if": bool(snapshot["extra"]),
             "node_limit": self.node_limit, "time_limit": self.time_limit,
             "requested_by_id": self.env.user.id})
         self._transition("queued", self.env._("Comparison requested."),
@@ -260,6 +275,10 @@ class ShiftRescueScenario(models.Model):
         self._claim()
         self._expect("simulated")
         run = self.sudo().run_id
+        if run.what_if:
+            raise UserError(self.env._(
+                "This comparison assumes extra working time that is not in the calendar. "
+                "Add it to the working hours in Odoo, remove the assumption and compare again."))
         candidate = run.candidate_ids.filtered(lambda row: row.id == candidate_id)
         if not candidate:
             raise UserError(self.env._("Choose a plan from the latest comparison."))
@@ -329,7 +348,7 @@ class ShiftRescueScenario(models.Model):
             raise UserError(self.env._(
                 "Someone is changing these work orders right now. Try again in a moment.")) from error
         self.env.invalidate_all()
-        changes = scenario._staleness()
+        changes = scenario._staleness(native._current_view(scenario))
         if changes:
             return self._mark_stale(changes)
         try:
@@ -374,19 +393,30 @@ class ShiftRescueScenario(models.Model):
             "step_minutes": self.step_minutes, "max_changes": self.max_changes,
             "node_limit": self.node_limit, "time_limit": self.time_limit,
             "line_ids": [Command.create({"workorder_id": wo.id, "locked": wo in locked})
-                         for wo in works]})
+                         for wo in works],
+            "period_ids": [Command.create({
+                "kind": row.kind, "workcenter_id": row.workcenter_id.id,
+                "date_start": row.date_start, "date_end": row.date_end})
+                for row in self.period_ids]})
         internal(revision).write({"revision_of_id": self.id})
         return revision.action_open_workspace()
 
     # -- staleness ----------------------------------------------------------------
-    def _staleness(self):
+    def _capture_or_reason(self):
+        """(snapshot, input version), or (None, why the records cannot be captured)."""
+        try:
+            snapshot = self.env["shift.rescue.adapter"]._capture(self)
+        except (UserError, AccessError) as error:
+            return None, str(error)
+        return snapshot, snapshot["fingerprint"]
+
+    def _staleness(self, view=None):
         """Compare the live records with the snapshot. Return readable differences."""
         old = self.sudo().run_id.snapshot
-        try:
-            new = self.env["shift.rescue.adapter"]._capture(self)
-        except (UserError, AccessError) as error:
+        new, reason = view or self._capture_or_reason()
+        if new is None:
             # Started work usually leaves the grid. Name that cause, not the symptom.
-            return self._progress_since(old) or [str(error)]
+            return self._progress_since(old) or [reason]
         changes = []
         if new["fingerprint"] != old["fingerprint"]:
             changes = self._differences(old, new) or [self.env._("The planning data changed.")]
@@ -401,8 +431,11 @@ class ShiftRescueScenario(models.Model):
     def _progress_since(self, old):
         """Work orders whose status changed after the snapshot."""
         found = []
+        works = self.env["mrp.workorder"].browse(
+            [row["workorder"] for row in old["native"]]).exists()
+        by_id = {work.id: work for work in works}
         for row in old["native"]:
-            work = self.env["mrp.workorder"].browse(row["workorder"]).exists()
+            work = by_id.get(row["workorder"])
             name = self._label(old, f"wo:{row['workorder']:08d}")
             if not work or work.state == "cancel":
                 found.append(self.env._("%s was cancelled.", name))
@@ -423,7 +456,15 @@ class ShiftRescueScenario(models.Model):
         after = {row["key"]: row for row in new["problem"]["operations"]}
         states = {row["workorder"]: row for row in old["native"]}
         found = self._progress_since(old)
+        # Work that started or ended also moves its booking and its order. The reader
+        # needs the event, not its consequences.
+        changed = {row["workorder"] for row in new["native"] if row.get("running")} - {
+            row["workorder"] for row in old["native"] if row.get("running")}
+        begun = {order for row in old["problem"]["operations"] for order in [row["order"]]
+                 if int(row["key"][3:]) in changed}
         for key in sorted(before.keys() | after.keys()):
+            if (before.get(key) or after[key])["order"] in begun:
+                continue
             name = self._label(old if key in before else new, key)
             if key not in after or key not in before:
                 found.append(_("%s entered or left the open work.", name))
@@ -435,14 +476,18 @@ class ShiftRescueScenario(models.Model):
                 found.append(_("The status or options of %s changed.", name))
         for row in new["native"]:
             previous = states.get(row["workorder"])
-            if previous and previous != row and row["state"] == previous["state"]:
+            if previous and previous != row and row["state"] == previous["state"] and not (
+                    row.get("running") or f"mo:{row['production']:08d}" in begun):
                 found.append(_("Progress or quantity of %s changed.",
                                self._label(new, f"wo:{row['workorder']:08d}")))
-        if old["problem"]["deadlines"] != new["problem"]["deadlines"]:
+        dues = [{key: due for key, due in data["problem"]["deadlines"].items() if key not in begun}
+                for data in (old, new)]
+        if dues[0] != dues[1]:
             found.append(_("An order deadline changed."))
         if old["problem"]["windows"] != new["problem"]["windows"]:
             found.append(_("Working hours changed."))
-        if old["problem"]["blocked"] != new["problem"]["blocked"] or old["outage"] != new["outage"]:
+        if not begun and (old["problem"]["blocked"] != new["problem"]["blocked"]
+                          or stops_of(old) != stops_of(new)):
             found.append(_("A booking or time off changed on one of the work centers."))
         return list(dict.fromkeys(found))
 
@@ -450,251 +495,6 @@ class ShiftRescueScenario(models.Model):
         text = self.env._("Not applied, the plan is out of date. %s", " ".join(changes[:5]))
         self._transition("stale", text, {"decision_note": text}, {"changes": changes})
         return {"status": "stale", "message": text, "changes": changes}
-
-    # -- client -------------------------------------------------------------------
-    def action_open_workspace(self):
-        self.ensure_one()
-        return {"type": "ir.actions.client", "tag": "shift_rescue.workspace",
-                "name": self.name, "params": {"scenario_id": self.id},
-                "context": {"active_id": self.id}}
-
-    def get_workspace(self):
-        """Everything the review screen and the handover show, from stored data."""
-        self.ensure_one()
-        self.check_access("read")
-        row = self.sudo()
-        user = self.env.user
-        planner, supervisor = user.has_group(PLANNER), user.has_group(SUPERVISOR)
-        own = user in (row.submitted_by_id | row.run_id.requested_by_id)
-        decides = supervisor and not own
-        when = fields.Datetime.to_string
-        states = dict(self._fields["state"]._description_selection(self.env))
-        run = row.run_id
-        return {
-            "scenario": {
-                "id": row.id, "name": row.name, "state": row.state,
-                "state_label": states[row.state], "reason": row.reason or "",
-                "company": row.company_id.name, "decision_note": row.decision_note or "",
-                "changes": row.state == "stale" and (
-                    row.event_ids[:1].details or {}).get("changes") or [],
-                "outage": row.workcenter_id and {
-                    "center_id": row.workcenter_id.id, "center": row.workcenter_id.name,
-                    "start": when(row.outage_start), "end": when(row.outage_end)} or False,
-                "horizon": {"start": when(row.horizon_start), "end": when(row.horizon_end)},
-                "step": int(row.step_minutes), "max_changes": row.max_changes,
-                "submitted_by": row.submitted_by_id.name or False,
-                "submitted_at": when(row.submitted_at),
-                "approved_by": row.approved_by_id.name or False,
-                "approved_at": when(row.approved_at),
-                "applied_by": row.applied_by_id.name or False, "applied_at": when(row.applied_at),
-                "revision_of": row.revision_of_id and {
-                    "id": row.revision_of_id.id, "name": row.revision_of_id.name} or False,
-            },
-            "permissions": {
-                "edit": planner and row.state in ("draft", "simulated"),
-                "simulate": planner and row.state in ("draft", "simulated"),
-                "submit": planner and row.state == "simulated",
-                "approve": decides and row.state == "submitted",
-                "reject": decides and row.state in ("submitted", "approved"),
-                "apply": decides and row.state == "approved",
-                "revise": planner and row.state in ("applied", "rejected", "stale", "failed"),
-                "native": self.env["mrp.workorder"].has_access("read"),
-                "own_proposal": bool(supervisor and own),
-            },
-            "lines": [{
-                "id": line.id, "workorder_id": line.workorder_id.id,
-                "name": line.workorder_id.display_name, "locked": line.locked,
-                "center": line.workorder_id.workcenter_id.name,
-                "start": when(line.workorder_id.date_start),
-                "end": when(line.workorder_id.date_finished),
-                "due": when(line.production_id.date_deadline),
-            } for line in row.line_ids],
-            "run": run and self._run_payload(run) or False,
-            "selected_candidate_id": row.candidate_id.id or False,
-            "result": row.result or False,
-            "events": [{
-                "id": event.id, "at": when(event.create_date), "by": event.user_id.name,
-                "message": event.message, "state": states.get(event.new_state, event.new_state),
-            } for event in row.event_ids],
-        }
-
-    def _run_payload(self, run):
-        data = run.snapshot
-        clock = Clock(fields.Datetime.to_datetime(data["origin"]), data["problem"]["step"])
-        problem = problem_from_dict(data["problem"])
-        labels, outage = data["labels"], data["outage"]
-        when = lambda minutes: fields.Datetime.to_string(clock.moment(minutes))  # noqa: E731
-        stops = [Slot(outage["center"], outage["start"], outage["end"])] if outage else []
-        used = {op.original.center for op in problem.operations} | {
-            center for op in problem.operations for center, _length in op.durations}
-        candidates = []
-        for candidate in run.candidate_ids.sorted(lambda c: (c.kind == "baseline", c.change_limit)):
-            candidates.append(self._candidate_payload(candidate, problem, labels, stops, when))
-        searched = [c for c in candidates if c["kind"] == "search"]
-        for index, option in enumerate(searched):
-            option["next"] = self._next_tradeoff(option, searched[index + 1:])
-        return {
-            "id": run.id, "number": run.number, "status": run.status, "error": run.error or False,
-            "input_version": run.fingerprint[:12], "captured_at": data["captured_at"],
-            "node_limit": run.node_limit, "time_limit": run.time_limit,
-            "elapsed_ms": run.elapsed_ms, "tz": data["tz"], "step": problem.step,
-            "horizon": {"start": when(0), "end": when(data["horizon"])},
-            "outage": outage and {
-                "center": outage["center"], "start": when(outage["start"]),
-                "end": when(outage["end"]), "native": bool(outage["covered_by"])} or False,
-            "centers": [{
-                "key": key, "id": row["id"], "name": row["name"],
-                "windows": [{"start": when(w.start), "end": when(w.end)}
-                            for w in problem.windows if w.center == key],
-                "blocked": [{"start": when(start), "end": when(end), "kind": kind}
-                            for center, start, end, kind in labels["blocks"] if center == key],
-            } for key, row in sorted(labels["centers"].items())
-                if key in used or (outage and key == outage["center"])],
-            "operations": [{
-                "key": op.key, "workorder_id": labels["operations"][op.key]["id"],
-                "name": labels["operations"][op.key]["name"], "order": op.order,
-                "production_id": labels["orders"][op.order]["id"],
-                "order_name": labels["orders"][op.order]["name"],
-                "center": op.original.center, "start": when(op.original.start),
-                "end": when(op.original.end), "fixed": op.fixed,
-                "fixed_reason": labels["operations"][op.key]["fixed"],
-                "release": when(op.release) if op.release else False, "after": list(op.after),
-                "due": when(problem.deadlines[op.order]),
-            } for op in sorted(problem.operations, key=lambda o: (o.order, o.original.start))],
-            "orders": [{
-                "key": key, "id": labels["orders"][key]["id"], "name": labels["orders"][key]["name"],
-                "product": labels["orders"][key]["product"], "due": when(due),
-            } for key, due in sorted(problem.deadlines.items())],
-            "candidates": candidates,
-        }
-
-    def _candidate_payload(self, candidate, problem, labels, stops, when):
-        data = {
-            "id": candidate.id, "kind": candidate.kind, "limit": candidate.change_limit,
-            "name": candidate.display_name, "status": candidate.status,
-            "status_label": dict(candidate._fields["status"]._description_selection(
-                self.env))[candidate.status],
-            "late_orders": candidate.late_orders, "late_minutes": candidate.late_minutes,
-            "changes": candidate.changes, "drift": candidate.drift, "nodes": candidate.nodes,
-            "elapsed_ms": candidate.elapsed_ms, "digest": candidate.digest or False,
-            "slots": False, "orders": False, "next": False}
-        if not candidate.plan:
-            return data
-        plan = plan_from_dict(candidate.plan)
-        reasons = explain(problem, plan, stops)
-        finish = {}
-        for op in problem.operations:
-            finish[op.order] = max(finish.get(op.order, 0), plan[op.key].end)
-        data["slots"] = {op.key: {
-            "center": plan[op.key].center, "start": when(plan[op.key].start),
-            "end": when(plan[op.key].end), "changed": plan[op.key] != op.original,
-            "reason": self._word_reason(op, reasons[op.key], labels),
-        } for op in problem.operations}
-        data["orders"] = {key: {
-            "finish": when(finish[key]), "late_minutes": max(0, finish[key] - due),
-        } for key, due in problem.deadlines.items()}
-        return data
-
-    def _word_reason(self, op, reason, labels):
-        _ = self.env._
-
-        def name(key):
-            return self._label({"labels": labels}, key)
-
-        cause = reason["cause"]
-        words = {
-            "kept": lambda: _("Keeps its original slot."),
-            "fixed": lambda: {
-                "started": _("Already started, so it stays."),
-                "locked": _("Locked commitment, so it stays."),
-            }.get(labels["operations"][op.key]["fixed"], _("Not selected for change, so it stays.")),
-            "outage": lambda: _("Its original slot falls in the outage."),
-            "release": lambda: _("Its material arrives after the original start."),
-            "blocked": lambda: _("Its original slot is no longer available."),
-            "predecessor": lambda: _("%s now ends after the original start.", name(cause["by"])),
-            "station": lambda: _("%s takes over its original slot.", name(cause["by"])),
-            "choice": lambda: _("Moving it improves the plan."),
-        }
-        text = [words[cause["code"]]()]
-        for hold in reason["holds"]:
-            code = hold["code"]
-            if code == "release":
-                text.append(_("Cannot start before its material is available."))
-            elif code == "predecessor":
-                text.append(_("Starts as soon as %s ends.", name(hold["by"])))
-            elif code == "station":
-                text.append(_("Waits for %s to free the station.", name(hold["by"])))
-            elif code == "blocked":
-                text.append(_("Starts when the station is available again."))
-        return " ".join(text)
-
-    def _next_tradeoff(self, option, larger):
-        _ = self.env._
-        base = (option["late_orders"], option["late_minutes"]) if option["slots"] else None
-        for other in larger:
-            if not other["slots"]:
-                continue
-            extra = other["limit"] - option["limit"]
-            if base is None:
-                return {"limit": other["limit"], "text": _(
-                    "Allow %s more changes to get a working plan.", extra) if extra > 1
-                    else _("Allow one more change to get a working plan.")}
-            if (other["late_orders"], other["late_minutes"]) < base:
-                saved = base[1] - other["late_minutes"]
-                if extra == 1:
-                    text = _("One more change brings late orders from %(old)s to %(new)s "
-                             "and saves %(saved)s late minutes.",
-                             old=base[0], new=other["late_orders"], saved=saved)
-                else:
-                    text = _("%(extra)s more changes bring late orders from %(old)s to %(new)s "
-                             "and save %(saved)s late minutes.", extra=extra,
-                             old=base[0], new=other["late_orders"], saved=saved)
-                return {"limit": other["limit"], "text": text}
-        return False
-
-
-class ShiftRescueLine(models.Model):
-    _name = "shift.rescue.line"
-    _description = "ShiftRescue selected work order"
-    _order = "scenario_id, id"
-    _check_company_auto = True
-
-    scenario_id = fields.Many2one(
-        "shift.rescue.scenario", required=True, index=True, ondelete="cascade")
-    company_id = fields.Many2one(related="scenario_id.company_id", store=True, index=True)
-    workorder_id = fields.Many2one(
-        "mrp.workorder", "Work order", required=True, ondelete="cascade", check_company=True)
-    production_id = fields.Many2one(related="workorder_id.production_id", string="Order")
-    workcenter_id = fields.Many2one(related="workorder_id.workcenter_id", string="Station")
-    date_start = fields.Datetime(related="workorder_id.date_start")
-    date_finished = fields.Datetime(related="workorder_id.date_finished")
-    locked = fields.Boolean(help="Keep this operation exactly where it is.")
-
-    _workorder_unique = models.Constraint(
-        "unique(scenario_id, workorder_id)", "Each work order can be added once.")
-
-    @api.model_create_multi
-    def create(self, vals_list):
-        lines = super().create(vals_list)
-        if not is_internal(self):
-            lines._guard()
-        return lines
-
-    def write(self, vals):
-        if not is_internal(self):
-            if set(vals) - {"locked", "workorder_id"}:
-                raise AccessError(self.env._("Only the work order and its lock can be edited."))
-            self._guard()
-        return super().write(vals)
-
-    def unlink(self):
-        if not is_internal(self):
-            self._guard()
-        return super().unlink()
-
-    def _guard(self):
-        self.scenario_id._assert_editable()
-        self.scenario_id._inputs_changed()
 
 
 class MrpWorkorder(models.Model):

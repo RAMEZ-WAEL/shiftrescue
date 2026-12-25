@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1128" viewBox="0 0 960 1128" role="img" aria-labelledby="t d">
+<title id="t">Late minutes by change limit</title>
+<desc id="d">Shorter is better. Late orders rank before late minutes.</desc>
+<style>
+  text { font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #1f2328 }
+  .title { font-size: 17px; font-weight: 600 } .note { fill: #57606a; font-size: 12px }
+  .old { fill: url(#stripes); stroke: #9a4a00 } .new { fill: #0b5cad; stroke: #0b5cad }
+</style>
+<defs><pattern id="stripes" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#ffe3c7"/><rect width="2.5" height="6" fill="#c46210"/></pattern></defs>
+<rect x="0.5" y="0.5" width="959" height="1127" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+<text class="title" x="24" y="32">Late minutes by change limit</text>
+<text class="note" x="24" y="52">Shorter is better. Late orders rank before late minutes.</text>
+<rect class="old" x="24" y="66" width="18" height="14" rx="2"/><text x="50" y="78">Search of 19.0.2.0.0, same time</text><rect class="new" x="354" y="66" width="18" height="14" rx="2"/><text x="380" y="78">Current strategy</text>
+<text x="358" y="130" text-anchor="end">10 operations, one stop, limit 4</text>
+<rect class="old" x="370" y="104" width="23.5" height="16" rx="2"/>
+<text x="401.5" y="117">60 min, 1 late, 4 changed, proven best</text>
+<rect class="new" x="370" y="126" width="23.5" height="16" rx="2"/>
+<text x="401.5" y="139">60 min, 1 late, 4 changed, proven best</text>
+<text x="358" y="186" text-anchor="end">10 operations, one stop, limit 6</text>
+<rect class="old" x="370" y="160" width="5.9" height="16" rx="2"/>
+<text x="383.9" y="173">15 min, 1 late, 5 changed, proven best</text>
+<rect class="new" x="370" y="182" width="5.9" height="16" rx="2"/>
+<text x="383.9" y="195">15 min, 1 late, 5 changed, proven best</text>
+<text x="358" y="242" text-anchor="end">12 operations, one stop, limit 4</text>
+<rect class="old" x="370" y="216" width="35.2" height="16" rx="2"/>
+<text x="413.2" y="229">90 min, 1 late, 4 changed, proven best</text>
+<rect class="new" x="370" y="238" width="35.2" height="16" rx="2"/>
+<text x="413.2" y="251">90 min, 1 late, 4 changed, proven best</text>
+<text x="358" y="298" text-anchor="end">12 operations, one stop, limit 6</text>
+<rect class="old" x="370" y="272" width="5.9" height="16" rx="2"/>
+<text x="383.9" y="285">15 min, 1 late, 6 changed, proven best</text>
+<rect class="new" x="370" y="294" width="5.9" height="16" rx="2"/>
+<text x="383.9" y="307">15 min, 1 late, 6 changed, proven best</text>
+<text x="358" y="354" text-anchor="end">12 operations, one stop, limit 8</text>
+<rect class="old" x="370" y="328" width="1.5" height="16" rx="2"/>
+<text x="379.5" y="341">0 min, 0 late, 8 changed, proven best</text>
+<rect class="new" x="370" y="350" width="1.5" height="16" rx="2"/>
+<text x="379.5" y="363">0 min, 0 late, 8 changed, proven best</text>
+<text x="358" y="410" text-anchor="end">20 operations, one stop, limit 4</text>
+<text x="378.0" y="397">no answer</text>
+<rect class="new" x="370" y="406" width="99.8" height="16" rx="2"/>
+<text x="477.8" y="419">255 min, 2 late, 4 changed, proven best</text>
+<text x="358" y="466" text-anchor="end">20 operations, one stop, limit 8</text>
+<rect class="old" x="370" y="440" width="17.6" height="16" rx="2"/>
+<text x="395.6" y="453">45 min, 2 late, 8 changed, not proven</text>
+<rect class="new" x="370" y="462" width="5.9" height="16" rx="2"/>
+<text x="383.9" y="475">15 min, 1 late, 8 changed, proven best</text>
+<text x="358" y="522" text-anchor="end">20 operations, one stop, limit 12</text>
+<rect class="old" x="370" y="496" width="1.5" height="16" rx="2"/>
+<text x="379.5" y="509">0 min, 0 late, 9 changed, not proven</text>
+<rect class="new" x="370" y="518" width="1.5" height="16" rx="2"/>
+<text x="379.5" y="531">0 min, 0 late, 9 changed, proven best</text>
+<text x="358" y="578" text-anchor="end">20 operations, more work than time, limit 12</text>
+<text x="378.0" y="565">no answer</text>
+<text x="378.0" y="587">proven impossible</text>
+<text x="358" y="634" text-anchor="end">20 operations, more work than time, limit 20</text>
+<text x="378.0" y="621">no answer</text>
+<text x="378.0" y="643">proven impossible</text>
+<text x="358" y="690" text-anchor="end">32 operations, one stop, limit 4</text>
+<text x="378.0" y="677">no answer</text>
+<rect class="new" x="370" y="686" width="270.0" height="16" rx="2"/>
+<text x="648.0" y="699">690 min, 2 late, 4 changed, proven best</text>
+<text x="358" y="746" text-anchor="end">32 operations, one stop, limit 8</text>
+<text x="378.0" y="733">no answer</text>
+<rect class="new" x="370" y="742" width="117.4" height="16" rx="2"/>
+<text x="495.4" y="755">300 min, 1 late, 8 changed, proven best</text>
+<text x="358" y="802" text-anchor="end">32 operations, one stop, limit 12</text>
+<text x="378.0" y="789">no answer</text>
+<rect class="new" x="370" y="798" width="23.5" height="16" rx="2"/>
+<text x="401.5" y="811">60 min, 1 late, 11 changed, proven best</text>
+<text x="358" y="858" text-anchor="end">32 operations, one stop, limit 16</text>
+<rect class="old" x="370" y="832" width="58.7" height="16" rx="2"/>
+<text x="436.7" y="845">150 min, 3 late, 14 changed, not proven</text>
+<rect class="new" x="370" y="854" width="1.5" height="16" rx="2"/>
+<text x="379.5" y="867">0 min, 0 late, 13 changed, proven best</text>
+<text x="358" y="914" text-anchor="end">32 operations, almost no spare time, limit 32</text>
+<text x="378.0" y="901">no answer</text>
+<text x="378.0" y="923">no answer</text>
+<text x="358" y="970" text-anchor="end">32 operations, three stops, two shifts, limit 4</text>
+<text x="378.0" y="957">no answer</text>
+<text x="378.0" y="979">proven impossible</text>
+<text x="358" y="1026" text-anchor="end">32 operations, three stops, two shifts, limit 6</text>
+<rect class="old" x="370" y="1000" width="123.3" height="16" rx="2"/>
+<text x="501.3" y="1013">315 min, 2 late, 5 changed, not proven</text>
+<rect class="new" x="370" y="1022" width="70.4" height="16" rx="2"/>
+<text x="448.4" y="1035">180 min, 2 late, 5 changed, proven best</text>
+<text x="358" y="1082" text-anchor="end">32 operations, three stops, two shifts, limit 12</text>
+<rect class="old" x="370" y="1056" width="123.3" height="16" rx="2"/>
+<text x="501.3" y="1069">315 min, 2 late, 5 changed, not proven</text>
+<rect class="new" x="370" y="1078" width="70.4" height="16" rx="2"/>
+<text x="448.4" y="1091">180 min, 2 late, 5 changed, proven best</text>
+</svg>

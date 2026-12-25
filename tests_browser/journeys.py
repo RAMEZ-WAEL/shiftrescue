@@ -3,8 +3,8 @@ import re
 
 from playwright.sync_api import expect
 
-from support import (OUT, SEARCH_MS, WIDE, RpcError, User, bars, native, new_draft, pdf_text,
-                     server_bars, slots)
+from support import (OUT, SEARCH_MS, WIDE, RpcError, User, accessible, bars, native, new_draft,
+                     pdf_text, server_bars, slots)
 
 ORIGINAL = {
     "101-B": ("a", "08:00", "09:00"), "101-P": ("pack", "09:00", "09:30"),
@@ -149,6 +149,7 @@ def recovery(browser, check, seed):
     page.locator(".o_sr_body[data-state=applied]").wait_for()
     expect(page.locator(".o_sr_notice")).to_contain_text("3 operations have new slots in Odoo")
     page.screenshot(path=OUT / "applied.png")
+    accessible(check, page, "applied")
     beat()
     after = native(admin, seed)
     check.equal("Odoo stores the approved slots", slots(after, seed), RECOVERED)
@@ -213,6 +214,7 @@ def stale(browser, check, seed):
     expect(notice).to_contain_text("Nothing was changed in Odoo.")
     check("the refusal says what changed", True)
     page.screenshot(path=OUT / "stale.png")
+    accessible(check, page, "stale")
     check.equal("the refused apply moved no work order", native(admin, seed), before)
     page.reload()
     expect(page.locator(".o_sr_notice")).to_contain_text(reason)
@@ -397,6 +399,7 @@ def layout(browser, check, seed):
               box["x"] >= 0 and box["x"] + box["width"] <= 390 and box["height"] >= 40, box)
     page.screenshot(path=OUT / "narrow.png")
     check.equal("no small target at 390 px", page.evaluate(SMALL), [])
+    accessible(check, page, "narrow")
 
     page.set_viewport_size({"width": 820, "height": 900})
     page.locator(".o_sr_timeline").wait_for()
@@ -472,7 +475,3 @@ def finish(check, name, *users):
     check.equal(f"no browser error in {name}", errors, [])
     for user in users:
         user.close()
-
-
-# The second group needs new orders, because the first one moves its own.
-GROUPS = {"open": (access, ordering, layout, recovery), "stale": (stale,)}

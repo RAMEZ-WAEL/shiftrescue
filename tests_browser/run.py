@@ -8,8 +8,20 @@ import traceback
 
 from playwright.sync_api import sync_playwright
 
-from journeys import GROUPS
+from extended import assumptions, conflict, languages, large, shop, states
+from journeys import access, layout, ordering, recovery, stale
+from pictures import late, pictures
 from support import OUT, Checks
+
+# The second group needs new orders, because the first one moves its own.
+GROUPS = {
+    "open": (access, ordering, layout, assumptions, states, languages, large, shop, recovery,
+             conflict),
+    "stale": (stale,),
+    # Not part of a normal run: images and the recording for the documentation.
+    "pictures": (pictures,),
+    "late_picture": (late,),
+}
 
 
 def main():

@@ -5,6 +5,12 @@ snapshot. No database, network or wall-clock dependencies.
 """
 from collections.abc import Mapping
 from dataclasses import dataclass
+import heapq
+import os
+
+MAX_OPERATIONS = 250  # Accepted by the checker, the baseline and the codec.
+EXACT_OPERATIONS = 32  # Accepted by the exact search in this file.
+EXACT_STARTS = 1024  # Start slots the exact search lists for one operation.
 
 
 @dataclass(frozen=True, order=True)
@@ -58,8 +64,8 @@ def _validate(p):
     ops = {op.key: op for op in p.operations}
     if not ops or len(ops) != len(p.operations):
         raise ValueError("Operation keys must be unique and nonempty")
-    if len(ops) > 32:
-        raise ValueError("Use a smaller recovery window, maximum 32 operations")
+    if len(ops) > MAX_OPERATIONS:
+        raise ValueError(f"Use a smaller recovery window, maximum {MAX_OPERATIONS} operations")
     if set(p.deadlines) != {op.order for op in p.operations}:
         raise ValueError("Provide one deadline per production order")
     if any(type(t) is not int or t < 0 for t in p.deadlines.values()):
@@ -87,15 +93,27 @@ def _validate(p):
         if not set(op.after) <= ops.keys():
             raise ValueError("Unknown predecessor")
     # Independent of input order. Fixed and urgent operations go first when ready.
+    followers = {key: [] for key in ops}
+    missing = {op.key: len(set(op.after)) for op in p.operations}
+    for op in p.operations:
+        for key in set(op.after):
+            followers[key].append(op)
+
+    def rank(op):
+        return not op.fixed, p.deadlines[op.order], op.key
+
+    ready = [rank(op) for op in p.operations if not op.after]
+    heapq.heapify(ready)
     ordered = []
-    seen = set()
-    while len(ordered) < len(ops):
-        ready = [x for x in ops.values() if x.key not in seen and set(x.after) <= seen]
-        if not ready:
-            raise ValueError("Cyclic precedence constraints")
-        op = min(ready, key=lambda x: (not x.fixed, p.deadlines[x.order], x.key))
+    while ready:
+        op = ops[heapq.heappop(ready)[2]]
         ordered.append(op)
-        seen.add(op.key)
+        for follower in followers[op.key]:
+            missing[follower.key] -= 1
+            if not missing[follower.key]:
+                heapq.heappush(ready, rank(follower))
+    if len(ordered) < len(ops):
+        raise ValueError("Cyclic precedence constraints")
     return ordered
 
 
@@ -157,7 +175,7 @@ def _domain(p, op):
         length = durations[w.center]
         for start in range(max(op.release, w.start), w.end - length + 1, p.step):
             considered += 1
-            if considered > 1024:
+            if considered > EXACT_STARTS:
                 raise ValueError("Limit the horizon or increase the grid interval")
             s = Slot(w.center, start, start + length)
             if not any(_conflict(s, block) for block in p.blocked):
@@ -166,10 +184,26 @@ def _domain(p, op):
                                         abs(s.start - op.original.start), s.center))
 
 
-def check_problem(p: Problem):
-    """Raise ValueError for inputs the search would refuse, without searching."""
-    for op in _validate(p):
-        _domain(p, op)
+def _exact_size(p):
+    if len(p.operations) > EXACT_OPERATIONS:
+        raise ValueError(f"Use a smaller recovery window, maximum {EXACT_OPERATIONS} operations")
+
+
+def check_problem(p: Problem, cpsat: bool | None = None):
+    """Raise ValueError for inputs no available strategy accepts, without searching.
+
+    ``cpsat`` says whether OR-Tools is available. It works on time ranges, so only
+    the exact search limits the number of starts. By default the directory named in
+    SHIFT_RESCUE_SOLVER_PATH decides. Nothing is imported from it.
+    """
+    if cpsat is None:
+        from .cpsat import available  # That module imports this one.
+        cpsat = available(os.environ.get("SHIFT_RESCUE_SOLVER_PATH") or None)
+    ops = _validate(p)
+    if not cpsat:
+        _exact_size(p)
+        for op in ops:
+            _domain(p, op)
 
 
 def solve(p: Problem, cap: int, node_limit: int = 100_000, should_stop=None) -> Result:
@@ -181,6 +215,7 @@ def solve(p: Problem, cap: int, node_limit: int = 100_000, should_stop=None) -> 
     if type(cap) is not int or cap < 0 or type(node_limit) is not int or node_limit <= 0:
         raise ValueError("Invalid change or node limit")
     ops = _validate(p)
+    _exact_size(p)
     return _search(p, ops, [_domain(p, op) for op in ops], cap, node_limit, should_stop)
 
 

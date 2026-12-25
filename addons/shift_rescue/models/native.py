@@ -1,40 +1,14 @@
 """Write an approved plan through supported Odoo methods and prove the result."""
+from contextlib import contextmanager
+
 from odoo import api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import ConcurrencyError, UserError
 from odoo.tools import float_compare
 
 from ..engine import check_plan
 from ..engine.codec import plan_from_dict, problem_from_dict
 from ..engine.planner import _conflict
-from .adapter import Clock, center_key, work_key
-
-
-class ShiftRescueGuard(models.Model):
-    """One row per work center. Every apply updates it.
-
-    PostgreSQL runs Odoo transactions at REPEATABLE READ. Updating this row
-    makes a second apply that read older data fail and restart from fresh data.
-    A lock alone would not, because locking leaves no version behind.
-    """
-    _name = "shift.rescue.guard"
-    _description = "ShiftRescue work center guard"
-
-    workcenter_id = fields.Many2one("mrp.workcenter", required=True, ondelete="cascade")
-    revision = fields.Integer(default=0, required=True)
-
-    _center_unique = models.Constraint("unique(workcenter_id)", "One guard per work center.")
-
-    @api.model
-    def _claim(self, center_ids):
-        """Take the rows in id order, so overlapping plans cannot deadlock."""
-        for center_id in sorted(center_ids):
-            # An upsert is needed: two first-time claims must collide on the key.
-            self.env.cr.execute("""
-                INSERT INTO shift_rescue_guard (workcenter_id, revision) VALUES (%s, 1)
-                ON CONFLICT (workcenter_id)
-                DO UPDATE SET revision = shift_rescue_guard.revision + 1
-            """, (center_id,))
-        self.invalidate_model()
+from .adapter import Clock, center_key, stops_of, work_key
 
 
 class ShiftRescueNative(models.AbstractModel):
@@ -55,6 +29,26 @@ class ShiftRescueNative(models.AbstractModel):
         workorders.lock_for_update(allow_referencing=True)
         workorders.leave_id.sorted("id").lock_for_update(allow_referencing=True)
 
+    @contextmanager
+    def _committed(self):
+        """The same user in a new transaction, which sees everything committed so far."""
+        with self.env.registry.cursor() as cr:
+            yield self.env(cr=cr)
+            cr.rollback()
+
+    @api.model
+    def _current_view(self, scenario):
+        """Capture the inputs. Restart the request if its view of them is out of date.
+
+        Call this while holding the guard. From here on, no booking, time off or
+        calendar change of these stations can commit before this transaction ends.
+        """
+        mine = scenario._capture_or_reason()
+        with self._committed() as fresh:
+            if scenario.with_env(fresh)._capture_or_reason()[1] != mine[1]:
+                raise ConcurrencyError(self.env._("The schedule changed during this request."))
+        return mine
+
     @api.model
     def _apply(self, scenario, snapshot, plan_data):
         """Move the changed work orders. The caller owns the savepoint."""
@@ -65,21 +59,22 @@ class ShiftRescueNative(models.AbstractModel):
         centers = {key: row["id"] for key, row in snapshot["labels"]["centers"].items()}
         works = {key: row["id"] for key, row in snapshot["labels"]["operations"].items()}
         workorders = self.env["mrp.workorder"].browse(works.values())
+        by_id = {workorder.id: workorder for workorder in workorders}  # Keeps the prefetch.
         before = self._evidence(workorders)
         moved = self.env["mrp.workorder"]
         for op in problem.operations:
             slot = plan[op.key]
             if slot != op.original:
-                workorder = workorders.browse(works[op.key])
+                workorder = by_id[works[op.key]]
                 self._move(workorder, centers[slot.center], clock.moment(slot.start),
                            clock.moment(slot.end), slot.end - slot.start)
                 moved |= workorder
         self._align_orders(moved.production_id)
-        booking = self._register_outage(scenario, snapshot)
+        bookings = self._register_stops(scenario, snapshot)
         self.env.flush_all()
         self.env.invalidate_all()
         self._verify(scenario, snapshot, plan, clock, before)
-        return self._result(problem, plan, works, before, booking)
+        return self._result(problem, plan, works, before, bookings)
 
     def _move(self, workorder, center_id, start, end, minutes):
         if workorder.state not in ("blocked", "ready"):
@@ -99,11 +94,14 @@ class ShiftRescueNative(models.AbstractModel):
                 production.with_context(force_date=True).write(
                     {"date_start": start, "date_finished": end})
 
-    def _register_outage(self, scenario, snapshot):
-        """Keep the stop effective in Odoo, unless time off already covers it."""
-        outage = snapshot["outage"]
-        if not outage:
-            return self.env["resource.calendar.leaves"]
+    def _register_stops(self, scenario, snapshot):
+        """Keep each stop effective in Odoo, unless time off already covers it."""
+        bookings = self.env["resource.calendar.leaves"]
+        for stop in stops_of(snapshot):
+            bookings += self._register_stop(scenario, stop)
+        return bookings
+
+    def _register_stop(self, scenario, outage):
         center = self.env["mrp.workcenter"].browse(outage["center_id"])
         first = fields.Datetime.to_datetime(outage["from"])
         last = fields.Datetime.to_datetime(outage["to"])
@@ -143,8 +141,9 @@ class ShiftRescueNative(models.AbstractModel):
         workorders = self.env["mrp.workorder"].browse(works.values())
         if self._evidence(workorders) != before:
             reject(self.env._("Quantities, reservations or progress changed."))
+        by_id = {workorder.id: workorder for workorder in workorders}
         for key, slot in plan.items():
-            workorder = workorders.browse(works[key])
+            workorder = by_id[works[key]]
             start, end = clock.moment(slot.start), clock.moment(slot.end)
             booking = workorder.leave_id
             center = workorder.workcenter_id
@@ -170,36 +169,66 @@ class ShiftRescueNative(models.AbstractModel):
         except ValueError as error:
             reject(str(error))
         old = problem_from_dict(snapshot["problem"])
-        stop = snapshot["outage"]
-        mine = [s for s in old.blocked if not (stop and (s.center, s.start, s.end) == (
-            stop["center"], stop["start"], stop["end"]))]
-        theirs = [s for s in fresh.blocked if not (stop and (s.center, s.start, s.end) == (
-            stop["center"], stop["start"], stop["end"]))]
+        stops = {(stop["center"], stop["start"], stop["end"]) for stop in stops_of(snapshot)}
+        mine = [s for s in old.blocked if (s.center, s.start, s.end) not in stops]
+        theirs = [s for s in fresh.blocked if (s.center, s.start, s.end) not in stops]
         if sorted(mine) != sorted(theirs):
             reject(self.env._("Another booking changed."))
-        if stop and any(_conflict(plan[op.key], s) for op in fresh.operations for s in fresh.blocked
-                        if s.center == stop["center"]):
+        stopped = {center for center, _start, _end in stops}
+        if any(_conflict(plan[op.key], s) for op in fresh.operations for s in fresh.blocked
+               if s.center in stopped):
             reject(self.env._("The outage is not protected."))
 
-    def _result(self, problem, plan, works, before, booking):
+    def _result(self, problem, plan, works, before, bookings):
         """Original and re-read final slots with native ids, for the audit trail."""
         def slot(center, start, end):
             return {"center_id": center.id, "center": center.name,
                     "start": fields.Datetime.to_string(start), "end": fields.Datetime.to_string(end)}
 
         workorders = self.env["mrp.workorder"].browse(works.values())
+        moved = {op.key for op in problem.operations if plan[op.key] != op.original}
         return {
             "operations": [{
                 "key": work_key(wo), "workorder_id": wo.id, "production_id": wo.production_id.id,
                 "booking_id": wo.leave_id.id, "final": slot(wo.workcenter_id, wo.date_start,
                                                             wo.date_finished),
-                "moved": any(op.key == work_key(wo) and plan[op.key] != op.original
-                             for op in problem.operations),
+                "moved": work_key(wo) in moved,
             } for wo in workorders],
             "orders": [{"production_id": mo.id, "start": fields.Datetime.to_string(mo.date_start),
                         "end": fields.Datetime.to_string(mo.date_finished),
                         "due": fields.Datetime.to_string(mo.date_deadline)}
                        for mo in workorders.production_id],
             "unchanged": {name: len(rows) for name, rows in before.items()},
-            "outage_booking_id": booking.id or False,
+            "outage_booking_id": bookings[:1].id or False,
+            "outage_booking_ids": bookings.ids,
         }
+
+    # -- after the apply --------------------------------------------------------
+    @api.model
+    def _conflicts(self, result):
+        """What happened to an applied plan since. Odoo allows later overlaps."""
+        rows = {row["workorder_id"]: row["final"] for row in result["operations"]}
+        works = self.env["mrp.workorder"].browse(rows).exists().filtered(
+            lambda wo: wo.state in ("blocked", "ready") and wo.leave_id)
+        found = []
+        for work in works:
+            final = rows[work.id]
+            if (work.workcenter_id.id, fields.Datetime.to_string(work.date_start),
+                    fields.Datetime.to_string(work.date_finished)) != (
+                    final["center_id"], final["start"], final["end"]):
+                found.append(self.env._("%s was rescheduled in Odoo.", work.display_name))
+        if works:
+            self.env["resource.calendar.leaves"].flush_model()
+            self.env.cr.execute("""
+                SELECT w.id, bool_or(other.time_type = 'leave')
+                  FROM mrp_workorder w
+                  JOIN resource_calendar_leaves mine ON mine.id = w.leave_id
+                  JOIN resource_calendar_leaves other
+                    ON other.resource_id = mine.resource_id AND other.id != mine.id
+                   AND other.date_from < mine.date_to AND other.date_to > mine.date_from
+                 WHERE w.id = ANY(%s) GROUP BY w.id ORDER BY w.id""", [works.ids])
+            for work_id, is_off in self.env.cr.fetchall():
+                name = works.browse(work_id).display_name
+                found.append(self.env._("The station is unavailable during %s.", name) if is_off
+                             else self.env._("Another booking overlaps %s.", name))
+        return found

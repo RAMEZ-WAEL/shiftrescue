@@ -1,5 +1,8 @@
 """S02 and S03: live comparisons against literal expected schedules."""
 from datetime import timedelta
+import json
+import os
+import subprocess
 from unittest.mock import patch
 
 from odoo.exceptions import UserError
@@ -16,6 +19,8 @@ ORIGINAL = {
 TWO = {**ORIGINAL, "102-B": ("Binding B", "10:00", "11:00"), "102-P": ("Packing", "11:00", "11:30")}
 THREE = {**ORIGINAL, "102-B": ("Binding B", "09:00", "10:00"),
          "103-B": ("Binding B", "10:00", "11:00"), "103-P": ("Packing", "11:00", "11:30")}
+# OR-Tools is optional. This is an installation without it.
+WITHOUT_SOLVER = patch.dict(os.environ, {"SHIFT_RESCUE_SOLVER_PATH": ""})
 
 
 @tagged("post_install", "-at_install")
@@ -105,14 +110,23 @@ class TestCompare(RescueCase):
         scenario.reason = "Motor repair takes longer"
         self.assertEqual((scenario.state, scenario.run_id), ("simulated", run))
 
-    def test_too_many_start_times_are_refused_before_the_search(self):
+    def fine_grid_scenario(self):
         for work in self.work.values():
             work.workcenter_id.resource_calendar_id.attendance_ids.write({"hour_to": 18})
         scenario = self.scenario()
         scenario.write({"step_minutes": "5", "horizon_end": self.at("08:00") + timedelta(days=14)})
-        with self.assertRaisesRegex(UserError, "increase the grid interval"):
+        return scenario
+
+    def test_too_many_start_times_are_refused_before_the_search(self):
+        scenario = self.fine_grid_scenario()
+        with WITHOUT_SOLVER, self.assertRaisesRegex(UserError, "increase the grid interval"):
             scenario.action_simulate()
         self.assertFalse(scenario.run_ids)
+
+    def test_many_start_times_are_solved_with_the_constraint_solver(self):
+        option = self.option(self.simulate(self.fine_grid_scenario()), 3)
+        self.assertEqual((option.status, option.engine, option.late_orders, option.changes),
+                         ("optimal", "cpsat", 0, 3))
 
     def test_late_old_run_does_not_replace_a_newer_one(self):
         scenario = self.scenario()
@@ -129,10 +143,18 @@ class TestCompare(RescueCase):
     def test_search_limit_is_reported(self):
         scenario = self.scenario()
         scenario.write({"node_limit": 1})
-        run = self.simulate(scenario)
+        with WITHOUT_SOLVER:
+            run = self.simulate(scenario)
         self.assertEqual(self.option(run, 0).status, "infeasible")
         # Two changes: the delay policy seeds a plan, which stays unproven.
         self.assertEqual(self.option(run, 2).status, "feasible")
+
+    def test_the_constraint_solver_continues_where_the_node_limit_ends(self):
+        scenario = self.scenario()
+        scenario.write({"node_limit": 1})
+        option = self.option(self.simulate(scenario), 2)
+        self.assertEqual((option.status, option.engine, option.late_orders, option.late_minutes),
+                         ("optimal", "cpsat", 1, 60))
 
     def test_worker_failure_ends_in_a_visible_state(self):
         scenario = self.scenario()
@@ -141,6 +163,24 @@ class TestCompare(RescueCase):
             run = self.simulate(scenario)
         self.assertEqual((run.status, scenario.state), ("failed", "draft"))
         self.assertNotIn("no process", run.error)
+
+    def test_plans_found_before_an_interruption_are_kept(self):
+        """The process reports better plans early. A line cut in half is ignored."""
+        scenario = self.scenario()
+        reference = self.option(self.simulate(self.scenario()), 3)
+        early = json.dumps({
+            "limit": 3, "status": "feasible", "engine": "cpsat", "bounds": None, "nodes": 0,
+            "elapsed_ms": 1, "reproducible": False, "plan": reference.plan,
+            "metrics": [reference.late_orders, reference.late_minutes, reference.changes,
+                        reference.drift]})
+        stopped = subprocess.TimeoutExpired("worker", 1, output=f"{early}\n{early[:40]}".encode())
+        with patch.object(run_module.subprocess, "run", side_effect=stopped):
+            run = self.simulate(scenario)
+        option = self.option(run, 3)
+        self.assertEqual((option.status, option.plan, option.reproducible),
+                         ("feasible", reference.plan, False))
+        self.assertEqual(self.option(run, 2).status, "unknown")
+        self.assertTrue(run.error)
 
     def test_interrupted_worker_reports_unknown(self):
         scenario = self.scenario()

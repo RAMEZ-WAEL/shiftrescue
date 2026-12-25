@@ -25,8 +25,13 @@
 
     <!-- A slot, with its date only when the plan covers more than one day. -->
     <template id="report_handover_slot">
-        <span t-out="slot_center"/>,
-        <span style="white-space: nowrap;"><span t-out="slot_start" t-options="moment"/><span class="to">to</span><span t-out="slot_end" t-options="moment"/></span>
+        <span class="name"><span t-out="slot_center"/>,</span>
+        <span class="time"><span class="time" t-out="slot_start" t-options="moment"/><span class="to">to</span><span class="time" t-out="slot_end" t-options="moment"/></span>
+    </template>
+
+    <template id="report_handover_period">
+        <span class="name"><span t-out="period['center']"/>,</span>
+        <span class="time" t-out="period['start']" t-options="full"/><span class="to">to</span><span class="time" t-out="period['end']" t-options="full"/>
     </template>
 
     <template id="report_handover_page">
@@ -43,6 +48,8 @@
         <t t-set="plan" t-value="([c for c in run.get('candidates', []) if c['id'] == data['selected_candidate_id']] or [{}])[0]"/>
         <t t-set="slots" t-value="plan.get('slots') or {}"/>
         <t t-set="centers" t-value="{row['key']: row['name'] for row in run.get('centers', [])}"/>
+        <t t-set="stops" t-value="([scenario['outage']] if scenario['outage'] else []) + [row for row in scenario['periods'] if row['kind'] == 'stop']"/>
+        <t t-set="assumed" t-value="[row for row in scenario['periods'] if row['kind'] == 'extra']"/>
         <t t-set="applied" t-value="scenario['state'] == 'applied'"/>
         <!-- After an apply, show the slots that were read back from Odoo. -->
         <t t-set="stored" t-value="{row['key']: row['final'] for row in data['result']['operations']} if applied else {}"/>
@@ -56,18 +63,30 @@
                 .o_shift_rescue_handover thead { display: table-header-group; }
                 .o_shift_rescue_handover tr { page-break-inside: avoid; }
                 .o_shift_rescue_handover th, .o_shift_rescue_handover td {
-                    padding: 3px 6px; text-align: left; vertical-align: top;
+                    padding: 3px 6px !important; text-align: start; vertical-align: top;
                     border: 0 !important; border-bottom: 1px solid #ced4da !important; word-wrap: break-word; }
                 .o_shift_rescue_handover .facts th { width: 20%; font-weight: normal; color: #495057; }
                 .o_shift_rescue_handover .status { border: 2px solid #212529; padding: 6px 10px; margin: 0 0 10px; }
                 /* The PDF engine drops spaces between inline elements. */
                 .o_shift_rescue_handover .to { padding: 0 4px; }
-                .o_shift_rescue_handover .status strong { padding-right: 4px; }
+                /* Keeps a name and a time apart where the text runs from right to left. */
+                .o_shift_rescue_handover .name { display: inline-block; }
+                .o_shift_rescue_handover .time { display: inline-block; white-space: nowrap; }
+                .o_shift_rescue_handover .step { padding: 0 3px; }
+                .o_shift_rescue_handover .status strong { padding: 0 2px; }
                 .o_shift_rescue_handover .slots { table-layout: fixed; }
             </style>
             <h2>Recovery handover <span t-out="scenario['name']"/></h2>
             <div class="status">
-                <t t-if="applied"><strong>Applied to Odoo.</strong> The new slots below were read back after saving.</t>
+                <t t-if="applied"><strong>Applied to Odoo.</strong> The new slots below were read back after saving.
+                    <t t-if="scenario['conflicts']">
+                        <div><strong>The schedule in Odoo changed afterwards:</strong></div>
+                        <div t-foreach="scenario['conflicts']" t-as="conflict" t-out="conflict"/>
+                    </t>
+                </t>
+                <t t-elif="run.get('what_if')">
+                    <strong>What if only, not applicable.</strong> These results assume extra working time that is not in the Odoo calendar. They cannot be proposed or applied.
+                </t>
                 <t t-else="">
                     <strong>Not applied.</strong> This plan has not changed the schedule in Odoo.
                     Status: <span t-out="scenario['state_label']"/>.
@@ -79,11 +98,13 @@
                 <tr><th>Company</th><td t-out="scenario['company']"/></tr>
                 <tr><th>Outage</th>
                     <td>
-                        <t t-if="scenario['outage']">
-                            <span t-out="scenario['outage']['center']"/>,
-                            <span t-out="scenario['outage']['start']" t-options="full"/><span class="to">to</span><span t-out="scenario['outage']['end']" t-options="full"/>
-                        </t>
-                        <t t-else="">None</t>
+                        <t t-if="not stops">None</t>
+                        <div t-foreach="stops" t-as="period"><t t-call="shift_rescue.report_handover_period"/></div>
+                    </td></tr>
+                <tr t-if="assumed"><th>What if</th>
+                    <td>
+                        <div>Extra working time, assumed for a comparison only:</div>
+                        <div t-foreach="assumed" t-as="period"><t t-call="shift_rescue.report_handover_period"/></div>
                     </td></tr>
                 <tr t-if="scenario['reason']"><th>Reason</th><td t-out="scenario['reason']"/></tr>
                 <tr><th>Proposed</th>
@@ -121,7 +142,8 @@
                             <td><span t-if="outcome" t-out="outcome['finish']" t-options="full"/><t t-else="">No plan</t></td>
                             <td><t t-if="not outcome">Not known</t>
                                 <strong t-elif="outcome['late_minutes']"><span t-out="outcome['late_minutes']"/> min late</strong>
-                                <t t-else="">On time</t></td>
+                                <t t-elif="outcome['slack']">On time, <span t-out="outcome['slack']"/> min to spare</t>
+                                <t t-else="">On time, no time to spare</t></td>
                         </tr>
                     </tbody>
                 </table>
@@ -141,7 +163,7 @@
                     <t t-if="run">
                         <tr t-foreach="run['operations']" t-as="op">
                             <t t-set="slot" t-value="slots.get(op['key'])"/>
-                            <td><span t-out="op['order_name']"/>&#160;<span t-out="op['name']"/></td>
+                            <td><span class="name" t-out="op['order_name']"/>&#160;<span class="name step" t-out="op['name']"/></td>
                             <td><t t-call="shift_rescue.report_handover_slot">
                                 <t t-set="slot_center" t-value="centers.get(op['center'])"/>
                                 <t t-set="slot_start" t-value="op['start']"/>

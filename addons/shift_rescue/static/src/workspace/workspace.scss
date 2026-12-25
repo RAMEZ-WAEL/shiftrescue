@@ -1,3 +1,5 @@
+// Every color comes from Odoo's own variables, so a bundle with a dark palette
+// restyles this page too. Every direction is logical, so nothing needs mirroring.
 .o_sr_page {
     background-color: $o-view-background-color;
     color: $o-gray-900;
@@ -6,6 +8,9 @@
     --sr-muted: #{$o-gray-700};
     --sr-rule: #{$o-gray-300};
     --sr-accent: #{$o-action};
+    --sr-on-accent: #{color-contrast($o-action)};
+    --sr-danger: #{$o-danger};
+    --sr-danger-text: #{mix($o-danger, $o-gray-900, 70%)};
     --sr-label: 7.5rem;
     --sr-lane: 2.125rem;
 
@@ -19,8 +24,9 @@
     p { margin: 0; }
 
     table a { text-decoration: underline; text-underline-offset: .15em; }
-    .btn-link .fa { margin-right: .375rem; }
+    .btn-link .fa { margin-inline-end: .375rem; }
     .form-control, .form-check-input { border-color: $o-gray-600; }
+    bdi { overflow-wrap: anywhere; }
 
     :is(a, button, input, select, summary, h1):focus-visible {
         outline: 2px solid var(--sr-accent);
@@ -38,6 +44,9 @@
     white-space: pre-line;
 }
 
+.o_sr_loading { animation: o_sr_appear 0s linear .4s both; } // Fast answers show no message.
+@keyframes o_sr_appear { from { visibility: hidden; } to { visibility: visible; } }
+
 .o_sr_body {
     max-width: 90rem;
     margin: 0 auto;
@@ -51,7 +60,20 @@
 
 .o_sr_section { border-top: 1px solid var(--sr-rule); padding-top: .75rem; }
 
-.o_sr_error { color: darken($o-danger, 12%); font-weight: $o-font-weight-medium; }
+.o_sr_heading { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; }
+
+.o_sr_error { color: var(--sr-danger-text); font-weight: $o-font-weight-medium; }
+
+.o_sr_page .o_sr_check { padding: .25rem 0; color: $o-gray-900; }
+
+.o_sr_lock {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    min-height: 1.5rem;
+
+    input { margin: 0; flex: none; }
+}
 
 .o_sr_header {
     display: flex;
@@ -65,14 +87,14 @@
     .o_sr_tools .btn { padding: .25rem 0; }
     .o_sr_decision { display: grid; gap: .5rem; flex: 0 1 24rem; justify-items: end; }
     .o_sr_decision label { justify-self: start; }
-    .o_sr_decision > p { justify-self: start; }
+    .o_sr_decision > p { text-align: end; }
 }
 
 .o_sr_buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
 
 .o_sr_state {
     display: inline-block;
-    margin-left: .5rem;
+    margin-inline-start: .5rem;
     padding: .125rem .5rem;
     border-radius: $border-radius;
     font-size: $o-font-size-base-small;
@@ -92,28 +114,69 @@
     display: grid;
     gap: .25rem;
 
-    ul { margin: 0; padding-left: 1.25rem; }
+    ul { margin: 0; padding-inline-start: 1.25rem; }
     &.o_sr_notice_success { border-color: $o-success; background-color: rgba($o-success, .08); }
     &.o_sr_notice_warning { border-color: $o-warning; background-color: rgba($o-warning, .1); }
     &.o_sr_notice_danger { border-color: $o-danger; background-color: rgba($o-danger, .07); }
 }
 
+.o_sr_searching {
+    display: flex;
+    gap: .75rem;
+
+    .fa { margin-top: .25rem; }
+    .o_sr_elapsed { font-variant-numeric: tabular-nums; }
+}
+
+// -- inputs ---------------------------------------------------------------------
 .o_sr_inputs {
     display: grid;
     gap: .5rem;
 
-    fieldset { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem .75rem; }
+    fieldset { display: grid; gap: .5rem; min-width: 0; }
+    .o_sr_row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem .75rem; }
     .o_sr_field { display: grid; gap: .125rem; flex: 0 1 11rem; min-width: 0; }
     .o_sr_field .o_input { min-height: 2rem; }
     .o_sr_field label { font-size: $o-font-size-base-small; color: var(--sr-muted); }
+    .o_sr_field_limit { flex-basis: 9.5rem; }
+    .o_sr_periods { display: grid; gap: .375rem; margin-top: .25rem; }
+    .o_sr_periods_title { font-weight: $o-font-weight-medium; }
+    .o_sr_more { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+    .o_sr_more .btn { padding: .25rem 0; }
     .o_sr_hint { font-weight: $o-font-weight-medium; }
 }
 
+// -- comparison -----------------------------------------------------------------
 .o_sr_comparison {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: .75rem;
 
-    &.o_sr_outdated :is(.o_sr_answer, .o_sr_options, .o_sr_facts) { opacity: .65; }
+    // Results for other inputs step back, but stay readable.
+    &.o_sr_outdated :is(.o_sr_answer, .o_sr_options, .o_sr_facts) { color: var(--sr-muted); filter: grayscale(1); }
+    summary { display: inline-block; min-height: 1.5rem; cursor: pointer; }
+    summary::before { content: "+ "; }
+    details[open] summary::before { content: "\2212 "; }
+}
+
+.o_sr_whatif {
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+    padding: .625rem .75rem;
+    border: 1px dashed var(--sr-accent);
+    border-radius: $border-radius;
+}
+
+.o_sr_whatif_tag {
+    flex: none;
+    padding: 0 .5rem;
+    border: 1px dashed var(--sr-accent);
+    border-radius: $border-radius;
+    background-color: $o-view-background-color;
+    color: $o-gray-900;
+    font-size: $o-font-size-base-small;
+    font-weight: $o-font-weight-bold;
 }
 
 .o_sr_answer { font-size: 1.125rem !important; }
@@ -124,13 +187,15 @@
     flex: 1 1 34rem;
     min-width: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(9.75rem, 1fr));
     align-content: start;
     gap: .5rem;
 }
 
+.o_sr_limits .btn { justify-self: start; }
+
 .o_sr_baseline {
-    flex: 0 1 27rem;
+    flex: 0 1 25rem;
     display: grid;
     grid-template-columns: 11rem minmax(0, 1fr);
     gap: .75rem;
@@ -168,29 +233,96 @@
     .o_sr_next dd { font-weight: $o-font-weight-normal; }
 }
 
+// -- orders and stations ----------------------------------------------------------
+.o_sr_outlook {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 1rem 3rem;
+
+    section { display: grid; align-content: start; justify-items: start; gap: .375rem; }
+    .btn { padding: .25rem 0; }
+}
+
+.o_sr_orders {
+    ul { list-style: none; margin: 0; padding: 0; width: 100%; }
+    li {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 5.5rem 8.5rem;
+        gap: .25rem .75rem;
+        padding: .25rem 0;
+        border-bottom: 1px solid var(--sr-rule);
+    }
+    .o_sr_order_name { overflow-wrap: anywhere; }
+    .o_sr_risk .fa { width: 1rem; margin-inline-end: .125rem; }
+    [data-risk=late] :is(.o_sr_risk, .o_sr_margin) { color: var(--sr-danger-text); font-weight: $o-font-weight-bold; }
+    [data-risk=tight] :is(.o_sr_risk, .o_sr_margin) { font-weight: $o-font-weight-bold; }
+}
+
+.o_sr_load {
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: .25rem 1rem .25rem 0; text-align: start; vertical-align: top; border-bottom: 1px solid var(--sr-rule); }
+    th { font-weight: $o-font-weight-medium; }
+    thead th { font-size: $o-font-size-base-small; color: var(--sr-muted); }
+    tbody th .o_sr_quiet { display: block; font-weight: $o-font-weight-normal; }
+    td { width: 36%; }
+    .o_sr_share { display: flex; flex-wrap: wrap; gap: 0 .375rem; align-items: baseline; }
+    strong { min-width: 2.25rem; }
+}
+
+.o_sr_meter {
+    display: block;
+    height: .5rem;
+    margin-top: .375rem;
+    border: 1px solid $o-gray-600;
+    border-radius: 2px;
+    overflow: hidden;
+
+    span { display: block; height: 100%; background-color: $o-gray-600; }
+    &.o_sr_held { border-color: var(--sr-accent); }
+    &.o_sr_held span { background-color: var(--sr-accent); }
+    &.o_sr_over { border-color: var(--sr-danger); }
+    &.o_sr_over span { background-color: var(--sr-danger); }
+}
+
+// -- timeline -------------------------------------------------------------------
 .o_sr_schedule { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+
+.o_sr_controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1.5rem;
+
+    .o_sr_days { display: flex; align-items: center; gap: .25rem; }
+    .o_sr_days .btn { min-width: 2rem; }
+    .o_input { width: auto; min-height: 2rem; padding-inline-end: 1.25rem; }
+}
 
 .o_sr_legend {
     display: flex;
     flex-wrap: wrap;
     gap: .25rem 1rem;
 
-    .fa { margin-right: .25rem; }
+    .fa { margin-inline-end: .25rem; }
     .o_sr_key {
         display: inline-block;
         width: .875rem;
         height: .875rem;
-        margin-right: .25rem;
+        margin-inline-end: .25rem;
         vertical-align: -.125rem;
         border: 1px solid $o-gray-600;
         border-radius: 2px;
         background-color: $o-gray-200;
     }
     .o_sr_key_moved { background-color: var(--sr-accent); border-color: var(--sr-accent); }
+    .o_sr_key_outage { background-color: rgba($o-danger, .14); border: 1px dashed var(--sr-danger); }
+    .o_sr_key_extra { background-color: $o-view-background-color; border: 1px dashed var(--sr-accent); }
 }
 
-// -- timeline -------------------------------------------------------------------
-.o_sr_timeline { overflow-x: auto; }
+.o_sr_timeline {
+    overflow-x: auto;
+    padding-block-end: .125rem; // Room for the focus ring of the last lane.
+}
 
 .o_sr_canvas { // The Sass compiler would evaluate a bare max().
     min-width: #{"max(100%, calc(var(--sr-width) + var(--sr-label)))"}; }
@@ -200,24 +332,26 @@
 .o_sr_name {
     flex: 0 0 var(--sr-label);
     position: sticky;
-    left: 0;
+    inset-inline-start: 0;
     z-index: 4;
-    padding-right: .5rem;
+    padding-inline-end: .5rem;
     background-color: $o-view-background-color;
     font-size: $o-font-size-base-small;
 }
 
-.o_sr_track { position: relative; flex: 1 1 auto; min-width: 0; margin-right: 1rem; }
+.o_sr_track { position: relative; flex: 1 1 auto; min-width: 0; margin-inline: .25rem 1rem; }
 
 .o_sr_axis .o_sr_track { height: 1.375rem; }
 
 .o_sr_tick {
     position: absolute;
-    padding-left: .25rem;
-    border-left: 1px solid var(--sr-rule);
+    padding-inline-start: .25rem;
+    border-inline-start: 1px solid var(--sr-rule);
     font-size: $o-font-size-base-smaller;
     color: var(--sr-muted);
     white-space: nowrap;
+
+    &.o_sr_new_day { color: $o-gray-900; font-weight: $o-font-weight-bold; border-color: $o-gray-600; }
 }
 
 .o_sr_dues .o_sr_track { height: calc(var(--sr-levels) * 1.375rem); }
@@ -227,35 +361,35 @@
     top: calc(var(--sr-level) * 1.375rem);
     height: 1.375rem;
     padding: 0 .25rem;
-    border-left: 2px solid $o-gray-900;
+    border-inline-start: 2px solid $o-gray-900;
     font-size: $o-font-size-base-smaller;
     white-space: nowrap;
 
-    &.o_sr_late { font-weight: $o-font-weight-bold; border-color: $o-danger; }
-    &.o_sr_flip { border-left: 0; border-right: 2px solid; transform: translateX(-100%); }
+    &.o_sr_late { font-weight: $o-font-weight-bold; border-color: var(--sr-danger); }
+    &.o_sr_flip { border-inline-start: 0; border-inline-end: 2px solid; }
 }
 
 .o_sr_dueline {
     position: absolute;
-    top: 0;
+    top: 1.375rem; // Below the labels of stops and bookings.
     bottom: 0;
-    border-left: 2px dotted $o-gray-900;
+    border-inline-start: 2px dotted $o-gray-900;
     pointer-events: none;
     z-index: 1;
 
-    &.o_sr_late { border-left: 2px solid $o-danger; }
+    &.o_sr_late { border-inline-start: 2px solid var(--sr-danger); }
 }
 
 .o_sr_center {
     border-top: 1px solid var(--sr-rule);
 
-    .o_sr_name { display: grid; grid-template-rows: 1.375rem var(--sr-lane) var(--sr-lane); align-items: center; }
+    .o_sr_name { display: grid; grid-template-rows: 1.375rem; grid-auto-rows: var(--sr-lane); align-items: center; }
     .o_sr_name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .o_sr_name span { color: var(--sr-muted); }
     .o_sr_track { padding-top: 1.375rem; }
 }
 
-.o_sr_grid { position: absolute; top: 0; bottom: 0; border-left: 1px solid $o-gray-200; }
+.o_sr_grid { position: absolute; top: 0; bottom: 0; border-inline-start: 1px solid $o-gray-200; }
 
 .o_sr_lane { position: relative; height: var(--sr-lane); }
 
@@ -270,9 +404,14 @@
     line-height: 1.125rem;
     white-space: nowrap;
 
+    &.o_sr_block_started { border: 1px solid $o-gray-600; }
+    &.o_sr_block_extra {
+        background-color: transparent;
+        border: 1px dashed var(--sr-accent);
+    }
     &.o_sr_block_outage {
         background-color: rgba($o-danger, .14);
-        border: 1px dashed $o-danger;
+        border: 1px dashed var(--sr-danger);
         font-weight: $o-font-weight-medium;
     }
 }
@@ -290,13 +429,21 @@
     background-color: $o-gray-200;
     color: $o-gray-900;
     font-size: $o-font-size-base-small;
-    text-align: left;
+    text-align: start;
     text-overflow: ellipsis;
     white-space: nowrap;
+    scroll-margin-inline: calc(var(--sr-label) + .5rem) 1.5rem; // Not under the station names.
 
-    .fa { margin-right: .25rem; }
+    .fa { margin-inline-end: .25rem; }
 
-    &.o_sr_moved { background-color: var(--sr-accent); border-color: var(--sr-accent); color: $o-white; }
+    &.o_sr_short { padding: 0 1px; font-size: $o-font-size-base-smaller; text-align: center; }
+    &.o_sr_small { padding: 0; text-align: center; } // Named by its label and tooltip.
+    &.o_sr_small .fa { margin: 0; }
+    &.o_sr_moved {
+        background-color: var(--sr-accent);
+        border-color: var(--sr-accent);
+        color: var(--sr-on-accent);
+    }
     &.o_sr_moved.o_sr_original {
         background-color: $o-view-background-color;
         border-style: dashed;
@@ -305,9 +452,17 @@
     &.o_sr_selected { outline: 2px solid $o-gray-900; outline-offset: 1px; }
 }
 
-.o_sr_detail strong { margin-right: .5rem; }
+.o_sr_page .o_sr_bar:focus-visible { outline: 3px solid $o-gray-900; outline-offset: 0; z-index: 3; }
 
-.o_sr_detail { padding: .5rem .75rem; background-color: $o-gray-100; border-radius: $border-radius; }
+.o_sr_detail {
+    padding: .5rem .75rem;
+    background-color: $o-gray-100;
+    border-radius: $border-radius;
+
+    strong { margin-inline-end: .5rem; }
+}
+
+.o_sr_root { display: block; color: var(--sr-muted); font-size: $o-font-size-base-small; }
 
 // -- table ----------------------------------------------------------------------
 .o_sr_operations {
@@ -320,19 +475,24 @@
         font-weight: $o-font-weight-medium;
         font-size: $o-font-size-base-small;
         color: var(--sr-muted);
-        text-align: left;
+        text-align: start;
     }
-    th, td { padding: .375rem .75rem .375rem .5rem; vertical-align: top; border-bottom: 1px solid var(--sr-rule); }
+    th, td {
+        padding-block: .375rem;
+        padding-inline: .5rem .75rem;
+        vertical-align: top;
+        border-bottom: 1px solid var(--sr-rule);
+    }
     td { overflow-wrap: anywhere; }
     tr.o_sr_selected td { background-color: $o-component-active-bg; }
+    .o_sr_cell_label { display: none; }
     .o_sr_cell_name { min-width: 11rem; }
-    .o_sr_cell_name > * { margin-right: .375rem; }
+    .o_sr_cell_name > * { margin-inline-end: .375rem; }
     .o_sr_cell_name a { display: inline-block; min-height: 1.5rem; }
     .o_sr_cell_reason { max-width: 30rem; }
     .o_sr_tag_changed { color: $o-gray-900; font-weight: $o-font-weight-bold; }
     .o_sr_late_text { font-weight: $o-font-weight-bold; }
-    .o_sr_lock { display: inline-flex; align-items: center; gap: .375rem; min-height: 1.5rem; white-space: nowrap; }
-    .o_sr_lock input { margin: 0; flex: none; }
+    .o_sr_lock { white-space: nowrap; }
 }
 
 .o_sr_history {
@@ -341,17 +501,26 @@
     li { overflow-wrap: anywhere; }
 }
 
+@include media-breakpoint-down(lg) {
+    .o_sr_outlook { grid-template-columns: minmax(0, 1fr); }
+}
+
 @include media-breakpoint-down(md) {
     .o_sr_header { flex-direction: column; }
     .o_sr_header .o_sr_decision { flex: none; width: 100%; justify-items: stretch; }
     .o_sr_header .o_sr_decision .btn { min-height: 2.75rem; }
+    .o_sr_header .o_sr_decision > p { text-align: start; }
     .o_sr_buttons .btn { flex: 1 1 auto; }
     .o_sr_inputs .o_sr_field { flex: 1 1 9rem; }
-    .o_sr_inputs button { flex: 1 1 100%; min-height: 2.75rem; }
+    .o_sr_inputs .o_sr_row > .btn { flex: 1 1 100%; min-height: 2.75rem; }
     .o_sr_limits { flex-basis: 100%; }
     .o_sr_baseline { flex-basis: 100%; grid-template-columns: minmax(0, 1fr); gap: .375rem; }
     .o_sr_facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem 1rem; }
     .o_sr_facts .o_sr_next { grid-column: 1 / -1; }
+    .o_sr_orders li { grid-template-columns: minmax(0, 1fr) auto; }
+    .o_sr_orders .o_sr_order_name { grid-column: 1 / -1; }
+    .o_sr_load td { width: 34%; }
+    .o_sr_load :is(th, td) { padding-inline-end: .5rem; }
 
     // The operations below carry the same facts as cards.
     .o_sr_schedule { display: none; }
@@ -360,10 +529,31 @@
         table, tbody, tr, td { display: block; }
         tr { padding: .5rem 0; border-bottom: 1px solid var(--sr-rule); }
         td { border: 0; padding: .125rem 0; max-width: none; }
-        td[data-label]:not(:empty)::before { content: attr(data-label) ": "; color: var(--sr-muted); }
+        td:empty { display: none; }
+        .o_sr_cell_label { display: inline-block; margin-inline-end: .5rem; color: var(--sr-muted); }
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .o_sr_page .fa-spin { animation: none; }
+}
+
+// Windows high contrast replaces every fill, so shape and border tell the difference.
+@media (forced-colors: active) {
+    .o_sr_bar.o_sr_moved:not(.o_sr_original), .o_sr_legend .o_sr_key_moved { border: 3px solid Highlight; }
+    .o_sr_bar.o_sr_moved.o_sr_original { border: 2px dashed; }
+    .o_sr_meter span { background-color: CanvasText; forced-color-adjust: none; }
+    .o_sr_option.o_sr_chosen { outline: 2px solid Highlight; }
+    .o_sr_block { border: 1px dotted GrayText; }
+    .o_sr_block.o_sr_block_outage { border: 2px dashed CanvasText; }
+    tr.o_sr_selected td { border-block: 2px solid Highlight; }
+}
+
+@media print {
+    .o_sr_page { overflow: visible; }
+    .o_sr_page :is(.o_sr_inputs, .o_sr_tools, .o_sr_decision, .o_sr_controls, .btn) { display: none; }
+    .o_sr_timeline { overflow: visible; }
+    .o_sr_canvas { min-width: 0; }
+    .o_sr_bar, .o_sr_block, .o_sr_key, .o_sr_meter span { print-color-adjust: exact; }
+    .o_sr_page :is(tr, li, .o_sr_center) { break-inside: avoid; }
 }

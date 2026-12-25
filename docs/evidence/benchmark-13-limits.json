@@ -1,0 +1,1900 @@
+{
+ "python": "3.12.3",
+ "cpu": "AMD Ryzen 7 2700X Eight-Core Processor",
+ "ortools": "9.15.6755",
+ "system": "Linux x86_64",
+ "mode": "13 limits",
+ "repeat": 2,
+ "load_before": [
+  3.5068359375,
+  6.28369140625,
+  9.95068359375
+ ],
+ "runs": [
+  {
+   "seconds": 20,
+   "process": {
+    "case": "Three stops, two shifts",
+    "operations": 32,
+    "method": "Current",
+    "limits": [
+     0,
+     3,
+     5,
+     8,
+     11,
+     13,
+     16,
+     19,
+     21,
+     24,
+     27,
+     29,
+     32
+    ],
+    "nodes_per_limit": 60000,
+    "runs": 2,
+    "wall_s": 1.05,
+    "cpu_s": 1.04,
+    "peak_mb": 97,
+    "each_run": [
+     {
+      "wall_s": 1.07,
+      "cpu_s": 1.06,
+      "reproducible": true
+     },
+     {
+      "wall_s": 1.03,
+      "cpu_s": 1.03,
+      "reproducible": true
+     }
+    ]
+   },
+   "rows": [
+    {
+     "case": "Three stops, two shifts",
+     "operations": 32,
+     "method": "Current",
+     "limit": 0,
+     "status": "infeasible",
+     "metrics": null,
+     "bounds": null,
+     "engine": "exact",
+     "nodes": 0,
+     "reproducible": true,
+     "identical": true,
+     "ms": 5.4
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 32,
+     "method": "Current",
+     "limit": 3,
+     "status": "infeasible",
+     "metrics": null,
+     "bounds": null,
+     "engine": "exact",
+     "nodes": 0,
+     "reproducible": true,
+     "identical": true,
+     "ms": 4.7
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 32,
+     "method": "Current",
+     "limit": 5,
+     "status": "optimal",
+     "metrics": [
+      2,
+      180,
+      5,
+      465
+     ],
+     "bounds": [
+      2,
+      180
+     ],
+     "engine": "cpsat",
+     "nodes": 0,
+     "reproducible": true,
+     "identical": true,
+     "ms": 0.6
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 32,
+     "method": "Current",
+     "limit": 8,
+     "status": "optimal",
+     "metrics": [
+      2,
+      180,
+      5,
+      465
+     ],
+     "bounds": [
+      2,
+      180
+     ],
+     "engine": "cpsat",
+     "nodes": 0,
+     "reproducible": true,
+     "identical": true,
+     "ms": 0.6
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 32,
+     "method": "Current",
+     "limit": 11,
+     "status": "optimal",
+     "metrics": [
+      2,
+      180,
+      5,
+      465
+     ],
+     "bounds": [
+      2,
+      180
+     ],
+     "engine": "cpsat",
+     "nodes": 0,
+     "reproducible": true,
+     "identical": true,
+     "ms": 0.6
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 32,
+     "method": "Current",
+     "limit": 13,
+     "status": "optimal",
+     "metrics": [
+      2,
+      180,
+      5,
+      465
+     ],
+     "bounds": [
+      2,
+      180
+     ],
+     "engine": "cpsat",
+     "nodes": 0,
+     "reproducible": true,
+     "identical": true,
+     "ms": 0.6
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 32,
+     "method": "Current",
+     "limit": 16,
+     "status": "optimal",
+     "metrics": [
+      2,
+      180,
+      5,
+      465
+     ],
+     "bounds": [
+      2,
+      180
+     ],
+     "engine": "cpsat",
+     "nodes": 0,
+     "reproducible": true,
+     "identical": true,
+     "ms": 0.6
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 32,
+     "method": "Current",
+     "limit": 19,
+     "status": "optimal",
+     "metrics": [
+      2,
+      180,
+      5,
+      465
+     ],
+     "bounds": [
+      2,
+      180
+     ],
+     "engine": "cpsat",
+     "nodes": 0,
+     "reproducible": true,
+     "identical": true,
+     "ms": 0.6
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 32,
+     "method": "Current",
+     "limit": 21,
+     "status": "optimal",
+     "metrics": [
+      2,
+      180,
+      5,
+      465
+     ],
+     "bounds": [
+      2,
+      180
+     ],
+     "engine": "cpsat",
+     "nodes": 0,
+     "reproducible": true,
+     "identical": true,
+     "ms": 0.6
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 32,
+     "method": "Current",
+     "limit": 24,
+     "status": "optimal",
+     "metrics": [
+      2,
+      180,
+      5,
+      465
+     ],
+     "bounds": [
+      2,
+      180
+     ],
+     "engine": "cpsat",
+     "nodes": 0,
+     "reproducible": true,
+     "identical": true,
+     "ms": 0.6
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 32,
+     "method": "Current",
+     "limit": 27,
+     "status": "optimal",
+     "metrics": [
+      2,
+      180,
+      5,
+      465
+     ],
+     "bounds": [
+      2,
+      180
+     ],
+     "engine": "cpsat",
+     "nodes": 0,
+     "reproducible": true,
+     "identical": true,
+     "ms": 0.6
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 32,
+     "method": "Current",
+     "limit": 29,
+     "status": "optimal",
+     "metrics": [
+      2,
+      180,
+      5,
+      465
+     ],
+     "bounds": [
+      2,
+      180
+     ],
+     "engine": "cpsat",
+     "nodes": 0,
+     "reproducible": true,
+     "identical": true,
+     "ms": 0.6
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 32,
+     "method": "Current",
+     "limit": 32,
+     "status": "optimal",
+     "metrics": [
+      2,
+      180,
+      5,
+      465
+     ],
+     "bounds": [
+      2,
+      180
+     ],
+     "engine": "cpsat",
+     "nodes": 2453,
+     "reproducible": true,
+     "identical": true,
+     "ms": 48.4
+    }
+   ]
+  },
+  {
+   "seconds": 20,
+   "process": {
+    "case": "Three stops, two shifts",
+    "operations": 50,
+    "method": "Current",
+    "limits": [
+     0,
+     4,
+     8,
+     12,
+     17,
+     21,
+     25,
+     29,
+     33,
+     38,
+     42,
+     46,
+     50
+    ],
+    "nodes_per_limit": 60000,
+    "runs": 2,
+    "wall_s": 8.74,
+    "cpu_s": 8.68,
+    "peak_mb": 103,
+    "each_run": [
+     {
+      "wall_s": 8.97,
+      "cpu_s": 8.91,
+      "reproducible": true
+     },
+     {
+      "wall_s": 8.51,
+      "cpu_s": 8.46,
+      "reproducible": true
+     }
+    ]
+   },
+   "rows": [
+    {
+     "case": "Three stops, two shifts",
+     "operations": 50,
+     "method": "Current",
+     "limit": 0,
+     "status": "infeasible",
+     "metrics": null,
+     "bounds": null,
+     "engine": "cpsat",
+     "nodes": 1335,
+     "reproducible": true,
+     "identical": true,
+     "ms": 39.4
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 50,
+     "method": "Current",
+     "limit": 4,
+     "status": "infeasible",
+     "metrics": null,
+     "bounds": null,
+     "engine": "cpsat",
+     "nodes": 1335,
+     "reproducible": true,
+     "identical": true,
+     "ms": 39.4
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 50,
+     "method": "Current",
+     "limit": 8,
+     "status": "infeasible",
+     "metrics": null,
+     "bounds": null,
+     "engine": "cpsat",
+     "nodes": 1335,
+     "reproducible": true,
+     "identical": true,
+     "ms": 39.5
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 50,
+     "method": "Current",
+     "limit": 12,
+     "status": "optimal",
+     "metrics": [
+      3,
+      735,
+      11,
+      1605
+     ],
+     "bounds": [
+      3,
+      735
+     ],
+     "engine": "cpsat",
+     "nodes": 14724,
+     "reproducible": true,
+     "identical": true,
+     "ms": 486.6
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 50,
+     "method": "Current",
+     "limit": 17,
+     "status": "feasible",
+     "metrics": [
+      3,
+      540,
+      17,
+      1515
+     ],
+     "bounds": [
+      3,
+      0
+     ],
+     "engine": "cpsat",
+     "nodes": 159000,
+     "reproducible": true,
+     "identical": true,
+     "ms": 6433.4
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 50,
+     "method": "Current",
+     "limit": 21,
+     "status": "optimal",
+     "metrics": [
+      2,
+      570,
+      19,
+      1620
+     ],
+     "bounds": [
+      2,
+      570
+     ],
+     "engine": "cpsat",
+     "nodes": 0,
+     "reproducible": true,
+     "identical": true,
+     "ms": 0.9
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 50,
+     "method": "Current",
+     "limit": 25,
+     "status": "optimal",
+     "metrics": [
+      2,
+      570,
+      19,
+      1620
+     ],
+     "bounds": [
+      2,
+      570
+     ],
+     "engine": "cpsat",
+     "nodes": 0,
+     "reproducible": true,
+     "identical": true,
+     "ms": 0.9
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 50,
+     "method": "Current",
+     "limit": 29,
+     "status": "optimal",
+     "metrics": [
+      2,
+      570,
+      19,
+      1620
+     ],
+     "bounds": [
+      2,
+      570
+     ],
+     "engine": "cpsat",
+     "nodes": 0,
+     "reproducible": true,
+     "identical": true,
+     "ms": 0.9
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 50,
+     "method": "Current",
+     "limit": 33,
+     "status": "optimal",
+     "metrics": [
+      2,
+      570,
+      19,
+      1620
+     ],
+     "bounds": [
+      2,
+      570
+     ],
+     "engine": "cpsat",
+     "nodes": 0,
+     "reproducible": true,
+     "identical": true,
+     "ms": 0.9
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 50,
+     "method": "Current",
+     "limit": 38,
+     "status": "optimal",
+     "metrics": [
+      2,
+      570,
+      19,
+      1620
+     ],
+     "bounds": [
+      2,
+      570
+     ],
+     "engine": "cpsat",
+     "nodes": 0,
+     "reproducible": true,
+     "identical": true,
+     "ms": 0.9
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 50,
+     "method": "Current",
+     "limit": 42,
+     "status": "optimal",
+     "metrics": [
+      2,
+      570,
+      19,
+      1620
+     ],
+     "bounds": [
+      2,
+      570
+     ],
+     "engine": "cpsat",
+     "nodes": 0,
+     "reproducible": true,
+     "identical": true,
+     "ms": 0.9
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 50,
+     "method": "Current",
+     "limit": 46,
+     "status": "optimal",
+     "metrics": [
+      2,
+      570,
+      19,
+      1620
+     ],
+     "bounds": [
+      2,
+      570
+     ],
+     "engine": "cpsat",
+     "nodes": 0,
+     "reproducible": true,
+     "identical": true,
+     "ms": 0.9
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 50,
+     "method": "Current",
+     "limit": 50,
+     "status": "optimal",
+     "metrics": [
+      2,
+      570,
+      19,
+      1620
+     ],
+     "bounds": [
+      2,
+      570
+     ],
+     "engine": "cpsat",
+     "nodes": 45480,
+     "reproducible": true,
+     "identical": true,
+     "ms": 1368.3
+    }
+   ]
+  },
+  {
+   "seconds": 20,
+   "process": {
+    "case": "Three stops, two shifts",
+    "operations": 100,
+    "method": "Current",
+    "limits": [
+     0,
+     8,
+     17,
+     25,
+     33,
+     42,
+     50,
+     58,
+     67,
+     75,
+     83,
+     92,
+     100
+    ],
+    "nodes_per_limit": 60000,
+    "runs": 2,
+    "wall_s": 18.78,
+    "cpu_s": 18.68,
+    "peak_mb": 109,
+    "each_run": [
+     {
+      "wall_s": 18.48,
+      "cpu_s": 18.39,
+      "reproducible": true
+     },
+     {
+      "wall_s": 19.07,
+      "cpu_s": 18.97,
+      "reproducible": false
+     }
+    ]
+   },
+   "rows": [
+    {
+     "case": "Three stops, two shifts",
+     "operations": 100,
+     "method": "Current",
+     "limit": 0,
+     "status": "infeasible",
+     "metrics": null,
+     "bounds": null,
+     "engine": "cpsat",
+     "nodes": 5203,
+     "reproducible": true,
+     "identical": true,
+     "ms": 148.2
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 100,
+     "method": "Current",
+     "limit": 8,
+     "status": "infeasible",
+     "metrics": null,
+     "bounds": null,
+     "engine": "cpsat",
+     "nodes": 5203,
+     "reproducible": true,
+     "identical": true,
+     "ms": 148.2
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 100,
+     "method": "Current",
+     "limit": 17,
+     "status": "feasible",
+     "metrics": [
+      3,
+      1500,
+      17,
+      4005
+     ],
+     "bounds": [
+      3,
+      0
+     ],
+     "engine": "cpsat",
+     "nodes": 35305,
+     "reproducible": false,
+     "identical": true,
+     "ms": 1106.5
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 100,
+     "method": "Current",
+     "limit": 25,
+     "status": "feasible",
+     "metrics": [
+      2,
+      1065,
+      25,
+      3510
+     ],
+     "bounds": [
+      2,
+      615
+     ],
+     "engine": "cpsat",
+     "nodes": 30339,
+     "reproducible": false,
+     "identical": true,
+     "ms": 1151.7
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 100,
+     "method": "Current",
+     "limit": 33,
+     "status": "feasible",
+     "metrics": [
+      2,
+      855,
+      32,
+      3405
+     ],
+     "bounds": [
+      2,
+      615
+     ],
+     "engine": "cpsat",
+     "nodes": 40320,
+     "reproducible": false,
+     "identical": true,
+     "ms": 1107.8
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 100,
+     "method": "Current",
+     "limit": 42,
+     "status": "feasible",
+     "metrics": [
+      2,
+      615,
+      42,
+      3210
+     ],
+     "bounds": [
+      2,
+      615
+     ],
+     "engine": "cpsat",
+     "nodes": 35962,
+     "reproducible": false,
+     "identical": true,
+     "ms": 1497.8
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 100,
+     "method": "Current",
+     "limit": 50,
+     "status": "feasible",
+     "metrics": [
+      2,
+      615,
+      42,
+      3210
+     ],
+     "bounds": [
+      2,
+      615
+     ],
+     "engine": "cpsat",
+     "nodes": 36290,
+     "reproducible": false,
+     "identical": true,
+     "ms": 1676.7
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 100,
+     "method": "Current",
+     "limit": 58,
+     "status": "feasible",
+     "metrics": [
+      2,
+      615,
+      42,
+      3210
+     ],
+     "bounds": [
+      2,
+      615
+     ],
+     "engine": "cpsat",
+     "nodes": 34482,
+     "reproducible": false,
+     "identical": true,
+     "ms": 1454.7
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 100,
+     "method": "Current",
+     "limit": 67,
+     "status": "feasible",
+     "metrics": [
+      2,
+      615,
+      42,
+      3210
+     ],
+     "bounds": [
+      2,
+      615
+     ],
+     "engine": "cpsat",
+     "nodes": 36810,
+     "reproducible": false,
+     "identical": true,
+     "ms": 1628.4
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 100,
+     "method": "Current",
+     "limit": 75,
+     "status": "feasible",
+     "metrics": [
+      2,
+      615,
+      42,
+      3210
+     ],
+     "bounds": [
+      2,
+      615
+     ],
+     "engine": "cpsat",
+     "nodes": 33900,
+     "reproducible": false,
+     "identical": true,
+     "ms": 1419.0
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 100,
+     "method": "Current",
+     "limit": 83,
+     "status": "feasible",
+     "metrics": [
+      2,
+      615,
+      42,
+      3210
+     ],
+     "bounds": [
+      2,
+      615
+     ],
+     "engine": "cpsat",
+     "nodes": 35605,
+     "reproducible": false,
+     "identical": true,
+     "ms": 1628.0
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 100,
+     "method": "Current",
+     "limit": 92,
+     "status": "feasible",
+     "metrics": [
+      2,
+      615,
+      42,
+      3210
+     ],
+     "bounds": [
+      2,
+      615
+     ],
+     "engine": "cpsat",
+     "nodes": 41119,
+     "reproducible": false,
+     "identical": true,
+     "ms": 1826.4
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 100,
+     "method": "Current",
+     "limit": 100,
+     "status": "feasible",
+     "metrics": [
+      2,
+      615,
+      42,
+      3210
+     ],
+     "bounds": [
+      2,
+      615
+     ],
+     "engine": "cpsat",
+     "nodes": 100558,
+     "reproducible": false,
+     "identical": true,
+     "ms": 3709.4
+    }
+   ]
+  },
+  {
+   "seconds": 60,
+   "process": {
+    "case": "Three stops, two shifts",
+    "operations": 100,
+    "method": "Current",
+    "limits": [
+     0,
+     8,
+     17,
+     25,
+     33,
+     42,
+     50,
+     58,
+     67,
+     75,
+     83,
+     92,
+     100
+    ],
+    "nodes_per_limit": 60000,
+    "runs": 2,
+    "wall_s": 48.86,
+    "cpu_s": 48.54,
+    "peak_mb": 110,
+    "each_run": [
+     {
+      "wall_s": 44.9,
+      "cpu_s": 44.68,
+      "reproducible": true
+     },
+     {
+      "wall_s": 52.83,
+      "cpu_s": 52.4,
+      "reproducible": true
+     }
+    ]
+   },
+   "rows": [
+    {
+     "case": "Three stops, two shifts",
+     "operations": 100,
+     "method": "Current",
+     "limit": 0,
+     "status": "infeasible",
+     "metrics": null,
+     "bounds": null,
+     "engine": "cpsat",
+     "nodes": 5203,
+     "reproducible": true,
+     "identical": true,
+     "ms": 143.9
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 100,
+     "method": "Current",
+     "limit": 8,
+     "status": "infeasible",
+     "metrics": null,
+     "bounds": null,
+     "engine": "cpsat",
+     "nodes": 5203,
+     "reproducible": true,
+     "identical": true,
+     "ms": 144.0
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 100,
+     "method": "Current",
+     "limit": 17,
+     "status": "feasible",
+     "metrics": [
+      3,
+      1500,
+      17,
+      3975
+     ],
+     "bounds": [
+      3,
+      0
+     ],
+     "engine": "cpsat",
+     "nodes": 61985,
+     "reproducible": true,
+     "identical": true,
+     "ms": 2336.7
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 100,
+     "method": "Current",
+     "limit": 25,
+     "status": "feasible",
+     "metrics": [
+      2,
+      990,
+      25,
+      3195
+     ],
+     "bounds": [
+      2,
+      615
+     ],
+     "engine": "cpsat",
+     "nodes": 58349,
+     "reproducible": true,
+     "identical": true,
+     "ms": 2971.5
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 100,
+     "method": "Current",
+     "limit": 33,
+     "status": "feasible",
+     "metrics": [
+      2,
+      855,
+      33,
+      3510
+     ],
+     "bounds": [
+      2,
+      615
+     ],
+     "engine": "cpsat",
+     "nodes": 84294,
+     "reproducible": true,
+     "identical": true,
+     "ms": 3200.9
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 100,
+     "method": "Current",
+     "limit": 42,
+     "status": "feasible",
+     "metrics": [
+      2,
+      615,
+      42,
+      3210
+     ],
+     "bounds": [
+      2,
+      615
+     ],
+     "engine": "cpsat",
+     "nodes": 88339,
+     "reproducible": true,
+     "identical": true,
+     "ms": 4415.0
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 100,
+     "method": "Current",
+     "limit": 50,
+     "status": "feasible",
+     "metrics": [
+      2,
+      615,
+      42,
+      3210
+     ],
+     "bounds": [
+      2,
+      615
+     ],
+     "engine": "cpsat",
+     "nodes": 90399,
+     "reproducible": true,
+     "identical": true,
+     "ms": 5096.5
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 100,
+     "method": "Current",
+     "limit": 58,
+     "status": "feasible",
+     "metrics": [
+      2,
+      615,
+      42,
+      3210
+     ],
+     "bounds": [
+      2,
+      615
+     ],
+     "engine": "cpsat",
+     "nodes": 73729,
+     "reproducible": true,
+     "identical": true,
+     "ms": 3808.9
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 100,
+     "method": "Current",
+     "limit": 67,
+     "status": "feasible",
+     "metrics": [
+      2,
+      615,
+      42,
+      3210
+     ],
+     "bounds": [
+      2,
+      615
+     ],
+     "engine": "cpsat",
+     "nodes": 75189,
+     "reproducible": true,
+     "identical": true,
+     "ms": 4618.9
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 100,
+     "method": "Current",
+     "limit": 75,
+     "status": "feasible",
+     "metrics": [
+      2,
+      615,
+      42,
+      3210
+     ],
+     "bounds": [
+      2,
+      615
+     ],
+     "engine": "cpsat",
+     "nodes": 66605,
+     "reproducible": true,
+     "identical": true,
+     "ms": 3977.9
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 100,
+     "method": "Current",
+     "limit": 83,
+     "status": "feasible",
+     "metrics": [
+      2,
+      615,
+      42,
+      3210
+     ],
+     "bounds": [
+      2,
+      615
+     ],
+     "engine": "cpsat",
+     "nodes": 75066,
+     "reproducible": true,
+     "identical": true,
+     "ms": 4387.6
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 100,
+     "method": "Current",
+     "limit": 92,
+     "status": "feasible",
+     "metrics": [
+      2,
+      615,
+      42,
+      3210
+     ],
+     "bounds": [
+      2,
+      615
+     ],
+     "engine": "cpsat",
+     "nodes": 86786,
+     "reproducible": true,
+     "identical": true,
+     "ms": 5534.7
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 100,
+     "method": "Current",
+     "limit": 100,
+     "status": "feasible",
+     "metrics": [
+      2,
+      615,
+      42,
+      3210
+     ],
+     "bounds": [
+      2,
+      615
+     ],
+     "engine": "cpsat",
+     "nodes": 172907,
+     "reproducible": true,
+     "identical": true,
+     "ms": 7910.6
+    }
+   ]
+  },
+  {
+   "seconds": 20,
+   "process": {
+    "case": "Three stops, two shifts",
+    "operations": 250,
+    "method": "Current",
+    "limits": [
+     0,
+     21,
+     42,
+     62,
+     83,
+     104,
+     125,
+     146,
+     167,
+     188,
+     208,
+     229,
+     250
+    ],
+    "nodes_per_limit": 60000,
+    "runs": 2,
+    "wall_s": 23.08,
+    "cpu_s": 19.95,
+    "peak_mb": 129,
+    "each_run": [
+     {
+      "wall_s": 25.76,
+      "cpu_s": 20.11,
+      "reproducible": false
+     },
+     {
+      "wall_s": 20.4,
+      "cpu_s": 19.8,
+      "reproducible": false
+     }
+    ]
+   },
+   "rows": [
+    {
+     "case": "Three stops, two shifts",
+     "operations": 250,
+     "method": "Current",
+     "limit": 0,
+     "status": "infeasible",
+     "metrics": null,
+     "bounds": null,
+     "engine": "cpsat",
+     "nodes": 71288,
+     "reproducible": true,
+     "identical": true,
+     "ms": 2674.2
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 250,
+     "method": "Current",
+     "limit": 21,
+     "status": "feasible",
+     "metrics": [
+      4,
+      3210,
+      20,
+      7920
+     ],
+     "bounds": [
+      1,
+      0
+     ],
+     "engine": "cpsat",
+     "nodes": 68109,
+     "reproducible": false,
+     "identical": false,
+     "ms": 1441.5
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 250,
+     "method": "Current",
+     "limit": 42,
+     "status": "feasible",
+     "metrics": [
+      3,
+      4005,
+      40,
+      10140
+     ],
+     "bounds": [
+      1,
+      0
+     ],
+     "engine": "cpsat",
+     "nodes": 63770,
+     "reproducible": false,
+     "identical": false,
+     "ms": 1048.8
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 250,
+     "method": "Current",
+     "limit": 62,
+     "status": "feasible",
+     "metrics": [
+      2,
+      2010,
+      62,
+      7005
+     ],
+     "bounds": [
+      1,
+      0
+     ],
+     "engine": "cpsat",
+     "nodes": 75682,
+     "reproducible": false,
+     "identical": false,
+     "ms": 1363.0
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 250,
+     "method": "Current",
+     "limit": 83,
+     "status": "feasible",
+     "metrics": [
+      2,
+      2010,
+      62,
+      7005
+     ],
+     "bounds": [
+      1,
+      0
+     ],
+     "engine": "cpsat",
+     "nodes": 37950,
+     "reproducible": false,
+     "identical": false,
+     "ms": 871.5
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 250,
+     "method": "Current",
+     "limit": 104,
+     "status": "feasible",
+     "metrics": [
+      2,
+      2010,
+      62,
+      7005
+     ],
+     "bounds": [
+      1,
+      0
+     ],
+     "engine": "cpsat",
+     "nodes": 16920,
+     "reproducible": false,
+     "identical": false,
+     "ms": 345.2
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 250,
+     "method": "Current",
+     "limit": 125,
+     "status": "feasible",
+     "metrics": [
+      2,
+      2010,
+      62,
+      7005
+     ],
+     "bounds": [
+      1,
+      0
+     ],
+     "engine": "cpsat",
+     "nodes": 96076,
+     "reproducible": false,
+     "identical": false,
+     "ms": 1563.8
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 250,
+     "method": "Current",
+     "limit": 146,
+     "status": "feasible",
+     "metrics": [
+      2,
+      2010,
+      62,
+      7005
+     ],
+     "bounds": [
+      1,
+      0
+     ],
+     "engine": "cpsat",
+     "nodes": 38783,
+     "reproducible": false,
+     "identical": false,
+     "ms": 699.2
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 250,
+     "method": "Current",
+     "limit": 167,
+     "status": "feasible",
+     "metrics": [
+      2,
+      2010,
+      62,
+      7005
+     ],
+     "bounds": [
+      1,
+      0
+     ],
+     "engine": "cpsat",
+     "nodes": 5002,
+     "reproducible": false,
+     "identical": false,
+     "ms": 172.2
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 250,
+     "method": "Current",
+     "limit": 188,
+     "status": "feasible",
+     "metrics": [
+      2,
+      2010,
+      62,
+      7005
+     ],
+     "bounds": [
+      1,
+      0
+     ],
+     "engine": "cpsat",
+     "nodes": 57570,
+     "reproducible": false,
+     "identical": false,
+     "ms": 1223.7
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 250,
+     "method": "Current",
+     "limit": 208,
+     "status": "feasible",
+     "metrics": [
+      2,
+      2010,
+      62,
+      7005
+     ],
+     "bounds": [
+      1,
+      0
+     ],
+     "engine": "cpsat",
+     "nodes": 25751,
+     "reproducible": false,
+     "identical": false,
+     "ms": 525.4
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 250,
+     "method": "Current",
+     "limit": 229,
+     "status": "feasible",
+     "metrics": [
+      2,
+      2010,
+      62,
+      7005
+     ],
+     "bounds": [
+      1,
+      0
+     ],
+     "engine": "cpsat",
+     "nodes": 0,
+     "reproducible": false,
+     "identical": false,
+     "ms": 15.0
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 250,
+     "method": "Current",
+     "limit": 250,
+     "status": "feasible",
+     "metrics": [
+      2,
+      2010,
+      62,
+      7005
+     ],
+     "bounds": [
+      1,
+      0
+     ],
+     "engine": "cpsat",
+     "nodes": 274163,
+     "reproducible": false,
+     "identical": false,
+     "ms": 7609.6
+    }
+   ]
+  },
+  {
+   "seconds": 60,
+   "process": {
+    "case": "Three stops, two shifts",
+    "operations": 250,
+    "method": "Current",
+    "limits": [
+     0,
+     21,
+     42,
+     62,
+     83,
+     104,
+     125,
+     146,
+     167,
+     188,
+     208,
+     229,
+     250
+    ],
+    "nodes_per_limit": 60000,
+    "runs": 2,
+    "wall_s": 60.41,
+    "cpu_s": 59.56,
+    "peak_mb": 133,
+    "each_run": [
+     {
+      "wall_s": 60.5,
+      "cpu_s": 59.59,
+      "reproducible": false
+     },
+     {
+      "wall_s": 60.32,
+      "cpu_s": 59.53,
+      "reproducible": false
+     }
+    ]
+   },
+   "rows": [
+    {
+     "case": "Three stops, two shifts",
+     "operations": 250,
+     "method": "Current",
+     "limit": 0,
+     "status": "infeasible",
+     "metrics": null,
+     "bounds": null,
+     "engine": "cpsat",
+     "nodes": 87610,
+     "reproducible": true,
+     "identical": true,
+     "ms": 5332.9
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 250,
+     "method": "Current",
+     "limit": 21,
+     "status": "feasible",
+     "metrics": [
+      4,
+      3210,
+      20,
+      7815
+     ],
+     "bounds": [
+      1,
+      0
+     ],
+     "engine": "cpsat",
+     "nodes": 71036,
+     "reproducible": false,
+     "identical": true,
+     "ms": 2491.1
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 250,
+     "method": "Current",
+     "limit": 42,
+     "status": "feasible",
+     "metrics": [
+      4,
+      2760,
+      37,
+      6540
+     ],
+     "bounds": [
+      1,
+      0
+     ],
+     "engine": "cpsat",
+     "nodes": 121180,
+     "reproducible": false,
+     "identical": true,
+     "ms": 3765.2
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 250,
+     "method": "Current",
+     "limit": 62,
+     "status": "feasible",
+     "metrics": [
+      4,
+      2760,
+      37,
+      6540
+     ],
+     "bounds": [
+      1,
+      0
+     ],
+     "engine": "cpsat",
+     "nodes": 126391,
+     "reproducible": false,
+     "identical": true,
+     "ms": 4191.4
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 250,
+     "method": "Current",
+     "limit": 83,
+     "status": "feasible",
+     "metrics": [
+      3,
+      3915,
+      77,
+      13980
+     ],
+     "bounds": [
+      1,
+      0
+     ],
+     "engine": "cpsat",
+     "nodes": 138448,
+     "reproducible": false,
+     "identical": false,
+     "ms": 4251.0
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 250,
+     "method": "Current",
+     "limit": 104,
+     "status": "feasible",
+     "metrics": [
+      3,
+      3915,
+      77,
+      13980
+     ],
+     "bounds": [
+      1,
+      0
+     ],
+     "engine": "cpsat",
+     "nodes": 40633,
+     "reproducible": false,
+     "identical": false,
+     "ms": 2404.8
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 250,
+     "method": "Current",
+     "limit": 125,
+     "status": "feasible",
+     "metrics": [
+      3,
+      3915,
+      77,
+      13980
+     ],
+     "bounds": [
+      1,
+      0
+     ],
+     "engine": "cpsat",
+     "nodes": 144163,
+     "reproducible": false,
+     "identical": false,
+     "ms": 4737.6
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 250,
+     "method": "Current",
+     "limit": 146,
+     "status": "feasible",
+     "metrics": [
+      3,
+      3915,
+      77,
+      13980
+     ],
+     "bounds": [
+      1,
+      0
+     ],
+     "engine": "cpsat",
+     "nodes": 107630,
+     "reproducible": false,
+     "identical": false,
+     "ms": 4232.6
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 250,
+     "method": "Current",
+     "limit": 167,
+     "status": "feasible",
+     "metrics": [
+      2,
+      315,
+      154,
+      6900
+     ],
+     "bounds": [
+      1,
+      0
+     ],
+     "engine": "cpsat",
+     "nodes": 29831,
+     "reproducible": false,
+     "identical": true,
+     "ms": 1201.5
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 250,
+     "method": "Current",
+     "limit": 188,
+     "status": "feasible",
+     "metrics": [
+      2,
+      315,
+      154,
+      6900
+     ],
+     "bounds": [
+      1,
+      0
+     ],
+     "engine": "cpsat",
+     "nodes": 147411,
+     "reproducible": false,
+     "identical": true,
+     "ms": 5268.1
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 250,
+     "method": "Current",
+     "limit": 208,
+     "status": "feasible",
+     "metrics": [
+      2,
+      315,
+      154,
+      6900
+     ],
+     "bounds": [
+      1,
+      0
+     ],
+     "engine": "cpsat",
+     "nodes": 63189,
+     "reproducible": false,
+     "identical": true,
+     "ms": 3616.8
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 250,
+     "method": "Current",
+     "limit": 229,
+     "status": "feasible",
+     "metrics": [
+      2,
+      315,
+      154,
+      6900
+     ],
+     "bounds": [
+      1,
+      0
+     ],
+     "engine": "cpsat",
+     "nodes": 0,
+     "reproducible": false,
+     "identical": true,
+     "ms": 14.8
+    },
+    {
+     "case": "Three stops, two shifts",
+     "operations": 250,
+     "method": "Current",
+     "limit": 250,
+     "status": "feasible",
+     "metrics": [
+      2,
+      315,
+      154,
+      6900
+     ],
+     "bounds": [
+      1,
+      0
+     ],
+     "engine": "cpsat",
+     "nodes": 546954,
+     "reproducible": false,
+     "identical": true,
+     "ms": 17975.6
+    }
+   ]
+  }
+ ],
+ "load_after": [
+  10.50732421875,
+  8.5380859375,
+  9.693359375
+ ]
+}

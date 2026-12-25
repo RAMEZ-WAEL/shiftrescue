@@ -47,6 +47,7 @@ class User:
             base_url=BASE, viewport=viewport or WIDE, timezone_id=ZONE, locale="en-US",
             reduced_motion="reduce", **options)
         self.context.set_default_timeout(20000)
+        self.context.set_default_navigation_timeout(90000)  # Odoo compiles its assets once.
         self.authenticate()
         self.page = self.context.new_page()
         self.page.on("pageerror", lambda error: self.errors.append(f"page: {error}"))
@@ -108,6 +109,38 @@ class User:
         self.context.close()
 
 
+def serve(page, change):
+    """Let the page read the server's answer after ``change`` has altered a copy of it."""
+    def answer(route):
+        body = route.fetch().json()
+        change(body["result"])
+        route.fulfill(json=body)
+    page.route("**/get_workspace", answer)
+
+
+def serve_only(page, data):
+    page.route("**/get_workspace", lambda route: route.fulfill(
+        json={"jsonrpc": "2.0", "id": 0, "result": data}))
+
+
+AXE = Path("/opt/axe/axe.min.js")
+AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"]
+
+
+def accessible(check, page, state):
+    """No axe-core finding in our own page. Odoo's menu bar and breadcrumb are outside it."""
+    if not page.evaluate("typeof window.axe === 'object'"):
+        page.add_script_tag(path=AXE)
+    found = page.evaluate("""async tags => {
+        const result = await axe.run({ include: ['.o_sr_page'] },
+                                     { runOnly: { type: 'tag', values: tags } });
+        return { passes: result.passes.length,
+                 violations: result.violations.map(rule => [rule.id, rule.help,
+                    rule.nodes.slice(0, 3).map(node => node.target.join(' '))]) }; }""", AXE_TAGS)
+    check(f"axe-core ran on the page: {state}", found["passes"] > 5, found)
+    check.equal(f"axe-core finds no violation: {state}", found["violations"], [])
+
+
 def draft_values(planner, seed):
     """Input values of the seeded incident, read from Odoo."""
     names = ["outage_start", "outage_end", "horizon_start", "horizon_end"]
@@ -115,11 +148,11 @@ def draft_values(planner, seed):
     return {**{name: row[name] for name in names}, "workcenter_id": seed["centers"]["a"]}
 
 
-def new_draft(planner, seed, reason):
+def new_draft(planner, seed, reason, **changes):
     """Another draft on the same work orders. Previews never block each other."""
     values, works = draft_values(planner, seed), seed["work"]
     [scenario] = planner.call("shift.rescue.scenario", "create", [{
-        **values, "reason": reason, "max_changes": 4, "line_ids": [
+        **values, "reason": reason, "max_changes": 4, **changes, "line_ids": [
             [0, 0, {"workorder_id": work, "locked": label.startswith("101")}]
             for label, work in works.items()]}])
     return scenario

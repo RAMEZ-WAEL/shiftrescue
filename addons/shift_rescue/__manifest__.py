@@ -1,7 +1,7 @@
 {
     "name": "ShiftRescue",
     "summary": "Compare, approve and apply bounded recovery plans after a work center outage",
-    "version": "19.0.2.0.0",
+    "version": "19.0.3.0.0",
     "category": "Supply Chain/Manufacturing",
     "author": "Ramez Wael",
     "license": "Other proprietary",
@@ -17,6 +17,7 @@
     "assets": {
         "web.assets_backend": ["shift_rescue/static/src/**/*"],
     },
+    "uninstall_hook": "uninstall_hook",
     "installable": True,
     "application": True,
 }

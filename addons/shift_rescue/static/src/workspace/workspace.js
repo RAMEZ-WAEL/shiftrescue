@@ -1,7 +1,4 @@
-import { Component, onWillStart, onWillUnmount, useRef, useState } from "@odoo/owl";
-import { DateTimeInput } from "@web/core/datetime/datetime_input";
-import { serializeDateTime } from "@web/core/l10n/dates";
-import { localization } from "@web/core/l10n/localization";
+import { Component, markRaw, onWillStart, onWillUnmount, useRef, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { ConnectionLostError } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
@@ -9,17 +6,30 @@ import { useService } from "@web/core/utils/hooks";
 import { useSetupAction } from "@web/search/action_hook";
 import { Layout } from "@web/search/layout";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
+import { RescueDraft } from "./draft";
+import { RescueInputs } from "./inputs";
+import { RescueOperations } from "./operations";
+import { RescueOutlook } from "./outlook";
+import { RescueProgress } from "./progress";
 import { RescueTimeline } from "./timeline";
-import { clock, moment, sameDay, span, stamp } from "./times";
+import { duration, moment, span, stamp, whole } from "./times";
 
 const MODEL = "shift.rescue.scenario";
 const POLL_MS = 1000;
-const LARGEST_LIMIT = 12;
+const FEW_LIMITS = 7;
+const RETRY_MS = 3000; // After a lost connection.
 
 /** Compare recovery plans, then propose, review and apply one of them. */
 export class RescueWorkspace extends Component {
     static template = "shift_rescue.Workspace";
-    static components = { DateTimeInput, Layout, RescueTimeline };
+    static components = {
+        Layout,
+        RescueInputs,
+        RescueOperations,
+        RescueOutlook,
+        RescueProgress,
+        RescueTimeline,
+    };
     static props = { ...standardActionServiceProps };
     static displayName = _t("Recovery comparison");
 
@@ -37,8 +47,7 @@ export class RescueWorkspace extends Component {
             data: null,
             choice: restored?.choice || false, // {runId, key}, false follows the default
             operation: false,
-            edits: {},
-            locks: {},
+            allLimits: false,
             reason: null,
             rejecting: false,
             rejection: "",
@@ -47,6 +56,7 @@ export class RescueWorkspace extends Component {
             live: "",
             offline: false,
         });
+        this.draft = useState(new RescueDraft());
         this.stations = useState([]);
         this.sent = 0; // number of the newest request
         this.shown = 0; // responses up to this number are out of date
@@ -56,9 +66,9 @@ export class RescueWorkspace extends Component {
         useSetupAction({
             getLocalState: () => ({ scenarioId: this.scenarioId, choice: this.state.choice }),
         });
-        onWillStart(async () => {
+        onWillStart(() => {
             if (this.scenarioId) {
-                await this.load();
+                this.load(); // Not awaited, so that a slow answer shows a message.
             }
         });
         onWillUnmount(() => {
@@ -92,8 +102,10 @@ export class RescueWorkspace extends Component {
 
     receive(data) {
         const wasSearching = this.searching;
+        const wasOffline = this.state.offline;
         this.state.offline = false;
-        this.state.data = data;
+        this.state.data = markRaw(data); // Replaced as a whole, so nothing has to watch inside.
+        this.draft.data = this.state.data;
         this.state.phase = "ready";
         if (this.state.choice && this.state.choice.runId !== data.run?.id) {
             this.state.choice = false;
@@ -108,19 +120,23 @@ export class RescueWorkspace extends Component {
                 ? _t("Comparison finished. %s", this.headline)
                 : _t("The search ended without a comparison.");
         }
+        if (wasOffline && !wasSearching) {
+            this.state.live = _t("The connection is back.");
+        }
+        this.schedule();
+    }
+
+    /** The next automatic request: often while searching, slower while offline. */
+    schedule() {
         clearTimeout(this.timer);
-        if (this.searching) {
-            this.timer = setTimeout(() => this.poll(), POLL_MS);
+        if (this.alive && (this.searching || this.state.offline)) {
+            this.timer = setTimeout(() => this.poll(), this.state.offline ? RETRY_MS : POLL_MS);
         }
     }
 
     /** Keep asking even when one answer is slow, with at most three in flight. */
     async poll() {
-        clearTimeout(this.timer);
-        if (!this.alive || !this.searching) {
-            return;
-        }
-        this.timer = setTimeout(() => this.poll(), POLL_MS);
+        this.schedule();
         if (this.polls < 3) {
             this.polls++;
             try {
@@ -135,6 +151,7 @@ export class RescueWorkspace extends Component {
         if (this.state.data) {
             if (error instanceof ConnectionLostError) {
                 this.state.offline = true;
+                this.schedule();
             } else {
                 this.state.error = { at: "page", text: this.words(error) };
             }
@@ -196,6 +213,31 @@ export class RescueWorkspace extends Component {
         return this.compared ? this.run.candidates.filter((row) => row.kind === "search") : [];
     }
 
+    /** Many limits: leave out those that change nothing compared with a smaller one. */
+    get shownOptions() {
+        return this.state.allLimits ? this.options : this.distinctOptions;
+    }
+
+    get hasEqualLimits() {
+        return this.distinctOptions.length < this.options.length;
+    }
+
+    get distinctOptions() {
+        const { options } = this;
+        if (options.length <= FEW_LIMITS) {
+            return options;
+        }
+        const plan = ({ late_orders, late_minutes, changes }) =>
+            [late_orders, late_minutes, changes].join();
+        return options.filter(
+            (row, index) =>
+                !row.slots ||
+                !options[index - 1]?.slots ||
+                plan(row) !== plan(options[index - 1]) ||
+                [this.candidate.id, this.proposedId].includes(row.id)
+        );
+    }
+
     get baseline() {
         return this.compared && this.run.candidates.find((row) => row.kind === "baseline");
     }
@@ -234,16 +276,54 @@ export class RescueWorkspace extends Component {
     }
 
     // -- wording -----------------------------------------------------------------
-    get outageSentence() {
-        const { outage } = this.scenario;
-        if (!outage) {
-            return _t("No outage is set. The current schedule is compared as it is.");
+    get stopSentences() {
+        const { outage, periods } = this.scenario;
+        const stops = [...(outage ? [outage] : []), ...periods.filter((row) => row.kind === "stop")];
+        if (!stops.length) {
+            return [_t("No outage is set. The current schedule is compared as it is.")];
         }
-        const start = moment(outage.start);
-        return _t("%(center)s is unavailable, %(period)s.", {
-            center: outage.center,
-            period: span(start, moment(outage.end), true),
-        });
+        return stops.map((stop) =>
+            _t("%(center)s is unavailable, %(period)s.", {
+                center: whole(stop.center),
+                period: span(moment(stop.start), moment(stop.end), true),
+            })
+        );
+    }
+
+    /** The extra time behind the results on screen, or false. */
+    get assumption() {
+        if (!this.run || !this.run.what_if) {
+            return false;
+        }
+        const names = new Map(this.run.centers.map((center) => [center.key, center.name]));
+        const list = this.run.extra.map((row) =>
+            _t("%(center)s, %(period)s", {
+                center: whole(names.get(row.center) || this.stationName(row.center)),
+                period: span(moment(row.start), moment(row.end), true),
+            })
+        );
+        return _t("These results assume extra working time: %s.", list.join("; "));
+    }
+
+    /** A station that the plan itself does not use. */
+    stationName(key) {
+        const id = Number(key.split(":")[1]);
+        return this.scenario.periods.find((row) => row.center_id === id)?.center || "";
+    }
+
+    get followsNote() {
+        return _t("Follows %s.", this.scenario.revision_of.name);
+    }
+
+    ofTotal(part, total) {
+        return _t("%(part)s of %(total)s", { part, total });
+    }
+
+    get runningNote() {
+        const { running } = this.run;
+        return running.length
+            ? _t("Already started and kept as it is: %s.", running.map(whole).join(", "))
+            : "";
     }
 
     /** Answers the planner's question and says when the answer is not proven. */
@@ -252,8 +332,15 @@ export class RescueWorkspace extends Component {
         const solution = this.options.find((row) => row.slots && !row.late_orders);
         if (solution) {
             const moves = solution.changes;
-            const fewer = this.options.filter((row) => row.limit < moves);
-            const proven = fewer.every((row) => ["optimal", "infeasible"].includes(row.status));
+            // Limits may be apart, so only a result for one move less rules fewer out.
+            const proven =
+                solution.status === "optimal" ||
+                this.options.some(
+                    (row) =>
+                        row.limit >= moves - 1 &&
+                        (row.bounds?.[0] > 0 ||
+                            (row.limit < moves && ["optimal", "infeasible"].includes(row.status)))
+                );
             if (!moves) {
                 return _t("No operation has to move. All orders are on time.");
             }
@@ -302,7 +389,7 @@ export class RescueWorkspace extends Component {
         if (option.kind === "baseline") {
             return _t("Delay in place");
         }
-        return option.limit === 1 ? _t("1 change") : _t("%s changes", option.limit);
+        return option.limit === 1 ? _t("Up to 1 change") : _t("Up to %s changes", option.limit);
     }
 
     optionResult(option) {
@@ -332,10 +419,10 @@ export class RescueWorkspace extends Component {
                 ? _t("The current schedule does not work with this outage, so something has to move.")
                 : _t("No working plan exists within this limit. This is proven for this window.");
         }
-        return _t(
-            "The search stopped at its limit without an answer. A plan may still exist. " +
-                "Raise the search limit in the scenario details, or select fewer work orders."
-        );
+        return [
+            _t("The search stopped at its limit without an answer. A plan may still exist."),
+            _t("Raise the search limit in the scenario details, or select fewer work orders."),
+        ].join(" ");
     }
 
     get tradeoff() {
@@ -351,6 +438,38 @@ export class RescueWorkspace extends Component {
             : _t("A larger limit in this comparison does not help.");
     }
 
+    /** What the search proved, in words that help to decide. */
+    get proof() {
+        const { kind, status, bounds, late_orders, late_minutes, limit } = this.candidate;
+        if (kind === "baseline") {
+            return _t("A fixed rule, not a search. Better plans may exist.");
+        }
+        if (status === "optimal") {
+            return _t("Proven: no plan with this limit does better.");
+        }
+        const parts = [];
+        const [orders, minutes] = bounds || [0, 0];
+        if (orders && orders === late_orders && minutes === late_minutes) {
+            return _t("Proven: no plan with this limit is less late. Fewer changes may be possible.");
+        }
+        if (orders === 1) {
+            parts.push(_t("At least 1 order will be late in any plan with this limit."));
+        } else if (orders) {
+            parts.push(_t("At least %s orders will be late in any plan with this limit.", orders));
+        } else if (minutes) {
+            parts.push(
+                _t("At least %(late)s of delay remain in any plan with up to %(limit)s changes.", {
+                    late: duration(minutes),
+                    limit,
+                })
+            );
+        }
+        parts.push(
+            _t("This plan is valid, but not proven best. A longer search may find a better one.")
+        );
+        return parts.join(" ");
+    }
+
     get searchNote() {
         const { run, candidate } = this;
         const parts = [candidate.status_label];
@@ -359,10 +478,13 @@ export class RescueWorkspace extends Component {
         } else {
             parts.push(
                 _t("%(nodes)s search nodes in %(ms)s ms", {
-                    nodes: candidate.nodes.toLocaleString(),
+                    nodes: candidate.nodes.toLocaleString("en-US"),
                     ms: Math.round(candidate.elapsed_ms),
                 })
             );
+        }
+        if (candidate.engine && !candidate.reproducible) {
+            parts.push(_t("ended by the time limit, so a repeat can give another plan"));
         }
         parts.push(
             _t("window %(period)s, %(step)s-minute grid", {
@@ -419,6 +541,17 @@ export class RescueWorkspace extends Component {
     get notice() {
         const { state, decision_note, applied_by, applied_at } = this.scenario;
         if (state === "applied") {
+            const { conflicts } = this.scenario;
+            if (conflicts.length) {
+                return {
+                    kind: "warning",
+                    title: _t("Applied, but the schedule in Odoo changed afterwards."),
+                    changes: conflicts,
+                    after: this.can.revise
+                        ? _t("Start a new revision to plan with the current schedule.")
+                        : _t("A planner can start a new revision with the current schedule."),
+                };
+            }
             const moved = this.state.data.result.operations.filter((row) => row.moved).length;
             return {
                 kind: "success",
@@ -463,129 +596,32 @@ export class RescueWorkspace extends Component {
         return false;
     }
 
-    // -- table -------------------------------------------------------------------
-    get multiDay() {
-        const { start, end } = this.scenario.horizon;
-        const last = moment(end);
-        return Boolean(start && end) && !sameDay(moment(start), last.minus({ minutes: 1 }));
-    }
-
-    get rows() {
-        const lines = new Map(this.state.data.lines.map((line) => [line.workorder_id, line]));
-        if (!this.run) {
-            return this.state.data.lines.map((line) => ({
-                key: `line-${line.id}`,
-                line,
-                name: line.name,
-                workorderId: line.workorder_id,
-                original: this.slotWords(line.center, line.start, line.end),
-                due: stamp(moment(line.due)),
-            }));
+    get chosenOperation() {
+        const op = this.run.operations.find((row) => row.key === this.state.operation);
+        if (!op) {
+            return false;
         }
-        const centers = new Map(this.run.centers.map((center) => [center.key, center.name]));
-        const { slots, orders } = this.candidate || {};
-        const fixedWords = { started: _t("Started"), locked: _t("Locked") };
-        const rows = this.run.operations.map((op) => {
-            const slot = slots && slots[op.key];
-            const outcome = orders && orders[op.order];
-            return {
-                key: op.key,
-                line: lines.get(op.workorder_id),
-                name: op.name,
-                order: op.order_name,
-                workorderId: op.workorder_id,
-                productionId: op.production_id,
-                fixed: op.fixed && (fixedWords[op.fixed_reason] || _t("Not selected")),
-                original: this.slotWords(centers.get(op.center), op.start, op.end),
-                proposed: slot && this.slotWords(centers.get(slot.center), slot.start, slot.end),
-                changed: slot && slot.changed,
-                due: this.multiDay ? stamp(moment(op.due)) : clock(moment(op.due)),
-                late: outcome && outcome.late_minutes,
-                judged: Boolean(outcome),
-                reason: slot && slot.reason,
-            };
-        });
-        return [...rows.filter((row) => row.changed), ...rows.filter((row) => !row.changed)];
-    }
-
-    slotWords(center, start, end) {
-        return { center, time: span(moment(start), moment(end), this.multiDay || !this.run) };
-    }
-
-    get chosenRow() {
-        return this.rows.find((row) => row.key === this.state.operation);
+        const slot = this.candidate?.slots?.[op.key];
+        return {
+            name: `${op.order_name} ${op.name}`,
+            text:
+                slot?.reason ||
+                (op.fixed
+                    ? _t("This operation is fixed and keeps its slot.")
+                    : _t("Original slot only. Choose an option with a plan to see its new slot.")),
+            root: slot?.root,
+        };
     }
 
     // -- inputs ------------------------------------------------------------------
-    get inputs() {
-        const { outage, max_changes } = this.scenario;
-        return {
-            center: outage ? outage.center_id : false,
-            start: outage ? moment(outage.start) : false,
-            end: outage ? moment(outage.end) : false,
-            limit: max_changes,
-            ...this.state.edits,
-        };
-    }
 
     /** Inputs stay in place, disabled, while this planner's search runs. */
     get showsInputs() {
         return this.can.edit || (this.editor && this.searching);
     }
 
-    get limits() {
-        return [...Array(LARGEST_LIMIT + 1).keys()];
-    }
-
-    get inputFormat() {
-        return localization.dateTimeFormat.replace(":ss", "");
-    }
-
-    get stationChoices() {
-        const { outage } = this.scenario;
-        const known = this.stations.some((row) => outage && row.id === outage.center_id);
-        return outage && !known
-            ? [{ id: outage.center_id, name: outage.center }, ...this.stations]
-            : this.stations;
-    }
-
-    isLocked(line) {
-        return this.state.locks[line.id] ?? line.locked;
-    }
-
-    /** Only the inputs that differ from the saved scenario. */
-    get changedInputs() {
-        const { outage, max_changes } = this.scenario;
-        const { center, start, end, limit } = this.inputs;
-        const vals = {};
-        const text = (value) => (value ? serializeDateTime(value) : false);
-        if (center !== (outage ? outage.center_id : false)) {
-            vals.workcenter_id = center;
-        }
-        if (center) {
-            if (text(start) !== (outage ? outage.start : false)) {
-                vals.outage_start = text(start);
-            }
-            if (text(end) !== (outage ? outage.end : false)) {
-                vals.outage_end = text(end);
-            }
-        } else if (outage) {
-            Object.assign(vals, { outage_start: false, outage_end: false });
-        }
-        if (limit !== max_changes) {
-            vals.max_changes = limit;
-        }
-        const commands = this.state.data.lines
-            .filter((line) => this.isLocked(line) !== line.locked)
-            .map((line) => [1, line.id, { locked: !line.locked }]);
-        if (commands.length) {
-            vals.line_ids = commands;
-        }
-        return vals;
-    }
-
     get dirty() {
-        return Boolean(this.can.edit) && Object.keys(this.changedInputs).length > 0;
+        return Boolean(this.can.edit) && this.draft.dirty;
     }
 
     /** Results on screen belong to other inputs than the ones being edited. */
@@ -594,35 +630,22 @@ export class RescueWorkspace extends Component {
     }
 
     get canPropose() {
-        return this.can.submit && !this.dirty && Boolean(this.candidate?.slots);
+        return (
+            this.can.submit && !this.dirty && !this.run.what_if && Boolean(this.candidate?.slots)
+        );
     }
 
     get reason() {
         return this.state.reason ?? this.scenario.reason;
     }
 
-    edit(values) {
-        Object.assign(this.state.edits, values);
+    clearError() {
         this.state.error = false;
     }
 
-    onStation(ev) {
-        this.edit({ center: Number(ev.target.value) || false });
-    }
-
-    onLimit(ev) {
-        this.edit({ limit: Number(ev.target.value) });
-    }
-
-    onLock(line, ev) {
-        this.state.locks[line.id] = ev.target.checked;
-        this.state.error = false;
-    }
-
-    undoEdits() {
-        this.state.edits = {};
-        this.state.locks = {};
-        this.state.error = false;
+    onLock(line, locked) {
+        this.draft.locks[line.id] = locked;
+        this.clearError();
     }
 
     choose(option) {
@@ -661,7 +684,14 @@ export class RescueWorkspace extends Component {
             answer = await this.orm.call(MODEL, method, [[this.scenarioId], ...args]);
             this.shown = ++this.sent;
         } catch (error) {
-            this.state.error = { at, text: this.words(error) };
+            const lost = error instanceof ConnectionLostError;
+            // The request may have arrived, so do not claim that nothing happened.
+            this.state.error = {
+                at,
+                text: lost
+                    ? _t("The connection was lost before Odoo answered. Check the status above before you try again.")
+                    : this.words(error),
+            };
         }
         if (this.alive) {
             await this.load();
@@ -671,13 +701,23 @@ export class RescueWorkspace extends Component {
     }
 
     async compare() {
-        const vals = this.changedInputs;
+        if (this.draft.problem) {
+            this.state.error = { at: "inputs", text: this.draft.problem };
+            return;
+        }
+        const vals = this.draft.changes;
         if (await this.step("compare", "inputs", "action_simulate", [vals])) {
-            this.undoEdits();
+            this.draft.undo();
             this.state.choice = false;
             this.state.operation = false;
             this.state.live = _t("Comparing schedules.");
         }
+    }
+
+    /** The next step after a what-if: the same comparison on real working hours. */
+    async compareWithoutExtra() {
+        this.draft.removeRows((row) => row.kind === "extra");
+        await this.compare();
     }
 
     async submit() {

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="shift_rescue.Progress">
+        <div class="o_sr_searching">
+            <i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"/>
+            <div>
+                <p><strong t-esc="title"/> <span class="o_sr_elapsed" t-esc="elapsed"/></p>
+                <p class="o_sr_quiet"><t t-if="note"><span t-esc="note"/> </t><span>You can leave this page. The result is kept.</span></p>
+            </div>
+        </div>
+    </t>
+</templates>

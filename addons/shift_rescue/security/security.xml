@@ -36,6 +36,11 @@
         <field name="model_id" ref="model_shift_rescue_line"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
+    <record id="rule_period_company" model="ir.rule">
+        <field name="name">ShiftRescue period: active companies</field>
+        <field name="model_id" ref="model_shift_rescue_period"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
     <record id="rule_run_company" model="ir.rule">
         <field name="name">ShiftRescue run: active companies</field>
         <field name="model_id" ref="model_shift_rescue_run"/>

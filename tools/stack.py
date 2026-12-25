@@ -54,6 +54,7 @@ class Stack:
         self.database = f"shiftrescue_{mode}"
         self.dir = STATE / mode
         self.out = self.dir / "out"
+        self.mounts = []  # Extra bind mounts for one-off containers.
 
     # -- state ---------------------------------------------------------------
     def prepare(self):
@@ -93,7 +94,7 @@ class Stack:
 
     def env(self):
         return {**os.environ, "SR_DATABASE": self.database, "SR_PORT": str(self.port),
-                "SR_STATE_DIR": str(self.dir)}
+                "SR_STATE_DIR": str(self.dir), "SR_FSYNC": "on" if self.mode == "demo" else "off"}
 
     # -- compose -------------------------------------------------------------
     def compose(self, *args, check=True, **kwargs):
@@ -108,6 +109,14 @@ class Stack:
                             capture_output=True, text=True)
         return service in done.stdout.split()
 
+    def build(self, *services):
+        """Build pinned images. Unchanged ones come from the local cache."""
+        done = self.compose("--profile", "tools", "build", *services, check=False,
+                            capture_output=True, text=True)
+        if done.returncode:
+            print((done.stdout + done.stderr)[-4000:])
+            raise StackError(f"Could not build {', '.join(services)}")
+
     def up(self, *services):
         self.compose("up", "-d", "--wait", "--wait-timeout", "240", *services)
 
@@ -119,6 +128,7 @@ class Stack:
     def task(self, *command, log=None, env=(), stdin=None):
         """Run a one-off Odoo container. Return (exit code, combined output)."""
         flags = [flag for pair in env for flag in ("-e", pair)]
+        flags += [flag for mount in self.mounts for flag in ("-v", mount)]
         command = ["docker", "compose", "-p", self.project, "-f", str(ROOT / "compose.yaml"),
                    "run", "--rm", "--no-deps", "-T", *flags, "task", *command]
         process = subprocess.Popen(command, cwd=ROOT, env=self.env(), text=True, errors="replace",
@@ -234,7 +244,8 @@ def doctor(_args):
     port = int(port_file.read_text()) if port_file.exists() else PREFERRED_PORT["demo"]
     free = port_is_free(port)
     check("Demo port", True, f"{port} {'free' if free else 'in use, by this demo or another process'}")
-    for name in ("addons/shift_rescue/__manifest__.py", "compose.yaml", "docker/odoo.conf"):
+    for name in ("addons/shift_rescue/__manifest__.py", "compose.yaml", "docker/odoo.conf",
+                 "docker/odoo.Dockerfile", "docker/requirements/solver.txt"):
         check(name, (ROOT / name).exists(), "present")
     if problems:
         raise StackError("Fix first: " + ", ".join(problems))
@@ -245,6 +256,7 @@ def ensure_demo(stack):
     if not (stack.running("odoo") or port_is_free(stack.port)):
         (stack.dir / "port").unlink()
         say(f"The previous port is taken. Using {stack.port}")
+    stack.build("odoo", "task")
     stack.up("db")
     marker = stack.dir / "addon.sha256"
     digest = addon_digest()
@@ -283,6 +295,21 @@ def incident(_args):
     say(f"Open {stack.url}{summary['path']} as the planner")
 
 
+def shop(args):
+    """A larger synthetic plant in the demo database, with four prepared scenarios."""
+    orders = int(args.extra[0]) if args.extra else 12
+    if not 1 <= orders <= 62:
+        raise StackError("Choose between 1 and 62 orders. Each one has four operations")
+    stack = Stack("demo")
+    stack.prepare()
+    if not stack.running("odoo"):
+        demo(None)
+    summary = stack.seed("--shop", str(orders))
+    say(f"The print shop has {summary['orders']} orders and {summary['workorders']} work orders")
+    say(f"Open {stack.url}/odoo/shift-rescue as the planner. The first case is "
+        f"{summary['scenario']}")
+
+
 def credentials(_args):
     stack = Stack("demo")
     if not (stack.dir / "credentials.json").exists():
@@ -305,7 +332,7 @@ def main():
     # Imported here so that lifecycle commands never depend on test code.
     import verify
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    commands = {"doctor": doctor, "demo": demo, "incident": incident,
+    commands = {"doctor": doctor, "demo": demo, "incident": incident, "shop": shop,
                 "credentials": credentials, "stop": stop, **verify.COMMANDS}
     parser.add_argument("command", choices=sorted(commands))
     parser.add_argument("extra", nargs="*")

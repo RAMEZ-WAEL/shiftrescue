@@ -7,25 +7,62 @@ ShiftRescue adds a review step between a disruption and the native schedule. Odo
 ```mermaid
 erDiagram
     SCENARIO ||--|{ LINE : selects
+    SCENARIO ||--o{ PERIOD : "adds stops and assumptions"
     SCENARIO ||--o{ RUN : "is compared in"
     SCENARIO ||--o{ EVENT : "is audited by"
     RUN ||--|{ CANDIDATE : offers
     SCENARIO }o--o| CANDIDATE : proposes
     SCENARIO }o--o| SCENARIO : revises
     LINE }o--|| MRP_WORKORDER : "points to"
+    PERIOD }o--|| MRP_WORKCENTER : concerns
+    SCENARIO }o--o| MRP_WORKCENTER : "main stop"
     GUARD ||--|| MRP_WORKCENTER : serializes
     MRP_PRODUCTION ||--|{ MRP_WORKORDER : contains
-    MRP_WORKORDER ||--|| CALENDAR_BOOKING : occupies
+    MRP_WORKORDER ||--o| CALENDAR_LEAVE : "is booked as"
+    MRP_WORKCENTER ||--|| RESOURCE : is
+    RESOURCE ||--o{ CALENDAR_LEAVE : "is occupied by"
+    SCENARIO {
+        char name
+        selection state
+        datetime outage_start
+        datetime horizon_start
+        integer max_changes
+        json result
+    }
+    PERIOD {
+        selection kind "stop or extra"
+        datetime date_start
+        datetime date_end
+    }
+    RUN {
+        json snapshot
+        char fingerprint
+        json limits
+        boolean what_if
+        selection status
+    }
+    CANDIDATE {
+        integer change_limit
+        selection status
+        selection engine
+        integer bound_late_orders
+        json plan
+        char digest
+    }
+    GUARD {
+        integer revision
+    }
 ```
 
 | Model | Role | Who changes it |
 | --- | --- | --- |
 | `shift.rescue.scenario` | Inputs, state, decision | Planner edits inputs. Every other field changes through an action |
 | `shift.rescue.line` | Selected work orders and locks | Planner, before a proposal |
+| `shift.rescue.period` | Other stations that stop, extra working time to try out | Planner, before a proposal |
 | `shift.rescue.run` | Immutable snapshot, limits, input version | Created by a comparison |
 | `shift.rescue.candidate` | Immutable result for one change limit | Created by a finished run |
 | `shift.rescue.event` | Append-only audit entry | Written by each transition |
-| `shift.rescue.guard` | One counter per work center | Updated by each apply |
+| `shift.rescue.guard` | One counter per work center | Updated by each apply, locked by each booking |
 
 ## From records to a decision
 
@@ -73,29 +110,23 @@ Working time is rounded inwards and foreign bookings outwards. A work order that
 
 Occupied time is the only elevated read. A shared station may hold bookings of a company the planner cannot see. The snapshot keeps the interval and drops the name.
 
+Work that has started runs at real times, which are rarely on the grid. It is kept as occupied time until its expected end, and the next operation of its order cannot start before that.
+
 ## Search
 
-The objective is ordered: late orders, late minutes, changed operations, total start shift. A changed station or time counts as one change.
+One child process with CPU, memory and wall-time limits solves all change limits of a run. Small cases are exhausted by a branch and bound in plain Python. Larger ones go to the CP-SAT solver of OR-Tools. The parent recomputes the metrics of every plan with `check_plan` and refuses a mismatch. [The algorithm](algorithm.md) describes the model, the objective, the proofs and the complexity.
 
-1. `solve` is an exhaustive branch and bound. Only this step can report *Proven best in this window* or *Proven impossible*.
-2. If it reaches its node or time limit, `recover` takes the best valid plan in hand and re-optimizes groups of five operations. The result is reported as *Best found, not proven*.
-3. Without any valid plan the answer is *No answer within the limit*.
+The process reports better plans while it still searches. If it has to be stopped, the plans found so far are kept and shown as not proven.
 
-Each run uses one child process with CPU, memory and wall-time limits. The parent recomputes the metrics with `check_plan` and refuses a mismatch. **Delay in place** is a comparison policy: every operation keeps its station and takes the earliest free slot in original start order. It is not Odoo's planner.
+OR-Tools is installed outside Odoo's Python path. Only the search process imports it. Without it the addon still works for up to 32 operations.
+
+A comparison with extra working time is a **what-if**. The server refuses to propose it, because the time is not in the calendar.
 
 ## Transactions
 
-Odoo runs at PostgreSQL `REPEATABLE READ`. An apply does the following in one transaction:
+An apply updates one guard row per station. Database triggers make every booking, time off and calendar change take a shared lock on the same row. The apply then compares its view with a new transaction before it writes. [Transactions and concurrency](concurrency.md) has the protocol, the tests and the limits.
 
-1. Lock the scenario row.
-2. Update the guard row of each station in id order, then lock orders, work orders and bookings in id order.
-3. Capture the inputs again and compare the input version.
-4. Write through `mrp.workorder.write` inside a savepoint. Add the outage as native time off unless time off already covers it.
-5. Flush, clear the cache, re-read and verify dates, stations, bookings, order spans, quantities, reservations, stock and other bookings. Capture the stored schedule as a new problem and check it with zero changes.
-
-A second apply that started on older data fails on the updated guard row and Odoo restarts it on fresh data. A lock without an update would leave no trace for that check. `tools/transactions.py` contains the counterexample: with the guard disabled, two plans double-book the same binder.
-
-**Not serialized:** a native booking created or moved by another session for a work order outside the scenario, after step 3 and before commit. Odoo itself accepts overlapping bookings and flags them in its planning view. The next comparison sees them.
+After the apply, the page compares the stored result with live bookings and reports later conflicts.
 
 ## Authority
 

@@ -7,3 +7,5 @@ access_line_planner,ShiftRescue line planner,model_shift_rescue_line,group_plann
 access_run_viewer,ShiftRescue run viewer,model_shift_rescue_run,group_viewer,1,0,0,0
 access_candidate_viewer,ShiftRescue candidate viewer,model_shift_rescue_candidate,group_viewer,1,0,0,0
 access_event_viewer,ShiftRescue event viewer,model_shift_rescue_event,group_viewer,1,0,0,0
+access_period_viewer,ShiftRescue period viewer,model_shift_rescue_period,group_viewer,1,0,0,0
+access_period_planner,ShiftRescue period planner,model_shift_rescue_period,group_planner,1,1,1,1

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="shift_rescue.Inputs">
+        <form class="o_sr_inputs" aria-label="Comparison inputs" novalidate="novalidate" t-ref="form"
+              t-on-submit.prevent="() => props.onCompare()">
+            <t t-set="inputs" t-value="draft.values"/>
+            <fieldset t-att-disabled="props.disabled">
+                <div class="o_sr_row">
+                    <div class="o_sr_field">
+                        <label for="sr_station">Unavailable station</label>
+                        <select id="sr_station" class="o_input"
+                                t-on-change="(ev) => this.edit({ center: this.station(ev) })">
+                            <option value="" t-att-selected="!inputs.center">No outage</option>
+                            <option t-foreach="choices(inputs.center, outageName)" t-as="station" t-key="station.id"
+                                    t-att-value="station.id" t-att-selected="station.id === inputs.center"
+                                    t-esc="station.name"/>
+                        </select>
+                    </div>
+                    <t t-if="inputs.center">
+                        <div class="o_sr_field">
+                            <label for="sr_start">From</label>
+                            <DateTimeInput id="'sr_start'" format="inputFormat" value="inputs.start"
+                                           rounding="step" onApply="(value) => this.edit({ start: this.plain(value) })"/>
+                        </div>
+                        <div class="o_sr_field">
+                            <label for="sr_end">Until</label>
+                            <DateTimeInput id="'sr_end'" format="inputFormat" value="inputs.end"
+                                           rounding="step" onApply="(value) => this.edit({ end: this.plain(value) })"/>
+                        </div>
+                    </t>
+                    <div class="o_sr_field o_sr_field_limit">
+                        <label for="sr_limit">Compare up to (changes)</label>
+                        <input type="number" id="sr_limit" class="o_input" inputmode="numeric" min="0" step="1"
+                               t-att-max="largest" t-att-value="limitText"
+                               t-att-aria-describedby="stepped ? 'sr_limit_note' : undefined"
+                               t-on-input="(ev) => this.edit({ limit: this.limit(ev) })"/>
+                    </div>
+                    <button type="submit" class="btn" name="compare"
+                            t-att-class="draft.dirty or !props.compared ? 'btn-primary' : 'btn-secondary'">Compare schedules</button>
+                    <button t-if="draft.dirty" type="button" class="btn btn-link" t-on-click="undo">Undo edits</button>
+                </div>
+                <p t-if="stepped" class="o_sr_quiet" id="sr_limit_note">Limits above 12 are compared in even steps, not one by one.</p>
+                <div t-foreach="groups" t-as="group" t-key="group.kind" class="o_sr_periods" role="group"
+                     t-att-aria-label="group.title" t-att-data-group="group.kind">
+                    <p class="o_sr_periods_title" t-esc="group.title"/>
+                    <div t-foreach="group.rows" t-as="row" t-key="row.key" class="o_sr_row" t-att-data-period="row.key">
+                        <div class="o_sr_field">
+                            <label t-attf-for="sr_{{row.key}}_station">Station</label>
+                            <select t-attf-id="sr_{{row.key}}_station" class="o_input"
+                                    t-on-change="(ev) => this.editRow(row.key, { center: this.station(ev) })">
+                                <option value="" t-att-selected="!row.center">Choose a station</option>
+                                <option t-foreach="choices(row.center, row.name)" t-as="station" t-key="station.id"
+                                        t-att-value="station.id" t-att-selected="station.id === row.center"
+                                        t-esc="station.name"/>
+                            </select>
+                        </div>
+                        <div class="o_sr_field">
+                            <label t-attf-for="sr_{{row.key}}_start">From</label>
+                            <DateTimeInput id="'sr_' + row.key + '_start'" format="inputFormat" value="row.start"
+                                           rounding="step" onApply="(value) => this.editRow(row.key, { start: this.plain(value) })"/>
+                        </div>
+                        <div class="o_sr_field">
+                            <label t-attf-for="sr_{{row.key}}_end">Until</label>
+                            <DateTimeInput id="'sr_' + row.key + '_end'" format="inputFormat" value="row.end"
+                                           rounding="step" onApply="(value) => this.editRow(row.key, { end: this.plain(value) })"/>
+                        </div>
+                        <button type="button" class="btn btn-link" name="remove_period" t-on-click="() => this.remove(row.key)">Remove</button>
+                    </div>
+                </div>
+                <p t-if="draft.windowGrows" class="o_sr_quiet" data-fact="window" t-esc="windowNote"/>
+                <p class="o_sr_more">
+                    <button t-if="inputs.center" type="button" class="btn btn-link" name="add_stop"
+                            t-on-click="() => this.add('stop')">
+                        <i class="fa fa-plus" aria-hidden="true"/><span>Add another stop</span>
+                    </button>
+                    <button type="button" class="btn btn-link" name="add_extra" t-on-click="() => this.add('extra')">
+                        <i class="fa fa-plus" aria-hidden="true"/><span>Try extra working time</span>
+                    </button>
+                </p>
+            </fieldset>
+            <p t-if="props.compared and draft.dirty" class="o_sr_hint">The inputs changed. Compare again before you propose a plan.</p>
+            <p t-if="props.error" class="o_sr_error" role="alert">
+                <i class="fa fa-exclamation-triangle" aria-hidden="true"/> <t t-esc="props.error"/>
+            </p>
+        </form>
+    </t>
+</templates>

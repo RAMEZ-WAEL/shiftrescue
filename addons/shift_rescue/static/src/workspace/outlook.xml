@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="shift_rescue.Outlook">
+        <div class="o_sr_section o_sr_outlook">
+            <section class="o_sr_orders" t-attf-aria-labelledby="sr_orders_{{props.run.id}}">
+                <h2 t-attf-id="sr_orders_{{props.run.id}}">Orders</h2>
+                <p class="o_sr_quiet" data-fact="risk" t-esc="orderSummary"/>
+                <ul t-attf-id="sr_order_list_{{props.run.id}}">
+                    <li t-foreach="shownOrders" t-as="order" t-key="order.key" t-att-data-risk="order.risk"
+                        t-att-data-order="order.key" t-att-title="order.title">
+                        <span class="o_sr_order_name"><bdi t-esc="order.name"/> <span class="o_sr_quiet" t-esc="order.product"/></span>
+                        <span class="o_sr_risk" t-attf-class="o_sr_risk_{{order.risk}}">
+                            <i class="fa" t-att-class="{ 'fa-exclamation-circle': order.risk === 'late',
+                                                         'fa-clock-o': order.risk === 'tight', 'fa-check': order.risk === 'safe' }" aria-hidden="true"/>
+                            <span t-esc="order.label"/>
+                        </span>
+                        <span class="o_sr_margin" t-esc="order.margin"/>
+                    </li>
+                </ul>
+                <button t-if="hasMore" type="button" class="btn btn-link" data-view="all_orders"
+                        t-att-aria-expanded="view.all ? 'true' : 'false'" t-attf-aria-controls="sr_order_list_{{props.run.id}}"
+                        t-on-click="() => this.view.all = !view.all">
+                    <span t-if="view.all">Show fewer orders</span><span t-else="">Show all orders</span>
+                </button>
+                <p t-if="hasTight" class="o_sr_quiet">Tight means on time, but with less than 30 minutes to spare.</p>
+            </section>
+            <section class="o_sr_load" t-attf-aria-labelledby="sr_load_{{props.run.id}}">
+                <h2 t-attf-id="sr_load_{{props.run.id}}">Station load</h2>
+                <p t-if="props.candidate.bottleneck" data-fact="bottleneck" t-esc="props.candidate.bottleneck.text"/>
+                <table>
+                    <thead>
+                        <tr><th scope="col">Station</th><th scope="col">Before</th><th scope="col">With this plan</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="stations" t-as="station" t-key="station.key" t-att-data-station="station.key">
+                            <th scope="row"><span t-esc="station.name"/><span t-if="station.lost" class="o_sr_quiet" t-esc="station.lost"/></th>
+                            <td t-foreach="[station.before, station.after]" t-as="load" t-key="load_index">
+                                <span class="o_sr_meter" t-att-class="{ o_sr_over: load.over, o_sr_held: load_index === 1 and station.held }" aria-hidden="true">
+                                    <span t-attf-style="width:{{load.share}}%"/>
+                                </span>
+                                <span class="o_sr_share"><strong t-if="load.percent" t-esc="load.percent"/> <span class="o_sr_quiet" t-esc="load.detail"/></span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="o_sr_quiet">Planned work as a share of the available time in the planning window.</p>
+            </section>
+        </div>
+    </t>
+</templates>

@@ -1,19 +1,20 @@
 {
-  "source": "586fc0595df3097cbaa4885c9c382137a6f5de9547f95c49d420859648fb8c3c",
-  "addon_version": "19.0.2.0.0",
-  "unit": 43,
+  "source": "267069d2982053ccb54bd45eae6ec07989fab8be681f59b1b93f7e40f61a27ac",
+  "addon_version": "19.0.3.0.0",
+  "unit": 77,
   "native": {
-    "tests": 84,
+    "tests": 110,
     "suites": {
       "test_access": 16,
       "test_apply": 15,
-      "test_compare": 16,
-      "test_report": 9,
+      "test_compare": 19,
+      "test_factory": 19,
+      "test_report": 13,
       "test_snapshot": 23,
       "test_wizard": 5
     }
   },
-  "transactions": 8,
+  "transactions": 20,
   "lifecycle_records": {
     "mrp.production": 3,
     "mrp.workorder": 6,
@@ -29,7 +30,7 @@
     "res.users": 8
   },
   "browser": {
-    "checks": 67,
+    "checks": 166,
     "names": [
       "the viewer has no action, input or native link",
       "the viewer sees all six operations",
@@ -50,6 +51,8 @@
       "at 390 px the submit button is on screen",
       "at 390 px the compare button is on screen",
       "no small target at 390 px",
+      "axe-core ran on the page: narrow",
+      "axe-core finds no violation: narrow",
       "nothing overflows at 820 px",
       "every control has a name",
       "no small target at 1440 px",
@@ -65,6 +68,93 @@
       "a rejection needs a reason and shows it",
       "nothing overflows after the review at 390 px",
       "no browser error in layout",
+      "further inputs stay out of sight until they are needed",
+      "axe-core ran on the page: draft",
+      "axe-core finds no violation: draft",
+      "the server stores the second stop",
+      "both stops are named in the header",
+      "both stops are on the timeline",
+      "the comparison with two stops can be proposed",
+      "axe-core ran on the page: edited inputs",
+      "axe-core finds no violation: edited inputs",
+      "the run is a what-if with a limit no larger than the plan",
+      "the planning window grew with the extra time",
+      "the marker is repeated on the schedule and the operations",
+      "a what-if offers a next step instead of a proposal",
+      "the server refuses to take a what-if as a proposal",
+      "one primary action in a what-if",
+      "axe-core ran on the page: what-if",
+      "axe-core finds no violation: what-if",
+      "the what-if fits at 820 px",
+      "the what-if fits at 390 px",
+      "no small target in the what-if at 390 px",
+      "axe-core ran on the page: what-if, narrow",
+      "axe-core finds no violation: what-if, narrow",
+      "comparing without extra time makes a proposal possible again",
+      "no browser error in assumptions",
+      "without a recovery the page says how to open one",
+      "a failed load explains itself and can be repeated",
+      "a search shows its status, its time limit and the time it has taken",
+      "inputs are locked while searching",
+      "the end of the search is announced",
+      "after a failed search the inputs can be used again",
+      "a lost connection keeps the comparison on screen",
+      "the page reconnects without a reload",
+      "the only browser errors come from the lost connection",
+      "nobody can approve their own plan on the page",
+      "the server refuses it as well",
+      "axe-core ran on the page: submitted, as reviewer",
+      "axe-core finds no violation: submitted, as reviewer",
+      "axe-core ran on the page: failed",
+      "axe-core finds no violation: failed",
+      "a failed apply says that nothing was changed",
+      "no browser error in states",
+      "options, timeline and table have the expected spoken structure",
+      "the filter shows the changed operations only",
+      "the timeline is one tab stop",
+      "the arrow keys move between lanes",
+      "the arrow keys move along a lane",
+      "Enter explains the chain that led to a move",
+      "original slots can be hidden",
+      "axe-core ran on the page: high contrast",
+      "axe-core finds no violation: high contrast",
+      "paper shows the plan without controls",
+      "the dark palette reaches the page",
+      "axe-core ran on the page: dark palette",
+      "axe-core finds no violation: dark palette",
+      "the page runs from right to left",
+      "no English sentence is left on the Arabic page",
+      "time runs from right to left, like the calendar in Odoo",
+      "Arabic and English show the same slots",
+      "the left arrow moves to later work",
+      "nothing overflows in Arabic",
+      "axe-core ran on the page: Arabic",
+      "axe-core finds no violation: Arabic",
+      "axe-core ran on the page: Arabic, narrow",
+      "axe-core finds no violation: Arabic, narrow",
+      "no small target in Arabic at 390 px",
+      "the Arabic handover keeps names and times readable",
+      "no browser error in languages in Arabic",
+      "no browser error in languages",
+      "a long list starts with the changed operations",
+      "a plan over several days opens on the day of the stop",
+      "the next day shows other work",
+      "all days show every bar of both versions",
+      "every operation can be listed",
+      "the page answers quickly with everything on screen",
+      "station names stay in view while scrolling",
+      "nothing overflows with 250 operations",
+      "a proven minimum is given in plain words",
+      "axe-core ran on the page: 250 operations",
+      "axe-core finds no violation: 250 operations",
+      "the large plan fits at 390 px",
+      "no browser error in large",
+      "the print shop has 48 operations",
+      "every listed operation is a work order in Odoo",
+      "nothing overflows with the print shop",
+      "axe-core ran on the page: print shop",
+      "axe-core finds no violation: print shop",
+      "no browser error in shop",
       "the six native work orders start on the reference slots",
       "Plan a recovery carries the six selected work orders into the workspace",
       "the default is the smallest limit with every order on time",
@@ -83,6 +173,8 @@
       "the planner cannot approve",
       "a reviewer looking at another option cannot approve it",
       "approval alone changed no native work order",
+      "axe-core ran on the page: applied",
+      "axe-core finds no violation: applied",
       "Odoo stores the approved slots",
       "a repeated apply reports the first result",
       "a repeated apply changes nothing",
@@ -90,16 +182,282 @@
       "the order link opens the native manufacturing order",
       "the button downloads the applied handover",
       "no browser error in recovery",
+      "a later change in Odoo is reported on the applied plan",
+      "axe-core ran on the page: applied with a later conflict",
+      "axe-core finds no violation: applied with a later conflict",
+      "the revision is now the primary action",
+      "the planner continues in a new revision",
+      "no browser error in conflict",
       "the operator started 101",
       "the refusal says what changed",
+      "axe-core ran on the page: stale",
+      "axe-core finds no violation: stale",
       "the refused apply moved no work order",
       "the reason is still there after a reload",
       "the planner starts a new revision",
       "the revision leaves out the started order",
       "the revision still finds the on-time plan",
       "no browser error in stale"
-    ]
+    ],
+    "repeated_after_stall": {}
   },
+  "upgrade": {
+    "from": "19.0.2.0.0",
+    "to": "19.0.3.0.0",
+    "records": 55
+  },
+  "scale": [
+    {
+      "orders": 8,
+      "operations": 32,
+      "snapshot": {
+        "ms": 85,
+        "queries": 41
+      },
+      "request comparison": {
+        "ms": 115,
+        "queries": 57
+      },
+      "background search": {
+        "ms": 3939,
+        "queries": 10
+      },
+      "open workspace": {
+        "ms": 52,
+        "queries": 24
+      },
+      "payload": {
+        "kB": 132
+      },
+      "result": [
+        [
+          "search",
+          0,
+          "infeasible",
+          0,
+          0,
+          0,
+          22.9
+        ],
+        [
+          "search",
+          2,
+          "optimal",
+          0,
+          0,
+          2,
+          30.4
+        ],
+        [
+          "search",
+          4,
+          "optimal",
+          0,
+          0,
+          2,
+          1.1
+        ],
+        [
+          "search",
+          6,
+          "optimal",
+          0,
+          0,
+          2,
+          1.0
+        ],
+        [
+          "search",
+          8,
+          "optimal",
+          0,
+          0,
+          2,
+          1.1
+        ],
+        [
+          "search",
+          10,
+          "optimal",
+          0,
+          0,
+          2,
+          0.9
+        ],
+        [
+          "search",
+          12,
+          "optimal",
+          0,
+          0,
+          2,
+          1.0
+        ],
+        [
+          "search",
+          14,
+          "optimal",
+          0,
+          0,
+          2,
+          0.9
+        ],
+        [
+          "search",
+          16,
+          "optimal",
+          0,
+          0,
+          2,
+          1.1
+        ],
+        [
+          "search",
+          18,
+          "optimal",
+          0,
+          0,
+          2,
+          0.9
+        ],
+        [
+          "search",
+          20,
+          "optimal",
+          0,
+          0,
+          2,
+          0.9
+        ],
+        [
+          "search",
+          22,
+          "optimal",
+          0,
+          0,
+          2,
+          0.9
+        ],
+        [
+          "search",
+          24,
+          "optimal",
+          0,
+          0,
+          2,
+          22.3
+        ],
+        [
+          "baseline",
+          32,
+          "feasible",
+          2,
+          300,
+          5,
+          1.2
+        ]
+      ],
+      "approve": {
+        "ms": 60,
+        "queries": 48
+      },
+      "apply": {
+        "ms": 298,
+        "queries": 146,
+        "status": "applied",
+        "moved": 2
+      }
+    },
+    {
+      "orders": 62,
+      "operations": 248,
+      "snapshot": {
+        "ms": 176,
+        "queries": 41
+      },
+      "request comparison": {
+        "ms": 212,
+        "queries": 57
+      },
+      "background search": {
+        "ms": 1079,
+        "queries": 10
+      },
+      "open workspace": {
+        "ms": 132,
+        "queries": 16
+      },
+      "payload": {
+        "kB": 433
+      },
+      "result": [
+        [
+          "search",
+          0,
+          "infeasible",
+          0,
+          0,
+          0,
+          185.6
+        ],
+        [
+          "search",
+          6,
+          "optimal",
+          0,
+          0,
+          3,
+          5.0
+        ],
+        [
+          "search",
+          12,
+          "optimal",
+          0,
+          0,
+          3,
+          4.8
+        ],
+        [
+          "search",
+          18,
+          "optimal",
+          0,
+          0,
+          3,
+          4.9
+        ],
+        [
+          "search",
+          24,
+          "optimal",
+          0,
+          0,
+          3,
+          123.8
+        ],
+        [
+          "baseline",
+          248,
+          "feasible",
+          3,
+          150,
+          10,
+          23.9
+        ]
+      ],
+      "approve": {
+        "ms": 255,
+        "queries": 48
+      },
+      "apply": {
+        "ms": 715,
+        "queries": 154,
+        "status": "applied",
+        "moved": 3
+      }
+    }
+  ],
   "skipped": 0,
-  "seconds": 262
+  "seconds": 589
 }

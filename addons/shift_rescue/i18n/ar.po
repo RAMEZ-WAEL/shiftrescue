@@ -1,0 +1,3379 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* shift_rescue
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261215\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-25 00:00+0000\n"
+"PO-Revision-Date: 2026-12-25 00:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: Arabic\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/outlook.js:0
+msgid "%(busy)s of %(available)s"
+msgstr "%(busy)s من %(available)s"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/adapter.py:0
+msgid ""
+"%(center)s has no working time in the planning window, but %(operation)s is "
+"planned there. Extend the window or check its calendar."
+msgstr "لا يوجد وقت عمل للمحطة %(center)s داخل نافذة التخطيط، لكن العملية %(operation)s مخططة عليها. وسّع النافذة أو راجع تقويم المحطة."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "%(center)s is unavailable, %(period)s."
+msgstr "المحطة %(center)s غير متاحة، %(period)s."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "%(center)s, %(period)s"
+msgstr "%(center)s، %(period)s"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/operations.js:0
+msgid "%(center)s, %(time)s"
+msgstr "%(center)s، %(time)s"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/routing.py:0
+msgid "%(centers)s must first be set as an alternative of %(center)s."
+msgstr "يجب أولًا تعيين %(centers)s كبديل عن %(center)s."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/times.js:0
+msgid "%(day)s, %(time)s"
+msgstr "%(day)s، %(time)s"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.js:0
+msgid "%(due)s due, %(late)s late"
+msgstr "مستحق: %(due)s، متأخر: %(late)s"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid ""
+"%(extra)s more changes bring late orders from %(old)s to %(new)s and save "
+"%(saved)s late minutes."
+msgstr "بزيادة الحد بمقدار %(extra)s من التغييرات ينخفض عدد الأوامر المتأخرة من %(old)s إلى %(new)s، ويقل التأخير بمقدار %(saved)s دقيقة."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/times.js:0
+msgid "%(hours)s h %(minutes)s min"
+msgstr "%(hours)s س %(minutes)s د"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/outlook.js:0
+msgid "%(late)s late, %(tight)s tight, %(safe)s with time to spare"
+msgstr "متأخر: %(late)s، بهامش ضيق: %(tight)s، بوقت كافٍ: %(safe)s"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "%(late)s, %(changes)s operations changed"
+msgstr "%(late)s، عدد العمليات المتغيرة: %(changes)s"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid ""
+"%(moves)s operations have to move to keep all %(total)s orders on time."
+msgstr "لإبقاء جميع الأوامر (%(total)s) في موعدها، يجب نقل عدد من العمليات: %(moves)s."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid ""
+"%(name)s is %(state)s, so this step is not available. Refresh the page."
+msgstr "حالة %(name)s هي «%(state)s»، لذلك هذه الخطوة غير متاحة. حدّث الصفحة."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "%(nodes)s search nodes in %(ms)s ms"
+msgstr "%(nodes)s من عقد البحث في %(ms)s مللي ثانية"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/adapter.py:0
+msgid ""
+"%(operation)s does not start and end on the %(step)s-minute grid. Choose a "
+"finer grid or adjust its dates."
+msgstr "لا تبدأ العملية %(operation)s أو لا تنتهي على شبكة زمنية من %(step)s دقيقة. اختر شبكة أدق أو عدّل مواعيدها."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/adapter.py:0
+msgid ""
+"%(operation)s occupies %(slot)s minutes for %(expected)s minutes of work. "
+"Operations that cross a break are not supported."
+msgstr "تشغل العملية %(operation)s مدة %(slot)s دقيقة مقابل %(expected)s دقيقة من العمل. العمليات التي تتخللها استراحة غير مدعومة."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.js:0
+msgid "%(orders)s due %(time)s"
+msgstr "%(orders)s، يستحق %(time)s"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.js:0
+msgid "%(orders)s due %(time)s, %(late)s min late"
+msgstr "%(orders)s، يستحق %(time)s، متأخر %(late)s دقيقة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "%(orders)s late, %(minutes)s min"
+msgstr "متأخر: %(orders)s، %(minutes)s دقيقة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "%(orders)s orders late, %(minutes)s min in total"
+msgstr "عدد الأوامر المتأخرة: %(orders)s، بإجمالي %(minutes)s دقيقة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "%(part)s of %(total)s"
+msgstr "%(part)s من %(total)s"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/adapter.py:0
+msgid ""
+"%(product)s for %(order)s has no dated supply for the required quantity. "
+"Confirm its receipt or remove the order."
+msgstr "لا يوجد توريد مؤرخ للكمية المطلوبة من %(product)s للأمر %(order)s. أكّد استلامه أو استبعد الأمر."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/operations.js:0
+msgid "%(shown)s of %(total)s operations"
+msgstr "%(shown)s من %(total)s عملية"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/times.js:0
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s إلى %(end)s"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/adapter.py:0
+msgid ""
+"%s already has time off for part of this outage. Use the same start and end "
+"as that record."
+msgstr "توجد إجازة مسجلة للمحطة %s خلال جزء من هذا التوقف. استخدم بداية ذلك السجل ونهايته نفسيهما."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/adapter.py:0
+msgid "%s belongs to another company."
+msgstr "%s تابعة لشركة أخرى."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "%s can no longer be edited. Start a new revision instead."
+msgstr "لم يعد بالإمكان تعديل %s. ابدأ نسخة معدّلة جديدة بدلًا من ذلك."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/native.py:0
+msgid "%s can no longer be moved."
+msgstr "لم يعد بالإمكان نقل %s."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "%s comparison"
+msgstr "مقارنة %s"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/native.py:0
+msgid "%s does not span its work orders."
+msgstr "لا تغطي مواعيد %s جميع أوامر العمل التابعة له."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.js:0
+msgid "%s due"
+msgstr "مستحق: %s"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "%s entered or left the open work."
+msgstr "أُضيفت العملية %s إلى العمل المفتوح أو خرجت منه."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/times.js:0
+msgid "%s h"
+msgstr "%s س"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/adapter.py:0
+msgid "%s has no deadline. Set the promised date on the order."
+msgstr "لا يوجد موعد نهائي للأمر %s. حدّد التاريخ الموعود في الأمر."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "%s has started."
+msgstr "بدأ تنفيذ %s."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "%s has the highest load."
+msgstr "المحطة %s عليها أعلى عبء."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "%s holds up the late orders."
+msgstr "المحطة %s هي سبب تعطيل الأوامر المتأخرة."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "%s is being processed by someone else. Refresh in a moment."
+msgstr "يعمل شخص آخر على %s الآن. حدّث الصفحة بعد قليل."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "%s is finished."
+msgstr "انتهى تنفيذ %s."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/adapter.py:0
+msgid "%s is not planned yet. Plan its order first."
+msgstr "لم تتم جدولة %s بعد. خطّط الأمر التابع له أولًا."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/adapter.py:0
+msgid ""
+"%s is running outside the planning window. Move the window, or leave its "
+"order out."
+msgstr "تُنفَّذ العملية %s خارج نافذة التخطيط. انقل النافذة أو استبعد الأمر التابع لها."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/outlook.js:0
+msgid "%s late"
+msgstr "متأخر %s"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/adapter.py:0
+msgid "%s lies outside the planning window. Extend the window."
+msgstr "تقع العملية %s خارج نافذة التخطيط. وسّع النافذة."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/times.js:0
+msgid "%s min"
+msgstr "%s د"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/operations.js:0
+msgid "%s min late"
+msgstr "متأخر %s دقيقة"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/adapter.py:0
+msgid "%s needs a fixed working calendar."
+msgstr "تحتاج المحطة %s إلى تقويم عمل ثابت."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/outlook.js:0
+msgid "%s not available"
+msgstr "غير متاحة: %s"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "%s now ends after the original start."
+msgstr "تنتهي %s الآن بعد موعد البداية الأصلي."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.js:0
+msgid "%s orders"
+msgstr "أوامر: %s"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/progress.js:0
+msgid "%s s"
+msgstr "%s ث"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "%s takes over its original slot."
+msgstr "تشغل %s موعدها الأصلي."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/outlook.js:0
+msgid "%s to spare"
+msgstr "متبقٍ %s"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "%s was cancelled."
+msgstr "أُلغيت %s."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/native.py:0
+msgid "%s was not stored as planned."
+msgstr "لم تُحفظ %s كما هو مخطط."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/native.py:0
+msgid "%s was rescheduled in Odoo."
+msgstr "أُعيدت جدولة %s في Odoo."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "%s was rescheduled."
+msgstr "أُعيدت جدولة %s."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/outlook.js:0
+msgid "%s%"
+msgstr "%s%"
+
+#. module: shift_rescue
+#: model:ir.actions.report,print_report_name:shift_rescue.action_report_handover
+msgid "'Recovery handover %s' % object.name.replace('/', '-')"
+msgstr "'تسليم خطة الاستعادة %s' % object.name.replace('/', '-')"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid ", captured"
+msgstr "، التُقطت في"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "1 operation has to move to keep all orders on time."
+msgstr "يجب نقل عملية واحدة لإبقاء جميع الأوامر في موعدها."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "1 order late by %s min"
+msgstr "أمر واحد متأخر %s دقيقة"
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_scenario__step_minutes__10
+msgid "10 minutes"
+msgstr "10 دقائق"
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_scenario__step_minutes__15
+msgid "15 minutes"
+msgstr "15 دقيقة"
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_scenario__step_minutes__30
+msgid "30 minutes"
+msgstr "30 دقيقة"
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_scenario__step_minutes__5
+msgid "5 minutes"
+msgstr "5 دقائق"
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_scenario__step_minutes__60
+msgid "60 minutes"
+msgstr "60 دقيقة"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_period
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_slot
+msgid "<span class=\"to\">to</span>"
+msgstr "<span class=\"to\">إلى</span>"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid ""
+"<strong>Applied to Odoo.</strong> The new slots below were read back after "
+"saving."
+msgstr "<strong>تم التطبيق في Odoo.</strong> قُرئت المواعيد الجديدة أدناه من النظام بعد الحفظ."
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "<strong>Changed:</strong>"
+msgstr "<strong>تغيّر:</strong>"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid ""
+"<strong>Not applied.</strong> This plan has not changed the schedule in Odoo.\n"
+"                    Status:"
+msgstr "<strong>لم تُطبَّق.</strong> لم تغيّر هذه الخطة الجدول في Odoo. الحالة:"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "<strong>The schedule in Odoo changed afterwards:</strong>"
+msgstr "<strong>تغيّر الجدول في Odoo بعد ذلك:</strong>"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid ""
+"<strong>What if only, not applicable.</strong> These results assume extra "
+"working time that is not in the Odoo calendar. They cannot be proposed or "
+"applied."
+msgstr "<strong>افتراض «ماذا لو» فقط، غير قابل للتطبيق.</strong> تفترض هذه النتائج وقت عمل إضافيًا غير موجود في تقويم Odoo، ولا يمكن اقتراحها أو تطبيقها."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "A booking or time off changed on one of the work centers."
+msgstr "تغيّر حجز أو إجازة في أحد مراكز العمل."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/adapter.py:0
+msgid "A component of %s is still a draft. Confirm the order."
+msgstr "أحد مكونات %s ما زال مسودة. أكّد الأمر."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/run.py:0
+msgid "A finished simulation run is immutable."
+msgstr "لا يمكن تعديل عملية محاكاة منتهية."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "A fixed rule, not a search. Better plans may exist."
+msgstr "قاعدة ثابتة وليست بحثًا. قد توجد خطط أفضل."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "A larger limit in this comparison does not help."
+msgstr "لا يفيد رفع الحد أكثر في هذه المقارنة."
+
+#. module: shift_rescue
+#: model:ir.model.constraint,message:shift_rescue.constraint_shift_rescue_period_period_order
+msgid "A period must end after it starts."
+msgstr "يجب أن تنتهي الفترة بعد بدايتها."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "A plan must be decided by someone other than its planner."
+msgstr "يجب أن يبتّ في الخطة شخص غير الذي أعدّها."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "A planner can start a new revision with the current schedule."
+msgstr "يمكن للمخطط أن يبدأ نسخة معدّلة جديدة وفق الجدول الحالي."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid ""
+"A simple rule for comparison: same stations, later slots, no change limit. "
+"It is not Odoo's planner."
+msgstr "قاعدة بسيطة للمقارنة: المحطات نفسها ومواعيد لاحقة دون حد للتغييرات. وهي ليست مخطط Odoo."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/guard.py:0
+msgid "A station is being booked right now."
+msgstr "يجري الآن حجز إحدى المحطات."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "A supervisor applies it next."
+msgstr "الخطوة التالية: يطبقها أحد المشرفين."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "A supervisor decides next."
+msgstr "الخطوة التالية: قرار أحد المشرفين."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/adapter.py:0
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "Activate %s to work on this scenario."
+msgstr "فعّل الشركة %s للعمل على هذا السيناريو."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/inputs.xml:0
+msgid "Add another stop"
+msgstr "إضافة توقف آخر"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/adapter.py:0
+msgid "Add at least one planned work order."
+msgstr "أضف أمر عمل مخططًا واحدًا على الأقل."
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.view_scenario_form
+msgid ""
+"Add other stations that stop, or extra working time to try\n"
+"                               out. A comparison with extra time is a what-if and cannot be proposed."
+msgstr "أضف محطات أخرى متوقفة، أو وقت عمل إضافيًا لتجربته. المقارنة التي تتضمن وقتًا إضافيًا هي افتراض «ماذا لو» ولا يمكن اقتراحها."
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__mrp_routing_workcenter__rescue_policy__native
+msgid "All alternatives of the work center"
+msgstr "جميع بدائل مركز العمل"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.xml:0
+msgid "All days"
+msgstr "كل الأيام"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/adapter.py:0
+msgid "All selected work has started, so nothing is left to plan."
+msgstr "بدأ تنفيذ كل العمل المحدد، فلم يبقَ ما يمكن تخطيطه."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/adapter.py:0
+msgid "All work orders must belong to %s."
+msgstr "يجب أن تكون جميع أوامر العمل تابعة لشركة %s."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "Allow %s more changes to get a working plan."
+msgstr "ارفع حد التغييرات بمقدار %s للحصول على خطة قابلة للتنفيذ."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "Allow one more change to get a working plan."
+msgstr "اسمح بتغيير واحد إضافي للحصول على خطة قابلة للتنفيذ."
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_mrp_routing_workcenter__rescue_center_ids
+msgid "Allowed recovery stations"
+msgstr "المحطات المسموح بها للاستعادة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Already started and kept as it is: %s."
+msgstr "بدأ تنفيذه ويبقى كما هو: %s."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "Already started, so it stays."
+msgstr "بدأ تنفيذها، لذلك تبقى في مكانها."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/inputs.js:0
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_period__kind__stop
+msgid "Also unavailable"
+msgstr "غير متاحة أيضًا"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "An order deadline changed."
+msgstr "تغيّر الموعد النهائي لأحد الأوامر."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/native.py:0
+msgid "Another booking changed."
+msgstr "تغيّر حجز آخر."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/native.py:0
+msgid "Another booking overlaps %s."
+msgstr "يتداخل حجز آخر مع %s."
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_scenario__state__applied
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Applied"
+msgstr "مُطبَّقة"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__applied_at
+msgid "Applied at"
+msgstr "وقت التطبيق"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__applied_by_id
+msgid "Applied by"
+msgstr "طبّقها"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__result
+msgid "Applied result"
+msgstr "نتيجة التطبيق"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Applied, but the schedule in Odoo changed afterwards."
+msgstr "طُبّقت الخطة، لكن الجدول في Odoo تغيّر بعد ذلك."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Applied. %s operations have new slots in Odoo."
+msgstr "تم التطبيق. عدد العمليات ذات المواعيد الجديدة في Odoo: %s."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Applied. 1 operation has a new slot in Odoo."
+msgstr "تم التطبيق. لعملية واحدة موعد جديد في Odoo."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "Apply to Odoo"
+msgstr "تطبيق في Odoo"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "Approve plan"
+msgstr "اعتماد الخطة"
+
+#. module: shift_rescue
+#: model:res.groups,comment:shift_rescue.group_supervisor
+msgid "Approve, reject and apply plans proposed by someone else."
+msgstr "اعتماد الخطط التي اقترحها شخص آخر أو رفضها أو تطبيقها."
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_scenario__state__approved
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Approved"
+msgstr "معتمدة"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__approved_digest
+msgid "Approved Digest"
+msgstr "بصمة الخطة المعتمدة"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__approved_at
+msgid "Approved at"
+msgstr "وقت الاعتماد"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__approved_by_id
+msgid "Approved by"
+msgstr "اعتمدها"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Approved by %(name)s, %(time)s."
+msgstr "اعتمدها %(name)s، %(time)s."
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.view_shift_rescue_impact_form
+msgid "Assess impact"
+msgstr "تقييم الأثر"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid ""
+"At least %(late)s of delay remain in any plan with up to %(limit)s changes."
+msgstr "يبقى تأخير لا يقل عن %(late)s في أي خطة حدّها %(limit)s من التغييرات."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "At least %s orders will be late in any plan with this limit."
+msgstr "الحد الأدنى لعدد الأوامر المتأخرة في أي خطة ضمن هذا الحد: %s."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "At least 1 order will be late in any plan with this limit."
+msgstr "سيتأخر أمر واحد على الأقل في أي خطة ضمن هذا الحد."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/run.py:0
+msgid "At most %s changes"
+msgstr "حد التغييرات %s"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/run.py:0
+msgid "Audit events are immutable."
+msgstr "لا يمكن تعديل أحداث سجل التدقيق."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/run.py:0
+msgid "Audit events are kept as evidence."
+msgstr "تُحفظ أحداث سجل التدقيق كدليل."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/run.py:0
+msgid "Audit events are written by ShiftRescue only."
+msgstr "يكتب ShiftRescue وحده أحداث سجل التدقيق."
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__event_ids
+#: model_terms:ir.ui.view,arch_db:shift_rescue.view_scenario_form
+msgid "Audit trail"
+msgstr "سجل التدقيق"
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_scenario__state__submitted
+#: model_terms:ir.ui.view,arch_db:shift_rescue.view_scenario_search
+msgid "Awaiting approval"
+msgstr "بانتظار الاعتماد"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "Back"
+msgstr "رجوع"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/outlook.xml:0
+msgid "Before"
+msgstr "قبل"
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_candidate__status__feasible
+msgid "Best found, not proven"
+msgstr "أفضل ما وُجد، غير مثبت"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.view_scenario_form
+msgid "Binding A stopped for a motor repair"
+msgstr "توقفت محطة التجليد أ لإصلاح المحرك"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.js:0
+msgid "Booked"
+msgstr "محجوزة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "By %(name)s, %(time)s. Quantities and reservations are unchanged."
+msgstr "بواسطة %(name)s، %(time)s. لم تتغير الكميات ولا الحجوزات."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/operations.xml:0
+msgid "Can move"
+msgstr "قابلة للنقل"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_run__candidate_ids
+msgid "Candidate"
+msgstr "خطة مرشحة"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/run.py:0
+msgid "Candidates are created by a simulation run."
+msgstr "تُنشأ الخطط المرشحة من خلال عملية محاكاة."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/run.py:0
+msgid "Candidates are immutable."
+msgstr "لا يمكن تعديل الخطط المرشحة."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/run.py:0
+msgid "Candidates are kept as evidence."
+msgstr "تُحفظ الخطط المرشحة كدليل."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "Cannot start before its material is available."
+msgstr "لا يمكن أن تبدأ قبل توفر موادها."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid ", then "
+msgstr "، ثم "
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "Chain: %(cause)s, then %(steps)s."
+msgstr "تسلسل الأسباب: %(cause)s، ثم %(steps)s."
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_candidate__change_limit
+msgid "Change Limit"
+msgstr "حد التغييرات"
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_candidate__kind__search
+msgid "Change limit"
+msgstr "حد التغييرات"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/operations.xml:0
+#: code:addons/shift_rescue/static/src/workspace/timeline.xml:0
+msgid "Changed"
+msgstr "تغيّرت"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/operations.xml:0
+msgid "Changed only"
+msgstr "المتغيرة فقط"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_candidate__changes
+msgid "Changed operations"
+msgstr "العمليات المتغيرة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Choose a change limit to compare a planned recovery."
+msgstr "اختر حدًا للتغييرات لمقارنة خطة استعادة."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "Choose a plan from the latest comparison."
+msgstr "اختر خطة من أحدث مقارنة."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/adapter.py:0
+msgid "Choose a planning window between one slot and 14 days."
+msgstr "اختر نافذة تخطيط بين فترة زمنية واحدة و14 يومًا."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/inputs.xml:0
+msgid "Choose a station"
+msgstr "اختر محطة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/draft.js:0
+msgid "Choose a station in every row, or remove the row."
+msgstr "اختر محطة في كل صف أو احذف الصف."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "Choose an option with a plan to propose it."
+msgstr "اختر خيارًا يتضمن خطة لاقتراحه."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "Choose one of your active companies."
+msgstr "اختر إحدى شركاتك المفعّلة."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/impact_wizard.py:0
+msgid "Choose records from the current company only."
+msgstr "اختر سجلات من الشركة الحالية فقط."
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.view_shift_rescue_impact_form
+msgid "Close"
+msgstr "إغلاق"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.js:0
+msgid "Closed"
+msgstr "خارج الدوام"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/operations.xml:0
+msgid "Commitment"
+msgstr "الالتزام"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_candidate__company_id
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_event__company_id
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_line__company_id
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_period__company_id
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_run__company_id
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__company_id
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Company"
+msgstr "الشركة"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "Compare between 0 and 250 changes."
+msgstr "قارن بين 0 و250 تغييرًا."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/inputs.xml:0
+msgid "Compare schedules"
+msgstr "مقارنة الجداول"
+
+#. module: shift_rescue
+#: model:res.groups,comment:shift_rescue.group_planner
+msgid "Compare schedules and propose one of them."
+msgstr "مقارنة الجداول واقتراح أحدها."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/inputs.xml:0
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__max_changes
+msgid "Compare up to (changes)"
+msgstr "أقصى عدد للتغييرات"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "Compare without extra time"
+msgstr "المقارنة دون وقت إضافي"
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_scenario__state__simulated
+msgid "Compared"
+msgstr "تمت المقارنة"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_run__limits
+msgid "Compared change limits"
+msgstr "حدود التغيير التي قورنت"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Comparing schedules."
+msgstr "تجري مقارنة الجداول."
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.view_scenario_form
+msgid "Comparison"
+msgstr "المقارنة"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "Comparison finished."
+msgstr "اكتملت المقارنة."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Comparison finished. %s"
+msgstr "اكتملت المقارنة. %s"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/inputs.xml:0
+msgid "Comparison inputs"
+msgstr "مدخلات المقارنة"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "Comparison requested."
+msgstr "طُلبت المقارنة."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/adapter.py:0
+msgid "Confirm and plan these orders first: %s."
+msgstr "أكّد هذه الأوامر وخطّطها أولًا: %s."
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_candidate__engine__cpsat
+msgid "Constraint solver (OR-Tools CP-SAT)"
+msgstr "محلل القيود (OR-Tools CP-SAT)"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_candidate__create_uid
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_event__create_uid
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_guard__create_uid
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_impact__create_uid
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_line__create_uid
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_period__create_uid
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_run__create_uid
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__create_uid
+msgid "Created by"
+msgstr "أنشأه"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_candidate__create_date
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_event__create_date
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_guard__create_date
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_impact__create_date
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_line__create_date
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_period__create_date
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_run__create_date
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__create_date
+msgid "Created on"
+msgstr "تاريخ الإنشاء"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__run_id
+msgid "Current run"
+msgstr "عملية المحاكاة الحالية"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.xml:0
+msgid "Day"
+msgstr "اليوم"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__decision_note
+#: model_terms:ir.ui.view,arch_db:shift_rescue.view_scenario_form
+msgid "Decision"
+msgstr "القرار"
+
+#. module: shift_rescue
+#. odoo-javascript
+#. odoo-python
+#: code:addons/shift_rescue/models/run.py:0
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_candidate__kind__baseline
+msgid "Delay in place"
+msgstr "التأخير دون نقل"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Delaying work in place does not fit in this window."
+msgstr "لا تتسع هذه النافذة لتأخير العمل على محطاته."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/adapter.py:0
+msgid "Dependencies outside the selected orders are not supported: %s."
+msgstr "الارتباطات بعمليات خارج الأوامر المحددة غير مدعومة: %s."
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_event__details
+msgid "Details"
+msgstr "التفاصيل"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_candidate__digest
+msgid "Digest"
+msgstr "البصمة"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/impact_wizard.py:0
+msgid "Direct overlaps (%s)"
+msgstr "تداخلات مباشرة (%s)"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_mrp_routing_workcenter__display_name
+#: model:ir.model.fields,field_description:shift_rescue.field_mrp_workcenter__display_name
+#: model:ir.model.fields,field_description:shift_rescue.field_mrp_workorder__display_name
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_adapter__display_name
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_candidate__display_name
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_event__display_name
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_guard__display_name
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_impact__display_name
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_line__display_name
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_native__display_name
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_period__display_name
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_run__display_name
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.view_scenario_form
+msgid "Disruption"
+msgstr "التعطل"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Does not fit"
+msgstr "لا يتسع الوقت"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/impact_wizard.py:0
+msgid "Downstream at risk (%s)"
+msgstr "عمليات لاحقة معرضة للخطر (%s)"
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_scenario__state__draft
+msgid "Draft"
+msgstr "مسودة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.xml:0
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Due"
+msgstr "الاستحقاق"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/outlook.js:0
+msgid "Due %(due)s, planned finish %(finish)s"
+msgstr "الاستحقاق %(due)s، الانتهاء المخطط %(finish)s"
+
+#. module: shift_rescue
+#: model:ir.model.fields,help:shift_rescue.field_mrp_routing_workcenter__rescue_center_ids
+msgid "Each one must also be an alternative of the operation's work center."
+msgstr "يجب أن يكون كل منها بديلًا أيضًا لمركز عمل العملية."
+
+#. module: shift_rescue
+#: model:ir.model.constraint,message:shift_rescue.constraint_shift_rescue_line_workorder_unique
+msgid "Each work order can be added once."
+msgstr "يمكن إضافة كل أمر عمل مرة واحدة فقط."
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_candidate__elapsed_ms
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_run__elapsed_ms
+msgid "Elapsed (ms)"
+msgstr "المدة المنقضية (مللي ثانية)"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_line__date_finished
+msgid "End"
+msgstr "النهاية"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.xml:0
+msgid "Ends late"
+msgstr "تنتهي متأخرة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/draft.js:0
+msgid "Enter a whole number of changes from 0 to %s."
+msgstr "أدخل عددًا صحيحًا للتغييرات من 0 إلى %s."
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_run__error
+msgid "Error"
+msgstr "خطأ"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/draft.js:0
+msgid "Every period must end after it starts."
+msgstr "يجب أن تنتهي كل فترة بعد بدايتها."
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_candidate__engine__exact
+msgid "Exhaustive search"
+msgstr "بحث شامل"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_impact__summary
+msgid "Exposure within selection"
+msgstr "مدى التعرض ضمن التحديد"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.xml:0
+msgid "Extra time, assumed"
+msgstr "وقت إضافي مفترض"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Extra working time, assumed for a comparison only:"
+msgstr "وقت عمل إضافي مفترض لأغراض المقارنة فقط:"
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_run__status__failed
+msgid "Failed"
+msgstr "فشلت"
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_run__status__done
+msgid "Finished"
+msgstr "منتهية"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_run__finished_at
+msgid "Finished At"
+msgstr "وقت الانتهاء"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/impact_wizard.py:0
+msgid "Finished or cancelled operations excluded (%s)"
+msgstr "عمليات منتهية أو ملغاة مستبعدة (%s)"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.xml:0
+msgid "Fixed"
+msgstr "ثابتة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Fixed policy, not a search"
+msgstr "قاعدة ثابتة وليست بحثًا"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__revision_of_id
+msgid "Follows"
+msgstr "تتبع"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Follows %s."
+msgstr "تتبع %s."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/inputs.xml:0
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_period__date_start
+msgid "From"
+msgstr "من"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_candidate__bounded
+msgid "Has a proven bound"
+msgstr "له حد أدنى مثبت"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "Hide equal results"
+msgstr "إخفاء النتائج المتساوية"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "History"
+msgstr "السجل"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "How this was calculated"
+msgstr "كيف حُسبت النتيجة"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_mrp_routing_workcenter__id
+#: model:ir.model.fields,field_description:shift_rescue.field_mrp_workcenter__id
+#: model:ir.model.fields,field_description:shift_rescue.field_mrp_workorder__id
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_adapter__id
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_candidate__id
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_event__id
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_guard__id
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_impact__id
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_line__id
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_native__id
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_period__id
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_run__id
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/impact_wizard.py:0
+msgid "In progress, manual review (%s)"
+msgstr "قيد التنفيذ، تتطلب مراجعة يدوية (%s)"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_candidate__checked
+msgid "Independently checked"
+msgstr "تم التحقق منها بشكل مستقل"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_event__input_version
+msgid "Input Version"
+msgstr "إصدار المدخلات"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_run__fingerprint
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Input version"
+msgstr "إصدار المدخلات"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "Inputs changed after the comparison."
+msgstr "تغيّرت المدخلات بعد المقارنة."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "Its material arrives after the original start."
+msgstr "تصل موادها بعد موعد البداية الأصلي."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "Its original slot falls in the outage."
+msgstr "يقع موعدها الأصلي ضمن فترة التوقف."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "Its original slot is no longer available."
+msgstr "لم يعد موعدها الأصلي متاحًا."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/operations.xml:0
+msgid "Keep slot"
+msgstr "إبقاء الموعد"
+
+#. module: shift_rescue
+#: model:ir.model.fields,help:shift_rescue.field_shift_rescue_line__locked
+msgid "Keep this operation exactly where it is."
+msgstr "إبقاء هذه العملية في مكانها تمامًا."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "Keeps its original slot."
+msgstr "تحتفظ بموعدها الأصلي."
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_candidate__kind
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_period__kind
+msgid "Kind"
+msgstr "النوع"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "Largest number of operations that may change"
+msgstr "أكبر عدد من العمليات يمكن أن يتغير"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_candidate__write_uid
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_event__write_uid
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_guard__write_uid
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_impact__write_uid
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_line__write_uid
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_period__write_uid
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_run__write_uid
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_candidate__write_date
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_event__write_date
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_guard__write_date
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_impact__write_date
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_line__write_date
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_period__write_date
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_run__write_date
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__write_date
+msgid "Last Updated on"
+msgstr "آخر تحديث في"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/outlook.js:0
+msgid "Late"
+msgstr "متأخر"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_candidate__late_minutes
+msgid "Late Minutes"
+msgstr "دقائق التأخير"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_candidate__late_orders
+msgid "Late Orders"
+msgstr "الأوامر المتأخرة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/inputs.xml:0
+msgid "Limits above 12 are compared in even steps, not one by one."
+msgstr "تُقارن الحدود الأعلى من 12 على خطوات متساوية، وليس واحدًا تلو الآخر."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "Loading the recovery..."
+msgstr "جارٍ تحميل خطة الاستعادة..."
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_candidate__engine__local
+msgid "Local search"
+msgstr "بحث موضعي"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/operations.js:0
+#: code:addons/shift_rescue/static/src/workspace/operations.xml:0
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_line__locked
+msgid "Locked"
+msgstr "مقفلة"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "Locked commitment, so it stays."
+msgstr "التزام مقفل، لذلك تبقى في مكانها."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/impact_wizard.py:0
+msgid "Manufacturing access is required."
+msgstr "يلزم توفر صلاحية التصنيع."
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_run__max_changes
+msgid "Max Changes"
+msgstr "الحد الأقصى للتغييرات"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_event__message
+msgid "Message"
+msgstr "الرسالة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "Minutes late"
+msgstr "دقائق التأخير"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__period_ids
+msgid "More stops and assumptions"
+msgstr "توقفات وافتراضات أخرى"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.view_scenario_form
+msgid "More stops and what-if"
+msgstr "توقفات أخرى وافتراضات «ماذا لو»"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid ""
+"Moving %s operations keeps all orders on time. Fewer moves were not ruled "
+"out."
+msgstr "تبقى جميع الأوامر في موعدها عند نقل هذا العدد من العمليات: %s. لم يُستبعد وجود حل بعدد أقل."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "Moving it improves the plan."
+msgstr "يؤدي نقلها إلى تحسين الخطة."
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/native.py:0
+msgid "Native check failed, nothing was applied. %s"
+msgstr "لم ينجح التحقق في Odoo، ولم يُطبَّق أي شيء. %s"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_event__new_state
+msgid "New State"
+msgstr "الحالة الجديدة"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "New slot"
+msgstr "الموعد الجديد"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.xml:0
+msgid "Next day"
+msgstr "اليوم التالي"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "Next trade-off"
+msgstr "الخيار التالي"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "No answer found"
+msgstr "لم يُعثر على إجابة"
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_candidate__status__unknown
+msgid "No answer within the limit"
+msgstr "لا إجابة ضمن حد البحث"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "No comparison has been made yet. These are the current slots."
+msgstr "لم تُجرَ أي مقارنة بعد. هذه هي المواعيد الحالية."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "No comparison."
+msgstr "لا توجد مقارنة."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "No on-time plan was found with up to %(limit)s changes: %(late)s."
+msgstr "لم يُعثر على خطة تحافظ على المواعيد بحد أقصى %(limit)s من التغييرات: %(late)s."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "No operation has to move. All orders are on time."
+msgstr "لا حاجة إلى نقل أي عملية. جميع الأوامر في موعدها."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/inputs.xml:0
+msgid "No outage"
+msgstr "لا يوجد توقف"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "No outage is set. The current schedule is compared as it is."
+msgstr "لم يُحدَّد أي توقف. تُجرى المقارنة على الجدول الحالي كما هو."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/operations.xml:0
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "No plan"
+msgstr "لا توجد خطة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "No plan exists"
+msgstr "لا توجد خطة ممكنة"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "No plan has been proposed yet. These are the original slots."
+msgstr "لم تُقترح أي خطة بعد. هذه هي المواعيد الأصلية."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "No recovery is selected"
+msgstr "لم تُحدَّد أي خطة استعادة"
+
+#. module: shift_rescue
+#: model_terms:ir.actions.act_window,help:shift_rescue.action_scenarios
+msgid "No recovery scenario yet"
+msgstr "لا يوجد سيناريو استعادة بعد"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/operations.xml:0
+msgid "No work orders yet. Add them in the scenario details."
+msgstr "لا توجد أوامر عمل بعد. أضفها في تفاصيل السيناريو."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "No working plan exists with up to %s changes."
+msgstr "لا توجد خطة قابلة للتنفيذ بحد أقصى %s من التغييرات."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid ""
+"No working plan exists within this limit. This is proven for this window."
+msgstr "لا توجد خطة قابلة للتنفيذ ضمن هذا الحد. هذا مثبت لهذه النافذة."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "No working plan was found with up to %s changes."
+msgstr "لم يُعثر على خطة قابلة للتنفيذ بحد أقصى %s من التغييرات."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/outlook.js:0
+msgid "No working time"
+msgstr "لا يوجد وقت عمل"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_run__node_limit
+msgid "Node Limit"
+msgstr "حد عقد البحث"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/impact_wizard.py:0
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "None"
+msgstr "لا يوجد"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "None needed. All orders are on time."
+msgstr "لا حاجة إلى ذلك. جميع الأوامر في موعدها."
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_scenario__state__failed
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Not applied"
+msgstr "غير مطبقة"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "Not applied, the plan is out of date. %s"
+msgstr "لم تُطبَّق لأن الخطة لم تعد محدّثة. %s"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Not applied. Odoo could not store the plan."
+msgstr "لم تُطبَّق. تعذّر على Odoo حفظ الخطة."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Not applied. The schedule changed after this plan was made."
+msgstr "لم تُطبَّق. تغيّر الجدول بعد إعداد هذه الخطة."
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Not approved"
+msgstr "غير معتمدة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.xml:0
+msgid "Not changed"
+msgstr "لم تتغير"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Not known"
+msgstr "غير معروف"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Not planned"
+msgstr "غير مخططة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "Not proven best"
+msgstr "لم يثبت أنها الأفضل"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/operations.js:0
+msgid "Not selected"
+msgstr "غير محددة"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "Not selected for change, so it stays."
+msgstr "لم تُحدَّد للتغيير، لذلك تبقى في مكانها."
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Not yet"
+msgstr "ليس بعد"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Nothing was changed in Odoo."
+msgstr "لم يتغير أي شيء في Odoo."
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_run__number
+msgid "Number"
+msgstr "الرقم"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "Odoo could not store the plan. Every change was undone."
+msgstr "تعذّر على Odoo حفظ الخطة. تم التراجع عن كل التغييرات."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Odoo is not changed until you apply it."
+msgstr "لا يتغير شيء في Odoo حتى تطبقها."
+
+#. module: shift_rescue
+#: model:ir.model.fields,help:shift_rescue.field_shift_rescue_candidate__reproducible
+msgid "Off when the wall clock ended the search."
+msgstr "غير مفعّل إذا انتهى البحث بسبب حد الوقت."
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_event__old_state
+msgid "Old State"
+msgstr "الحالة السابقة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/outlook.js:0
+msgid "On time"
+msgstr "في الموعد"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "On time,"
+msgstr "في الموعد، متبقٍ"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "On time, no time to spare"
+msgstr "في الموعد، دون وقت متبقٍ"
+
+#. module: shift_rescue
+#: model:ir.model.constraint,message:shift_rescue.constraint_shift_rescue_guard_center_unique
+msgid "One guard per work center."
+msgstr "حارس واحد لكل مركز عمل."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid ""
+"One more change brings late orders from %(old)s to %(new)s and saves "
+"%(saved)s late minutes."
+msgstr "بتغيير واحد إضافي ينخفض عدد الأوامر المتأخرة من %(old)s إلى %(new)s، ويقل التأخير بمقدار %(saved)s دقيقة."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "Only a recovery planner can compare schedules."
+msgstr "يمكن لمخطط الاستعادة فقط مقارنة الجداول."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "Only a recovery planner can propose a plan."
+msgstr "يمكن لمخطط الاستعادة فقط اقتراح خطة."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "Only a recovery planner can start a recovery."
+msgstr "يمكن لمخطط الاستعادة فقط بدء خطة استعادة."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "Only a recovery planner can start a revision."
+msgstr "يمكن لمخطط الاستعادة فقط بدء نسخة معدّلة."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "Only a recovery supervisor can decide on a plan."
+msgstr "يمكن لمشرف الاستعادة فقط البتّ في الخطة."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/impact_wizard.py:0
+msgid ""
+"Only selected work orders were assessed. Existing schedules are unchanged."
+msgstr "شمل التقييم أوامر العمل المحددة فقط. لم تتغير الجداول الحالية."
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__mrp_routing_workcenter__rescue_policy__listed
+msgid "Only the listed work centers"
+msgstr "مراكز العمل المدرجة فقط"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/inputs.py:0
+msgid "Only the station, the kind and the times can be edited."
+msgstr "يمكن تعديل المحطة والنوع والأوقات فقط."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/inputs.py:0
+msgid "Only the work order and its lock can be edited."
+msgstr "يمكن تعديل أمر العمل وقفله فقط."
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.view_scenario_search
+msgid "Open"
+msgstr "مفتوحة"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.view_scenario_form
+#: model_terms:ir.ui.view,arch_db:shift_rescue.view_scenario_list
+msgid "Open comparison"
+msgstr "فتح المقارنة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid ""
+"Open one from the list, or select planned work orders in Manufacturing and "
+"choose Plan a recovery."
+msgstr "افتح خطة من القائمة، أو حدّد أوامر عمل مخططة في تطبيق التصنيع واختر «تخطيط استعادة»."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/operations.xml:0
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Operation"
+msgstr "العملية"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/operations.xml:0
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Operations"
+msgstr "العمليات"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_line__production_id
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Order"
+msgstr "الأمر"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/operations.xml:0
+msgid "Order due"
+msgstr "استحقاق الأمر"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/outlook.xml:0
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Orders"
+msgstr "الأوامر"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "Orders late"
+msgstr "الأوامر المتأخرة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.xml:0
+msgid "Original"
+msgstr "الأصلي"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.xml:0
+msgid "Original and proposed schedule"
+msgstr "الجدول الأصلي والمقترح"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/operations.xml:0
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Original slot"
+msgstr "الموعد الأصلي"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Original slot only. Choose an option with a plan to see its new slot."
+msgstr "الموعد الأصلي فقط. اختر خيارًا يتضمن خطة لعرض الموعد الجديد."
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_scenario__state__stale
+msgid "Out of date"
+msgstr "لم تعد محدّثة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.xml:0
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Outage"
+msgstr "التوقف"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.js:0
+msgid "Outage %s"
+msgstr "توقف %s"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_impact__ends_at
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__outage_end
+msgid "Outage ends"
+msgstr "نهاية التوقف"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/impact_wizard.py:0
+#: model_terms:ir.ui.view,arch_db:shift_rescue.view_shift_rescue_impact_form
+msgid "Outage impact"
+msgstr "أثر التوقف"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_impact__starts_at
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__outage_start
+msgid "Outage starts"
+msgstr "بداية التوقف"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/native.py:0
+msgid "Outage, %s"
+msgstr "توقف، %s"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_candidate__plan
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Plan"
+msgstr "الخطة"
+
+#. module: shift_rescue
+#: model:ir.actions.server,name:shift_rescue.action_workorder_recovery
+#: model_terms:ir.ui.view,arch_db:shift_rescue.view_shift_rescue_impact_form
+msgid "Plan a recovery"
+msgstr "تخطيط استعادة"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "Plan applied."
+msgstr "طُبّقت الخطة."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "Plan applied. %s operations changed."
+msgstr "طُبّقت الخطة. عدد العمليات المتغيرة: %s."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "Plan approved."
+msgstr "اعتُمدت الخطة."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Plan approved. It is not applied yet."
+msgstr "اعتُمدت الخطة، ولم تُطبَّق بعد."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "Plan proposed."
+msgstr "اقتُرحت الخطة."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Plan proposed. A supervisor decides next."
+msgstr "اقتُرحت الخطة. الخطوة التالية: قرار أحد المشرفين."
+
+#. module: shift_rescue
+#. odoo-javascript
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Plan rejected."
+msgstr "رُفضت الخطة."
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Planned finish"
+msgstr "الانتهاء المخطط"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/outlook.xml:0
+msgid "Planned work as a share of the available time in the planning window."
+msgstr "العمل المخطط كنسبة من الوقت المتاح ضمن نافذة التخطيط."
+
+#. module: shift_rescue
+#: model:res.groups,name:shift_rescue.group_planner
+msgid "Planner"
+msgstr "مخطط"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.xml:0
+msgid "Previous day"
+msgstr "اليوم السابق"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "Print handover"
+msgstr "طباعة التسليم"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Product"
+msgstr "المنتج"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "Progress or quantity of %s changed."
+msgstr "تغيّر تقدم %s أو كميتها."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "Propose this plan"
+msgstr "اقتراح هذه الخطة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.xml:0
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Proposed"
+msgstr "المقترح"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__submitted_at
+msgid "Proposed at"
+msgstr "وقت الاقتراح"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__submitted_by_id
+msgid "Proposed by"
+msgstr "اقترحها"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Proposed by %(name)s, %(time)s."
+msgstr "اقترحها %(name)s، %(time)s."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__candidate_id
+msgid "Proposed plan"
+msgstr "الخطة المقترحة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/operations.xml:0
+msgid "Proposed slot"
+msgstr "الموعد المقترح"
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_candidate__status__optimal
+msgid "Proven best in this window"
+msgstr "مثبت أنها الأفضل ضمن هذه النافذة"
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_candidate__status__infeasible
+msgid "Proven impossible"
+msgstr "مثبت أنه غير ممكن"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_candidate__bound_late_minutes
+msgid "Proven minimum of late minutes"
+msgstr "الحد الأدنى المثبت لدقائق التأخير"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_candidate__bound_late_orders
+msgid "Proven minimum of late orders"
+msgstr "الحد الأدنى المثبت للأوامر المتأخرة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Proven: no plan with this limit does better."
+msgstr "مثبت: لا توجد خطة أفضل ضمن هذا الحد."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid ""
+"Proven: no plan with this limit is less late. Fewer changes may be possible."
+msgstr "مثبت: لا توجد خطة أقل تأخيرًا ضمن هذا الحد. قد يكون عدد أقل من التغييرات ممكنًا."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/native.py:0
+msgid "Quantities, reservations or progress changed."
+msgstr "تغيّرت الكميات أو الحجوزات أو مستوى التقدم."
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_run__status__queued
+msgid "Queued"
+msgstr "في الانتظار"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid ""
+"Raise the search limit in the scenario details, or select fewer work orders."
+msgstr "ارفع حد البحث في تفاصيل السيناريو، أو حدّد عددًا أقل من أوامر العمل."
+
+#. module: shift_rescue
+#: model:res.groups,comment:shift_rescue.group_viewer
+msgid "Read recovery scenarios and their results. No native access is added."
+msgstr "قراءة سيناريوهات الاستعادة ونتائجها، دون إضافة صلاحيات أخرى في Odoo."
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__reason
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Reason"
+msgstr "السبب"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "Reason for the approver"
+msgstr "السبب المقدَّم للمعتمِد"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Recovery comparison"
+msgstr "مقارنة خطط الاستعادة"
+
+#. module: shift_rescue
+#: model:ir.actions.report,name:shift_rescue.action_report_handover
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Recovery handover"
+msgstr "تسليم خطة الاستعادة"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.view_scenario_form
+msgid "Recovery scenario"
+msgstr "سيناريو الاستعادة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+#: model:ir.actions.act_window,name:shift_rescue.action_scenarios
+#: model_terms:ir.ui.view,arch_db:shift_rescue.view_scenario_list
+msgid "Recovery scenarios"
+msgstr "سيناريوهات الاستعادة"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_mrp_routing_workcenter__rescue_policy
+msgid "Recovery stations"
+msgstr "محطات الاستعادة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "Refresh"
+msgstr "تحديث"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Refreshed."
+msgstr "تم التحديث."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "Reject"
+msgstr "رفض"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "Reject plan"
+msgstr "رفض الخطة"
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_scenario__state__rejected
+msgid "Rejected"
+msgstr "مرفوضة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Rejected."
+msgstr "مرفوضة."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/inputs.xml:0
+msgid "Remove"
+msgstr "حذف"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/adapter.py:0
+msgid "Remove finished or cancelled work orders: %s."
+msgstr "استبعد أوامر العمل المنتهية أو الملغاة: %s."
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_candidate__reproducible
+msgid "Reproducible"
+msgstr "قابلة للتكرار"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_run__requested_by_id
+msgid "Requested By"
+msgstr "طلبها"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Result"
+msgstr "النتيجة"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_guard__revision
+msgid "Revision"
+msgstr "النسخة"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_candidate__run_id
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_event__run_id
+msgid "Run"
+msgstr "عملية المحاكاة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/operations.xml:0
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Same slot"
+msgstr "الموعد نفسه"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_event__scenario_id
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_line__scenario_id
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_period__scenario_id
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_run__scenario_id
+msgid "Scenario"
+msgstr "السيناريو"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "Scenario details"
+msgstr "تفاصيل السيناريو"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "Scenarios are kept as evidence. Reject them instead."
+msgstr "تُحفظ السيناريوهات كدليل. ارفضها بدلًا من حذفها."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "Schedule"
+msgstr "الجدول"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.xml:0
+msgid "Schedule display"
+msgstr "عرض الجدول"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_candidate__engine
+msgid "Search method"
+msgstr "طريقة البحث"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_candidate__nodes
+msgid "Search nodes"
+msgstr "عقد البحث"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__node_limit
+msgid "Search nodes per limit"
+msgstr "عقد البحث لكل حد"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Search status:"
+msgstr "حالة البحث:"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__time_limit
+msgid "Search time (s)"
+msgstr "مدة البحث (ثانية)"
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_run__status__running
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_scenario__state__queued
+msgid "Searching"
+msgstr "جارٍ البحث"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/progress.js:0
+msgid "Searching for plans with up to %s changes."
+msgstr "يجري البحث عن خطط بحد أقصى %s من التغييرات."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.xml:0
+msgid "Select a bar to see why it is there. The arrow keys move between bars."
+msgstr "حدّد شريطًا لمعرفة سبب وجوده في مكانه. استخدم مفاتيح الأسهم للتنقل بين الأشرطة."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/impact_wizard.py:0
+msgid "Select at most 128 work orders for an impact scan."
+msgstr "حدّد 128 أمر عمل كحد أقصى لفحص الأثر."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/impact_wizard.py:0
+msgid "Select between 1 and 128 work orders."
+msgstr "حدّد ما بين 1 و128 أمر عمل."
+
+#. module: shift_rescue
+#: model_terms:ir.actions.act_window,help:shift_rescue.action_scenarios
+msgid ""
+"Select planned work orders in Manufacturing, then choose\n"
+"               <b>Plan a recovery</b> in the Actions menu."
+msgstr "حدّد أوامر عمل مخططة في تطبيق التصنيع، ثم اختر <b>تخطيط استعادة</b> من قائمة الإجراءات."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "Select work orders of one company."
+msgstr "حدّد أوامر عمل تابعة لشركة واحدة."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "Set both the start and the end of the outage."
+msgstr "حدّد بداية التوقف ونهايته معًا."
+
+#. module: shift_rescue
+#: model:ir.ui.menu,name:shift_rescue.menu_root
+#: model:res.groups.privilege,name:shift_rescue.privilege_shift_rescue
+msgid "ShiftRescue"
+msgstr "ShiftRescue"
+
+#. module: shift_rescue
+#: model:ir.model,name:shift_rescue.model_shift_rescue_event
+msgid "ShiftRescue audit event"
+msgstr "حدث تدقيق في ShiftRescue"
+
+#. module: shift_rescue
+#: model:ir.model,name:shift_rescue.model_shift_rescue_native
+msgid "ShiftRescue native schedule writer"
+msgstr "كاتب الجدول الأصلي في ShiftRescue"
+
+#. module: shift_rescue
+#: model:ir.model,name:shift_rescue.model_shift_rescue_impact
+msgid "ShiftRescue outage impact assessment"
+msgstr "تقييم أثر التوقف في ShiftRescue"
+
+#. module: shift_rescue
+#: model:ir.model,name:shift_rescue.model_shift_rescue_candidate
+msgid "ShiftRescue recovery candidate"
+msgstr "خطة استعادة مرشحة في ShiftRescue"
+
+#. module: shift_rescue
+#: model:ir.model,name:shift_rescue.model_shift_rescue_scenario
+msgid "ShiftRescue recovery scenario"
+msgstr "سيناريو استعادة في ShiftRescue"
+
+#. module: shift_rescue
+#: model:ir.model,name:shift_rescue.model_shift_rescue_line
+msgid "ShiftRescue selected work order"
+msgstr "أمر عمل محدد في ShiftRescue"
+
+#. module: shift_rescue
+#: model:ir.model,name:shift_rescue.model_shift_rescue_run
+msgid "ShiftRescue simulation run"
+msgstr "عملية محاكاة في ShiftRescue"
+
+#. module: shift_rescue
+#: model:ir.model,name:shift_rescue.model_shift_rescue_adapter
+msgid "ShiftRescue snapshot adapter"
+msgstr "محوّل لقطة البيانات في ShiftRescue"
+
+#. module: shift_rescue
+#: model:ir.model,name:shift_rescue.model_shift_rescue_period
+msgid "ShiftRescue stop or assumption"
+msgstr "توقف أو افتراض في ShiftRescue"
+
+#. module: shift_rescue
+#: model:ir.model,name:shift_rescue.model_shift_rescue_guard
+msgid "ShiftRescue work center guard"
+msgstr "حارس مركز العمل في ShiftRescue"
+
+#. module: shift_rescue
+#: model:ir.actions.act_window,name:shift_rescue.action_shift_rescue_impact
+msgid "ShiftRescue · Outage impact"
+msgstr "ShiftRescue · أثر التوقف"
+
+#. module: shift_rescue
+#: model:ir.actions.server,name:shift_rescue.cron_process_runs_ir_actions_server
+msgid "ShiftRescue: process schedule searches"
+msgstr "ShiftRescue: معالجة عمليات البحث عن الجداول"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/outlook.xml:0
+msgid "Show all orders"
+msgstr "عرض كل الأوامر"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "Show equal results"
+msgstr "عرض النتائج المتساوية"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/outlook.xml:0
+msgid "Show fewer orders"
+msgstr "عرض أوامر أقل"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.xml:0
+msgid "Show original slots"
+msgstr "عرض المواعيد الأصلية"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "Show the proposed plan"
+msgstr "عرض الخطة المقترحة"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__run_ids
+msgid "Simulation runs"
+msgstr "عمليات المحاكاة"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/run.py:0
+msgid "Simulation runs are created by the planner action."
+msgstr "تُنشأ عمليات المحاكاة عندما يطلب المخطط المقارنة."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/run.py:0
+msgid "Simulation runs are kept as evidence."
+msgstr "تُحفظ عمليات المحاكاة كدليل."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/run.py:0
+msgid "Simulation runs cannot be edited."
+msgstr "لا يمكن تعديل عمليات المحاكاة."
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_run__snapshot
+msgid "Snapshot"
+msgstr "لقطة البيانات"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid ""
+"Someone is changing these work orders right now. Try again in a moment."
+msgstr "يعدّل شخص ما أوامر العمل هذه الآن. حاول مرة أخرى بعد قليل."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Something went wrong. Nothing was changed. Try again."
+msgstr "حدث خطأ ما. لم يتغير أي شيء. حاول مرة أخرى."
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_line__date_start
+msgid "Start"
+msgstr "البداية"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "Start a new revision"
+msgstr "بدء نسخة معدّلة جديدة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Start a new revision to plan with the current schedule."
+msgstr "ابدأ نسخة معدّلة جديدة للتخطيط وفق الجدول الحالي."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/operations.js:0
+msgid "Started"
+msgstr "بدأت"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_run__started_at
+msgid "Started At"
+msgstr "وقت البدء"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.js:0
+msgid "Started work"
+msgstr "عمل بدأ تنفيذه"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "Starts as soon as %s ends."
+msgstr "تبدأ فور انتهاء %s."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "Starts when the station is available again."
+msgstr "تبدأ عندما تصبح المحطة متاحة من جديد."
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__state
+msgid "State"
+msgstr "الحالة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/inputs.xml:0
+#: code:addons/shift_rescue/static/src/workspace/outlook.xml:0
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_line__workcenter_id
+msgid "Station"
+msgstr "المحطة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/outlook.xml:0
+msgid "Station load"
+msgstr "عبء المحطات"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_candidate__status
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_run__status
+#: model_terms:ir.ui.view,arch_db:shift_rescue.view_scenario_search
+msgid "Status"
+msgstr "الحالة"
+
+#. module: shift_rescue
+#: model:res.groups,name:shift_rescue.group_supervisor
+msgid "Supervisor"
+msgstr "مشرف"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "The approved plan does not match its record."
+msgstr "الخطة المعتمدة لا تطابق سجلها."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/adapter.py:0
+msgid ""
+"The calendar booking of %s does not match its dates. Replan its order first."
+msgstr "لا يطابق حجز التقويم الخاص بالعملية %s مواعيدها. أعد تخطيط الأمر التابع لها أولًا."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "The connection is back."
+msgstr "عاد الاتصال."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid ""
+"The connection was lost before Odoo answered. Check the status above before "
+"you try again."
+msgstr "انقطع الاتصال قبل أن يستجيب Odoo. راجع الحالة أعلاه قبل المحاولة مرة أخرى."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "The connection was lost. Check it and try again."
+msgstr "انقطع الاتصال. تحقق منه وحاول مرة أخرى."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid ""
+"The connection was lost. What you see may be out of date. Trying again."
+msgstr "انقطع الاتصال. قد لا يكون المعروض محدّثًا. تجري إعادة المحاولة."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid ""
+"The current schedule does not work with this outage, so something has to "
+"move."
+msgstr "لا يمكن تنفيذ الجدول الحالي مع هذا التوقف، لذلك لا بد من نقل بعض العمل."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/adapter.py:0
+msgid ""
+"The deadline of %s must be a whole minute inside or after the planning "
+"window."
+msgstr "يجب أن يكون الموعد النهائي للأمر %s بدقيقة كاملة داخل نافذة التخطيط أو بعدها."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/adapter.py:0
+msgid "The extra time of %s lies outside the planning window."
+msgstr "يقع الوقت الإضافي للمحطة %s خارج نافذة التخطيط."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/inputs.xml:0
+msgid "The inputs changed. Compare again before you propose a plan."
+msgstr "تغيّرت المدخلات. أجرِ المقارنة مرة أخرى قبل اقتراح خطة."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "The material date of %s changed."
+msgstr "تغيّر تاريخ توفر مواد %s."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/native.py:0
+msgid "The outage is not protected."
+msgstr "فترة التوقف غير محمية."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/adapter.py:0
+msgid "The outage lies outside the planning window."
+msgstr "يقع التوقف خارج نافذة التخطيط."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/impact_wizard.py:0
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "The outage must end after it starts."
+msgstr "يجب أن ينتهي التوقف بعد بدايته."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid ""
+"The plan cannot be proposed, because these hours are not in the Odoo "
+"calendar."
+msgstr "لا يمكن اقتراح الخطة لأن هذه الساعات غير موجودة في تقويم Odoo."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "The plan on your screen is not the proposed one. Refresh."
+msgstr "الخطة المعروضة على شاشتك ليست الخطة المقترحة. حدّث الصفحة."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "The planned start of %s has already passed."
+msgstr "مضى موعد البداية المخطط للعملية %s."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "The planning data changed."
+msgstr "تغيّرت بيانات التخطيط."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/inputs.js:0
+msgid "The planning window grows to %s, so that the extra time counts."
+msgstr "تتوسع نافذة التخطيط لتصبح %s كي يُحتسب الوقت الإضافي."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "The planning window must end after it starts."
+msgstr "يجب أن تنتهي نافذة التخطيط بعد بدايتها."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "The proposed plan is shown."
+msgstr "الخطة المقترحة معروضة الآن."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/native.py:0
+msgid "The schedule changed during this request."
+msgstr "تغيّر الجدول أثناء تنفيذ هذا الطلب."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "The search ended without a comparison."
+msgstr "انتهى البحث دون نتيجة للمقارنة."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/run.py:0
+msgid "The search failed. The server log has the details."
+msgstr "فشل البحث. التفاصيل موجودة في سجل الخادم."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/run.py:0
+msgid "The search process was interrupted. Run it again."
+msgstr "توقفت عملية البحث قبل اكتمالها. شغّلها مرة أخرى."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid ""
+"The search stopped at its limit without an answer. A plan may still exist."
+msgstr "توقف البحث عند حده دون إجابة. قد توجد خطة مع ذلك."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/progress.js:0
+msgid "The search stops after %s s at the latest."
+msgstr "يتوقف البحث بعد %s ثانية كحد أقصى."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/run.py:0
+msgid "The search was stopped at its resource limit."
+msgstr "أُوقف البحث عند بلوغ حد الموارد."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/adapter.py:0
+msgid ""
+"The selected orders contain %(count)s open work orders. Compare at most "
+"%(most)s at a time."
+msgstr "عدد أوامر العمل المفتوحة في الأوامر المحددة: %(count)s. الحد الأقصى للمقارنة في المرة الواحدة: %(most)s."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/progress.js:0
+msgid ""
+"The server has not started it yet. If this lasts, ask your administrator to "
+"check the scheduled actions."
+msgstr "لم يبدأ الخادم البحث بعد. إذا استمر ذلك، فاطلب من المسؤول مراجعة الإجراءات المجدولة."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/native.py:0
+msgid "The station is unavailable during %s."
+msgstr "المحطة غير متاحة أثناء %s."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "The status or options of %s changed."
+msgstr "تغيّرت حالة %s أو خياراتها."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "These fields change only through the review steps: %s."
+msgstr "لا تتغير هذه الحقول إلا من خلال خطوات المراجعة: %s."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "These inputs cannot be compared: %s."
+msgstr "لا يمكن مقارنة هذه المدخلات: %s."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "These results assume extra working time: %s."
+msgstr "تفترض هذه النتائج وقت عمل إضافيًا: %s."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid ""
+"This comparison assumes extra working time that is not in the calendar. Add "
+"it to the working hours in Odoo, remove the assumption and compare again."
+msgstr "تفترض هذه المقارنة وقت عمل إضافيًا غير موجود في التقويم. أضفه إلى ساعات العمل في Odoo، ثم احذف الافتراض وأجرِ المقارنة مرة أخرى."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "This comparison is incomplete."
+msgstr "هذه المقارنة غير مكتملة."
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "This is a fixed comparison policy, not a search result."
+msgstr "هذه قاعدة ثابتة للمقارنة وليست نتيجة بحث."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "This is a what-if, so it cannot be proposed."
+msgstr "هذا افتراض «ماذا لو»، لذلك لا يمكن اقتراحه."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "This operation is fixed and keeps its slot."
+msgstr "هذه العملية ثابتة وتحتفظ بموعدها."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "This option has no valid plan to propose."
+msgstr "لا يتضمن هذا الخيار خطة صالحة للاقتراح."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "This plan changes nothing, so there is nothing to approve."
+msgstr "لا تغيّر هذه الخطة شيئًا، فلا يوجد ما يحتاج إلى اعتماد."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid ""
+"This plan is valid, but not proven best. A longer search may find a better "
+"one."
+msgstr "هذه الخطة صالحة، لكن لم يثبت أنها الأفضل. قد يعثر بحث أطول على خطة أفضل."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "This plan was already applied. Nothing was changed again."
+msgstr "سبق تطبيق هذه الخطة. لم يتغير أي شيء مرة أخرى."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "This recovery could not be loaded"
+msgstr "تعذّر تحميل خطة الاستعادة هذه"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/progress.js:0
+msgid "This takes longer than expected. The server may be busy."
+msgstr "يستغرق هذا وقتًا أطول من المتوقع. قد يكون الخادم مشغولًا."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/outlook.js:0
+msgid "Tight"
+msgstr "هامش ضيق"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/outlook.xml:0
+msgid "Tight means on time, but with less than 30 minutes to spare."
+msgstr "«هامش ضيق» يعني في الموعد، لكن الوقت المتبقي أقل من 30 دقيقة."
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.view_scenario_form
+msgid "Time"
+msgstr "الوقت"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__step_minutes
+msgid "Time grid"
+msgstr "الشبكة الزمنية"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_run__time_limit
+msgid "Time limit (s)"
+msgstr "حد الوقت (ثانية)"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.js:0
+msgid "Time off"
+msgstr "إجازة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Times are in %(zone)s. The plant works in %(plant)s."
+msgstr "الأوقات بتوقيت %(zone)s. يعمل المصنع بتوقيت %(plant)s."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Times are in %s."
+msgstr "الأوقات بتوقيت %s."
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Timezone of all times"
+msgstr "المنطقة الزمنية لجميع الأوقات"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid ""
+"To use them, add the hours to the working time of the station in Odoo. Then "
+"remove the extra time here and compare again."
+msgstr "لاستخدامها، أضف الساعات إلى وقت عمل المحطة في Odoo، ثم احذف الوقت الإضافي هنا وأجرِ المقارنة مرة أخرى."
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_candidate__drift
+msgid "Total start shift (min)"
+msgstr "إجمالي إزاحة البداية (دقيقة)"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "Try again"
+msgstr "المحاولة مرة أخرى"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/inputs.xml:0
+msgid "Try extra working time"
+msgstr "تجربة وقت عمل إضافي"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/inputs.py:0
+msgid "Two stops of %s overlap. Enter them as one."
+msgstr "يتداخل توقفان للمحطة %s. أدخلهما كتوقف واحد."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/inputs.xml:0
+msgid "Unavailable station"
+msgstr "المحطة غير المتاحة"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_impact__center_id
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__workcenter_id
+msgid "Unavailable work center"
+msgstr "مركز العمل غير المتاح"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/impact_wizard.py:0
+msgid "Undated active operations (%s)"
+msgstr "عمليات نشطة دون تاريخ (%s)"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/inputs.xml:0
+msgid "Undo edits"
+msgstr "التراجع عن التعديلات"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/inputs.xml:0
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_period__date_end
+msgid "Until"
+msgstr "حتى"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Up to %(limit)s changes cannot keep all orders on time: %(late)s."
+msgstr "لا يمكن إبقاء جميع الأوامر في موعدها بحد أقصى %(limit)s من التغييرات: %(late)s."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Up to %s changes"
+msgstr "حد التغييرات: %s"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "Up to 1 change"
+msgstr "حد التغييرات: 1"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "Use at most 500,000 search nodes per limit and 120 seconds."
+msgstr "استخدم 500,000 عقدة بحث لكل حد و120 ثانية كحد أقصى."
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_event__user_id
+msgid "User"
+msgstr "المستخدم"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_run__what_if
+msgid "Uses assumptions"
+msgstr "يعتمد على افتراضات"
+
+#. module: shift_rescue
+#: model:res.groups,name:shift_rescue.group_viewer
+msgid "Viewer"
+msgstr "مطّلع"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/progress.js:0
+msgid "Waiting for the search to start."
+msgstr "بانتظار بدء البحث."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "Waits for %s to free the station."
+msgstr "تنتظر أن تُخلي %s المحطة."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/operations.xml:0
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "What if"
+msgstr "ماذا لو"
+
+#. module: shift_rescue
+#: model:ir.model.fields.selection,name:shift_rescue.selection__shift_rescue_period__kind__extra
+msgid "What if it worked extra time"
+msgstr "ماذا لو عملت وقتًا إضافيًا"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/inputs.js:0
+msgid "What if this station worked extra time"
+msgstr "ماذا لو عملت هذه المحطة وقتًا إضافيًا"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.js:0
+msgid "What if: extra time %s"
+msgstr "ماذا لو: وقت إضافي %s"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "What should the planner change?"
+msgstr "ما الذي ينبغي للمخطط تغييره؟"
+
+#. module: shift_rescue
+#: model:ir.model.fields,help:shift_rescue.field_mrp_routing_workcenter__rescue_policy
+msgid "Which work centers ShiftRescue may propose besides the planned one."
+msgstr "مراكز العمل التي يمكن لـ ShiftRescue اقتراحها إلى جانب المركز المخطط."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/operations.xml:0
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "Why"
+msgstr "السبب"
+
+#. module: shift_rescue
+#: model:ir.model.fields,help:shift_rescue.field_shift_rescue_scenario__reason
+msgid "Why this recovery is needed. Shown to the approver."
+msgstr "سبب الحاجة إلى خطة الاستعادة هذه. يظهر للمعتمِد."
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__horizon_end
+msgid "Window ends"
+msgstr "نهاية النافذة"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__horizon_start
+msgid "Window starts"
+msgstr "بداية النافذة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/outlook.xml:0
+msgid "With this plan"
+msgstr "مع هذه الخطة"
+
+#. module: shift_rescue
+#: model:ir.model,name:shift_rescue.model_mrp_workcenter
+msgid "Work Center"
+msgstr "مركز العمل"
+
+#. module: shift_rescue
+#: model:ir.model,name:shift_rescue.model_mrp_routing_workcenter
+msgid "Work Center Usage"
+msgstr "استخدام مركز العمل"
+
+#. module: shift_rescue
+#: model:ir.model,name:shift_rescue.model_mrp_workorder
+msgid "Work Order"
+msgstr "أمر العمل"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_period__workcenter_id
+msgid "Work center"
+msgstr "مركز العمل"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid ""
+"Work on all of these orders has started or ended, so nothing is left to "
+"plan."
+msgstr "بدأ العمل على جميع هذه الأوامر أو انتهى، فلم يبقَ ما يمكن تخطيطه."
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_line__workorder_id
+msgid "Work order"
+msgstr "أمر العمل"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_impact__workorder_ids
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_scenario__line_ids
+#: model_terms:ir.ui.view,arch_db:shift_rescue.view_scenario_form
+msgid "Work orders"
+msgstr "أوامر العمل"
+
+#. module: shift_rescue
+#: model:ir.model.fields,field_description:shift_rescue.field_shift_rescue_guard__workcenter_id
+msgid "Workcenter"
+msgstr "مركز العمل"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "Working hours changed."
+msgstr "تغيّرت ساعات العمل."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "Write a short reason for the approver."
+msgstr "اكتب سببًا موجزًا للمعتمِد."
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/scenario.py:0
+msgid "Write a short reason for the planner."
+msgstr "اكتب سببًا موجزًا للمخطط."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/progress.xml:0
+msgid "You can leave this page. The result is kept."
+msgstr "يمكنك مغادرة هذه الصفحة. ستُحفظ النتيجة."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.xml:0
+msgid "You cannot open this recovery"
+msgstr "لا يمكنك فتح خطة الاستعادة هذه"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "You prepared this plan, so another supervisor has to decide."
+msgstr "أنت من أعدّ هذه الخطة، لذلك يجب أن يتخذ القرار مشرف آخر."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.xml:0
+msgid "Zoom in"
+msgstr "تكبير"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.xml:0
+msgid "Zoom out"
+msgstr "تصغير"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "a blocked station"
+msgstr "محطة محجوبة"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "a station stop"
+msgstr "توقف محطة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "all orders on time"
+msgstr "جميع الأوامر في موعدها"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.js:0
+msgid "changed"
+msgstr "تغيّرت"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "ended by the time limit, so a repeat can give another plan"
+msgstr "انتهى البحث بسبب حد الوقت، لذلك قد يعطي التكرار خطة أخرى"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.js:0
+msgid "fixed"
+msgstr "ثابتة"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "input version %(version)s from %(time)s"
+msgstr "إصدار المدخلات %(version)s بتاريخ %(time)s"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "late material"
+msgstr "تأخر المواد"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "min late"
+msgstr "دقيقة تأخير"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "min to spare"
+msgstr "دقيقة"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "minutes late in total."
+msgstr "دقيقة تأخير في المجموع."
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.js:0
+msgid "moves away"
+msgstr "تُنقل من هنا"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/outlook.js:0
+msgid "no time to spare"
+msgstr "دون وقت متبقٍ"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "of"
+msgstr "من"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/operations.js:0
+msgid "on time"
+msgstr "في الموعد"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "operations changed,"
+msgstr "عمليات تغيّرت،"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.js:0
+msgid "order %s min late"
+msgstr "الأمر متأخر %s دقيقة"
+
+#. module: shift_rescue
+#: model_terms:ir.ui.view,arch_db:shift_rescue.report_handover_page
+msgid "orders late,"
+msgstr "أوامر متأخرة،"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.js:0
+msgid "original slot"
+msgstr "الموعد الأصلي"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/timeline.js:0
+msgid "proposed slot"
+msgstr "الموعد المقترح"
+
+#. module: shift_rescue
+#. odoo-python
+#: code:addons/shift_rescue/models/workspace.py:0
+msgid "the search for a better plan"
+msgstr "البحث عن خطة أفضل"
+
+#. module: shift_rescue
+#. odoo-javascript
+#: code:addons/shift_rescue/static/src/workspace/workspace.js:0
+msgid "window %(period)s, %(step)s-minute grid"
+msgstr "النافذة %(period)s، شبكة زمنية من %(step)s دقيقة"

@@ -4,6 +4,8 @@
 services:
   db:
     image: postgres:17.12-trixie@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
+    # Disposable test databases do not need to survive a power cut. The demo does.
+    command: ["postgres", "-c", "fsync=${SR_FSYNC}"]
     environment:
       POSTGRES_USER: odoo
       POSTGRES_DB: postgres
@@ -19,7 +21,11 @@ services:
       retries: 40
 
   odoo:
-    image: &odoo odoo:19.0-20261215@sha256:0b0bac1f55c6d36fbad228601eba490ba7ac819d8e08eb8c25221675ebc10de7
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    build: &odoo
+      context: .
+      dockerfile: docker/odoo.Dockerfile
     command: ["odoo", "--database=${SR_DATABASE}", "--db-filter=^${SR_DATABASE}$$"]
     environment: &odoo-env
       HOST: db
@@ -47,7 +53,9 @@ services:
 
   # One-off maintenance and test processes share the image and volumes.
   task:
-    image: *odoo
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    build: *odoo
     profiles: [tools]
     environment: *odoo-env
     secrets: [db_password]
@@ -65,6 +73,7 @@ services:
     mem_limit: 2g
 
   gateway:
+    security_opt: ["no-new-privileges:true"]
     image: nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de
     volumes:
       - ./docker/nginx.conf:/etc/nginx/nginx.conf:ro
@@ -77,6 +86,8 @@ services:
     mem_limit: 128m
 
   browser:
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
     build:
       context: .
       dockerfile: docker/browser.Dockerfile

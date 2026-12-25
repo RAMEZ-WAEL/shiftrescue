@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="shift_rescue.Operations">
+        <section class="o_sr_section o_sr_operations">
+            <div class="o_sr_heading">
+                <h2 id="sr_operations">Operations</h2>
+                <span t-if="props.whatIf" class="o_sr_whatif_tag">What if</span>
+                <button t-if="changed.length" type="button" role="checkbox" class="btn btn-link o_sr_check"
+                        data-view="changed_only" t-att-aria-checked="filtered ? 'true' : 'false'" t-on-click="toggleChanged">
+                    <i class="fa" t-att-class="filtered ? 'fa-check-square-o' : 'fa-square-o'" aria-hidden="true"/><span>Changed only</span>
+                </button>
+                <span t-if="changed.length" class="o_sr_quiet" t-esc="count"/>
+            </div>
+            <p t-if="!all.length">No work orders yet. Add them in the scenario details.</p>
+            <table t-else="" role="table" aria-labelledby="sr_operations">
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th role="columnheader" scope="col">Operation</th>
+                        <th role="columnheader" scope="col">Original slot</th>
+                        <th t-if="run" role="columnheader" scope="col">Proposed slot</th>
+                        <th role="columnheader" scope="col">Order due</th>
+                        <th t-if="run" role="columnheader" scope="col">Why</th>
+                        <th role="columnheader" scope="col">Commitment</th>
+                    </tr>
+                </thead>
+                <tbody role="rowgroup">
+                    <tr t-foreach="rows" t-as="row" t-key="row.key" role="row" t-att-data-row="row.key"
+                        t-att-data-workorder="row.workorderId"
+                        t-att-class="{ o_sr_changed: row.changed, o_sr_selected: row.key === props.selected }">
+                        <td role="cell" class="o_sr_cell_name">
+                            <t t-if="row.order">
+                                <a t-if="can.native" t-attf-href="/odoo/mrp.production/{{row.productionId}}"
+                                   t-on-click.stop.prevent="() => props.onOpen('mrp.production', row.productionId)"><bdi t-esc="row.order"/></a>
+                                <bdi t-else="" t-esc="row.order"/>
+                            </t>
+                            <a t-if="can.native" t-attf-href="/odoo/mrp.workorder/{{row.workorderId}}"
+                               t-on-click.stop.prevent="() => props.onOpen('mrp.workorder', row.workorderId)"><bdi t-esc="row.name"/></a>
+                            <bdi t-else="" t-esc="row.name"/>
+                            <span t-if="row.changed" class="o_sr_tag o_sr_tag_changed">Changed</span>
+                        </td>
+                        <td role="cell">
+                            <span class="o_sr_cell_label" aria-hidden="true">Original slot</span>
+                            <span t-esc="row.original"/>
+                        </td>
+                        <td t-if="run" role="cell">
+                            <span class="o_sr_cell_label" aria-hidden="true">Proposed slot</span>
+                            <strong t-if="row.changed" t-esc="row.proposed"/>
+                            <span t-elif="row.proposed">Same slot</span>
+                            <span t-else="">No plan</span>
+                        </td>
+                        <td role="cell">
+                            <span class="o_sr_cell_label" aria-hidden="true">Order due</span>
+                            <span class="text-nowrap" t-esc="row.due"/> <span t-if="row.lateText" class="text-nowrap" t-att-class="row.late ? 'o_sr_late_text' : 'o_sr_quiet'" t-esc="row.lateText"/>
+                        </td>
+                        <td t-if="run" role="cell" class="o_sr_cell_reason">
+                            <t t-if="row.reason">
+                                <span class="o_sr_cell_label" aria-hidden="true">Why</span>
+                                <span t-esc="row.reason"/>
+                                <span t-if="row.root" class="o_sr_root" t-esc="row.root"/>
+                            </t>
+                        </td>
+                        <td role="cell">
+                            <span class="o_sr_cell_label" aria-hidden="true">Commitment</span>
+                            <label t-if="row.line and can.edit and !row.started" class="o_sr_lock">
+                                <input type="checkbox" class="form-check-input" t-att-checked="draft.isLocked(row.line)"
+                                       t-att-disabled="props.busy" t-on-change="(ev) => props.onLock(row.line, ev.target.checked)"/>
+                                <span>Keep slot</span><span class="visually-hidden"><t t-esc="row.order"/> <t t-esc="row.name"/></span>
+                            </label>
+                            <span t-elif="row.fixed or (row.line and row.line.locked)"><i class="fa fa-lock" aria-hidden="true"/> <t t-if="row.fixed" t-esc="row.fixed"/><t t-else="">Locked</t></span>
+                            <span t-else="" class="o_sr_quiet">Can move</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </t>
+</templates>

@@ -1,29 +1,31 @@
 # Verification
 
-Run on 24 December 2026, on one Linux machine. All data is synthetic.
+Run on 25 December 2026, on one Linux machine that also ran other work. All data is synthetic.
 
 ## Revision and environment
 
-- Addon version 19.0.2.0.0
-- Source SHA-256 `586fc0595df3097cbaa4885c9c382137a6f5de9547f95c49d420859648fb8c3c`. It covers every published file except this folder and the README. `tools/verify.py` computes it.
-- Odoo 19.0-20261215 Community, PostgreSQL 17.12, nginx 1.29, Playwright 1.66.1. Digests are pinned in `compose.yaml` and `docker/browser.Dockerfile`.
-- Ruff 0.17.8 and actionlint 1.7.7, pinned by tag
+- Addon version 19.0.3.0.0
+- Source SHA-256 `267069d2982053ccb54bd45eae6ec07989fab8be681f59b1b93f7e40f61a27ac`. It covers every published file except this folder and the README. `tools/verify.py` computes it.
+- Odoo 19.0-20261215 Community, PostgreSQL 17.12, nginx 1.29, OR-Tools 9.15.6755, Playwright 1.66.1, axe-core 4.14.1
+- Images are pinned by digest, Python packages by hash and GitHub Actions by commit
 - Docker 29.10.1, Compose 5.8.1, AMD Ryzen 7 2700X, 23 GiB of memory
 
 ## Result
 
-`make verify` passed in 262 seconds: 135 tests, 67 browser checks, no skips.
+`make verify` passed in 589 seconds: 207 tests, 166 browser checks, no skips.
 
 | Group | Count |
 | --- | ---: |
-| Engine tests, including 100 random cases against an exhaustive oracle | 43 |
-| Tests inside Odoo (access 16, apply 15, compare 16, report 9, snapshot 23, wizard 5) | 84 |
-| Transaction tests on independent database connections | 8 |
-| Browser checks in Odoo | 67 |
+| Engine tests, including an exhaustive oracle and 250 operations | 77 |
+| Tests inside Odoo (access 16, apply 15, compare 19, factory 19, report 13, snapshot 23, wizard 5) | 110 |
+| Transaction tests on independent database connections | 20 |
+| Browser checks in Odoo | 166 |
 
-The run also checks 40 scenarios in the offline demo, a clean installation, a second seed, an update and a restart. A suite that runs fewer tests than it defines, or skips one, fails the command.
+The run also covers a clean installation, a second seed, an update, an uninstall, a restart, 40 scenarios in the offline demo and a short benchmark. It upgrades a database of release 19.0.2.0.0 and compares 55 records. A suite that runs fewer tests than it defines, or skips one, fails the command.
 
-[verify.json](evidence/verify.json) holds the raw summary with the name of every browser check. [benchmark.json](evidence/benchmark.json) holds the measurements.
+A browser journey that fails is repeated once, and only if the disk of the machine stood still for more than 10 seconds while it ran. No journey was repeated in this run.
+
+[verify.json](evidence/verify.json) holds the raw summary with the name of every browser check.
 
 ## Release matrix
 
@@ -38,47 +40,42 @@ The run also checks 40 scenarios in the offline demo, a clean installation, a se
 | S07 | Concurrent approvals and applies, repeat, rollback | PASS | `tools/transactions.py`, `test_apply` |
 | S08 | Roles, direct writes, ordinary user, two companies, report access | PASS | `test_access`, `test_report`, access journey |
 | S09 | Browser journey, stale refusal, narrow screen, accessibility, PDF | PASS | `tests_browser/` |
-| S10 | Benchmark against a baseline, explicit limits, no search in a web request | PASS | Table below, `test_compare` |
+| S10 | Benchmark against a baseline, explicit limits, no search in a web request | PASS | [Benchmark](benchmark.md), `test_compare` |
 | S11 | Lint, test discovery, version pins, CI definition, local execution | PASS | `make verify` |
 | S11 | Hosted CI | NOT RUN | The repository has not been published |
 | S12 | Extract the archive, then demo and verify on new ports and volumes | Recorded outside | `rehearsal.json` beside the archive, written by `make rehearse` |
 
 An archive cannot contain the result of its own rehearsal, so S12 has no status here.
 
-## Benchmark
+Added in this release:
 
-Python 3.14.10, AMD Ryzen 7 2700X Eight-Core Processor, 60000 nodes per limit, median of 3
+| Requirement | Status | Evidence |
+| --- | --- | --- |
+| Booking during an apply or just before its commit | PASS | `tools/transactions.py`, with two counterexamples |
+| Upgrade from 19.0.2.0.0, old plan readable, new plan applied | PASS | `run_upgrade` in `tools/verify.py` |
+| Several stops, maintenance, material shortage, station speed, started work, conflicting deadlines | PASS | `test_factory` on native records |
+| 250 operations within the limits for time and memory | PASS | `tests/`, `run_scale` in `tools/verify.py`, [benchmark](benchmark.md) |
+| axe-core without violations in 16 states | PASS | `tests_browser/` |
+| Arabic, right-to-left layout, dark palette, 390 px width | PASS | languages and layout journeys |
 
-| Case | Method | Limit | Status | Late orders | Late min | Changes | Nodes | ms |
-| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| Notebook case, 6 operations | Delay in place | - | policy | 1 | 90 | 2 | 0 | - |
-| Notebook case, 6 operations | Search | 2 | optimal | 1 | 60 | 2 | 51 | 0.6 |
-| Notebook case, 6 operations | Search | 3 | optimal | 0 | 0 | 3 | 44 | 0.4 |
-| Notebook case, 6 operations | Search | 4 | optimal | 0 | 0 | 3 | 44 | 0.4 |
-| 12 operations | Delay in place | - | policy | 1 | 90 | 4 | 0 | - |
-| 12 operations | Search | 2 | infeasible | - | - | - | 35 | 1.3 |
-| 12 operations | Search | 4 | optimal | 1 | 90 | 4 | 15430 | 161.4 |
-| 12 operations | Search | 6 | optimal | 1 | 15 | 6 | 25026 | 131.4 |
-| 12 operations | Search | 8 | feasible | 1 | 15 | 6 | 38714 | 217.5 |
-| 20 operations | Delay in place | - | policy | 3 | 90 | 9 | 0 | - |
-| 20 operations | Search | 4 | unknown | - | - | - | 35000 | 429.7 |
-| 20 operations | Search | 8 | feasible | 2 | 45 | 8 | 54352 | 633.3 |
-| 20 operations | Search | 12 | feasible | 0 | 0 | 10 | 40297 | 340.5 |
-| 32 operations | Delay in place | - | policy | 4 | 165 | 15 | 0 | - |
-| 32 operations | Search | 4 | unknown | - | - | - | 35000 | 455.7 |
-| 32 operations | Search | 8 | unknown | - | - | - | 35000 | 474.7 |
-| 32 operations | Search | 12 | unknown | - | - | - | 35000 | 501.1 |
-| 32 operations | Search | 16 | feasible | 3 | 150 | 14 | 60000 | 856.7 |
+## Odoo side by size
 
-*Delay in place* keeps every station and starts work later. It is a simple policy for comparison, not Odoo's planner, and it has no change limit. *Feasible* means best found, not proven. *Unknown* means the search stopped without a plan, so one may still exist.
+Synthetic print shop, one run. Queries are exact. Times vary with the load of the machine.
 
-The search is weak at tight limits on large selections. With 32 operations it found nothing up to 12 changes.
+| Operations | Snapshot queries | ms | Page queries | ms | Approve queries | ms | Apply queries | ms |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 32 | 41 | 85 | 24 | 52 | 48 | 60 | 146 | 298 |
+| 248 | 41 | 176 | 16 | 132 | 48 | 255 | 154 | 715 |
+
+`make verify` fails when a step needs more queries than its fixed limit.
 
 ## Not covered
 
-- An axe-core scan and a screen reader test were not run. The browser checks cover names, target size, contrast, visible focus, keyboard use and overflow.
-- Dark mode, right-to-left layout and other languages were not tested.
-- The failed, connection-lost and own-proposal screens have no browser check. The server rules behind failed applies and own proposals are tested in Odoo.
+- No session with a real screen reader took place. Accessible names, roles and live regions are checked by axe-core and in the accessibility tree.
+- axe-core checks the recovery page, not Odoo's own menu bar around it.
+- Odoo Community has no dark theme. The dark check adds a dark palette in a test database. Enterprise's theme was not tested.
+- The Arabic text has not been reviewed by a second person.
+- CI has never run on GitHub.
 - No production data, real plant or load with many simultaneous users was tested.
 
 ## Repeat it
@@ -89,3 +86,5 @@ make verify
 make package
 make rehearse
 ```
+
+The upgrade check needs the archive of release 19.0.2.0.0 in `releases/19.0.2.0.0/`. Without it, `make verify` prints *NOT RUN* for that step and continues.

@@ -71,6 +71,19 @@
                                 </list>
                             </field>
                         </page>
+                        <page string="More stops and what-if" name="periods">
+                            <p class="text-muted">Add other stations that stop, or extra working time to try
+                               out. A comparison with extra time is a what-if and cannot be proposed.</p>
+                            <field name="period_ids" readonly="state not in ('draft', 'simulated')">
+                                <list editable="bottom">
+                                    <field name="company_id" column_invisible="True"/>
+                                    <field name="kind"/>
+                                    <field name="workcenter_id" options="{'no_create': True}"/>
+                                    <field name="date_start"/>
+                                    <field name="date_end"/>
+                                </list>
+                            </field>
+                        </page>
                         <page string="Decision" name="decision">
                             <group>
                                 <field name="candidate_id"/>
