@@ -118,6 +118,30 @@ class TestSnapshot(RescueCase):
         self.orders["103"].date_deadline = False
         self.refuse("no deadline")
 
+    def test_overdue_order_can_still_be_planned(self):
+        """An order that was late before the stop must not block the recovery of the others."""
+        self.orders["103"].date_deadline = self.at("06:00")
+        scenario = self.scenario()
+        self.assertEqual(self.due(self.capture(scenario), "103"), -120)
+        run = self.simulate(scenario)
+        self.assertEqual(run.status, "done", run.error)
+        option = self.option(run, 3)
+        self.assertEqual((option.status, option.late_orders), ("optimal", 1))
+        page = scenario.get_workspace()["run"]["candidates"]
+        order = f"mo:{self.orders['103'].id:08d}"
+        shown = next(row for row in page if row["id"] == option.id)["orders"][order]
+        self.assertEqual((shown["risk"], shown["late_minutes"]), ("late", -shown["slack"]))
+        self.assertGreater(shown["late_minutes"], 120)
+
+    def test_deadline_with_seconds_is_accepted(self):
+        """Odoo copies the second at which a sales order was confirmed into the deadline."""
+        exact = self.due(self.capture(self.scenario()), "102")
+        self.orders["102"].date_deadline += timedelta(seconds=42)
+        self.assertEqual(self.due(self.capture(self.scenario()), "102"), exact)
+
+    def due(self, snapshot, order):
+        return snapshot["problem"]["deadlines"][f"mo:{self.orders[order].id:08d}"]
+
     def test_unplanned_order_is_refused(self):
         self.orders["103"].button_unplan()
         self.refuse("not planned yet")

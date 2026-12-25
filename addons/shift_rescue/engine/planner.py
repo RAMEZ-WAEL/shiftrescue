@@ -68,7 +68,8 @@ def _validate(p):
         raise ValueError(f"Use a smaller recovery window, maximum {MAX_OPERATIONS} operations")
     if set(p.deadlines) != {op.order for op in p.operations}:
         raise ValueError("Provide one deadline per production order")
-    if any(type(t) is not int or t < 0 for t in p.deadlines.values()):
+    # A deadline may lie before the window. Such an order is late in every plan.
+    if any(type(t) is not int for t in p.deadlines.values()):
         raise ValueError("Invalid deadline")
 
     def valid(t):

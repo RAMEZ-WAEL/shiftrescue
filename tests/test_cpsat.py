@@ -74,10 +74,25 @@ class OracleTest(unittest.TestCase):
         self.assertGreater(impossible, 100)
         self.assertLess(impossible, 780)
 
+    def test_overdue_orders_at_every_limit(self):
+        rng = random.Random(1226)
+        for case in range(60):
+            p = tiny(rng)
+            p = change(p, deadlines={key: rng.randrange(-6, 5) for key in p.deadlines})
+            search = Search(p, SOLVER)
+            for row in forced(p, range(4)):
+                with self.subTest(case=case, cap=row.limit):
+                    want = brute(p, row.limit)
+                    alone = search.solve(row.limit, 5.0, 30)
+                    self.assertEqual((row.metrics, alone.metrics), (want, want))
+                    self.assertEqual(row.status, "infeasible" if want is None else "optimal")
+
     def test_off_grid_deadlines(self):
         a = Operation("a", "x", Slot("A", 0, 30), (("A", 30), ("B", 45)))
         p = Problem((a,), {"x": 35}, (Slot("A", 0, 60), Slot("B", 0, 60)), (Slot("A", 0, 60),))
         self.assertEqual(solve_cpsat(p, 1, solver_path=SOLVER).metrics, (1, 10, 1, 0))
+        overdue = change(p, deadlines={"x": -7})  # Seven minutes before the window opens.
+        self.assertEqual(solve_cpsat(overdue, 1, solver_path=SOLVER).metrics, (1, 52, 1, 0))
 
 
 class ExactTest(unittest.TestCase):

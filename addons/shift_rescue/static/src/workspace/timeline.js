@@ -144,7 +144,8 @@ export class RescueTimeline extends Component {
                 .map(([begin, end]) => [Math.max(begin, from), Math.min(end, to)]);
             if (!several) {
                 for (const { due } of run.orders) {
-                    if (due <= run.horizon.end) {
+                    // An overdue order would stretch the picture back to its promised day.
+                    if (due >= run.horizon.start && due <= run.horizon.end) {
                         add(inside, due, due);
                     }
                 }

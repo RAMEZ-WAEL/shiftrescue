@@ -2731,14 +2731,6 @@ msgstr ""
 #. module: shift_rescue
 #. odoo-python
 #: code:addons/shift_rescue/models/adapter.py:0
-msgid ""
-"The deadline of %s must be a whole minute inside or after the planning "
-"window."
-msgstr ""
-
-#. module: shift_rescue
-#. odoo-python
-#: code:addons/shift_rescue/models/adapter.py:0
 msgid "The extra time of %s lies outside the planning window."
 msgstr ""
 

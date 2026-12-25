@@ -99,7 +99,7 @@ sequenceDiagram
 | Input | Odoo source |
 | --- | --- |
 | Original slot | `mrp.workorder` dates, checked against its calendar booking |
-| Deadline | `mrp.production.date_deadline`, never a planned finish |
+| Deadline | `mrp.production.date_deadline`, never a planned finish. It may lie in the past. Seconds are dropped, so a late order is never shown as on time |
 | Material release | Reserved moves are ready. Others use the forecast date of their confirmed supply. No dated supply is an error |
 | Eligible stations | Planned center plus native alternatives, narrowed by the operation's **Recovery stations** setting |
 | Duration on another station | Odoo's own calculation, offered only when the value Odoo will store is identical and on the grid |

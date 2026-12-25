@@ -9,6 +9,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "addons" / "shift_rescue"))
 from engine import Operation, Problem, Slot, check_plan, solve
 from engine.sample import shift
+from workloads import tiny
 
 change = dataclasses.replace
 
@@ -191,6 +192,18 @@ class EngineTest(unittest.TestCase):
                 r = solve(p, cap)
                 self.assertEqual(r.metrics, want)
                 self.assertEqual(r.status, 'infeasible' if want is None else 'optimal')
+
+    def test_overdue_orders_against_oracle(self):
+        """A deadline before the window makes the order late in every plan, by its full delay."""
+        rng = random.Random(1225)
+        for case in range(120):
+            p = tiny(rng)
+            p = change(p, deadlines={key: rng.randrange(-6, 5) for key in p.deadlines})
+            for cap in range(4):
+                with self.subTest(case=case, cap=cap):
+                    want, r = brute(p, cap), solve(p, cap)
+                    self.assertEqual(r.metrics, want)
+                    self.assertEqual(r.status, 'infeasible' if want is None else 'optimal')
 
 
 if __name__ == "__main__":

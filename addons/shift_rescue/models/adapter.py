@@ -325,12 +325,9 @@ class ShiftRescueAdapter(models.AbstractModel):
         if not production.date_deadline:
             raise UserError(self.env._(
                 "%s has no deadline. Set the promised date on the order.", production.name))
-        minutes = (production.date_deadline - clock.origin).total_seconds() / 60
-        if minutes < 0 or minutes != int(minutes):
-            raise UserError(self.env._(
-                "The deadline of %s must be a whole minute inside or after the planning window.",
-                production.name))
-        return int(minutes)
+        # Every slot ends on a whole minute, so dropping the seconds changes no verdict.
+        # An order that is already overdue has a negative deadline.
+        return int((production.date_deadline - clock.origin).total_seconds() // 60)
 
     def _release(self, workorder, clock):
         """First grid slot at which every component is reserved, in stock or due in."""
