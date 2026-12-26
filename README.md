@@ -90,7 +90,7 @@ It needs about 100 MB more memory. At 100 and 250 operations the plans are valid
 
 | Page | Content |
 | --- | --- |
-| [Case study](docs/case-study.md) | Four problems and how I solved them |
+| [Case study](docs/case-study.md) | Four problems and how they were solved |
 | [Architecture](docs/architecture.md) | Components, data model, sequence, access |
 | [Algorithm](docs/algorithm.md) | Model, objective, proofs, complexity, alternatives |
 | [Benchmark](docs/benchmark.md) | Both engines, 6 to 250 operations |
@@ -123,7 +123,7 @@ A planner who has to protect an order can:
 - **Lock all operations of that order.** They keep their current slots, so its finish does not change. If the outage hits one of these slots, no plan exists.
 - **Compare another change limit.** The late order can differ between limits.
 
-Limits per order would need a new rule in both searches, the plan checker and the tests. I have not built that yet.
+Limits per order would need a new rule in both searches, the plan checker and the tests. That is not built yet.
 
 ## Repository
 

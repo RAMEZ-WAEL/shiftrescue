@@ -6,9 +6,9 @@ ShiftRescue started as a small scheduler with an Odoo screen. These are the four
 
 The first release searched with a branch and bound in plain Python. On 32 operations it returned *unknown* for limits of 4, 8 and 12 changes. A planner can do nothing with that answer.
 
-**What I tried.** CP-SAT, a local search, a large neighbourhood search and a weighted objective, on seeded workloads with equal time. [The algorithm](algorithm.md#alternatives) has the measurements.
+**What was tried.** CP-SAT, a local search, a large neighbourhood search and a weighted objective, on seeded workloads with equal time. [The algorithm](algorithm.md#alternatives) has the measurements.
 
-**What I chose.** A mix of both. The old search still handles small cases, because it finishes before OR-Tools would have loaded. CP-SAT handles the rest. One proven answer is reused for every other limit it covers.
+**The choice.** A mix of both. The old search still handles small cases, because it finishes before OR-Tools would have loaded. CP-SAT handles the rest. One proven answer is reused for every other limit it covers.
 
 **What surprised me.** CP-SAT sometimes claimed a proof while a better plan existed. The plans it returned were always valid, only the claim was wrong. Two different formulations disagreed, and an evaluation of the exported model without any solver code confirmed it.
 
