@@ -2,15 +2,15 @@
 
 [![verify](https://github.com/RAMEZ-WAEL/shiftrescue/actions/workflows/ci.yml/badge.svg)](https://github.com/RAMEZ-WAEL/shiftrescue/actions/workflows/ci.yml)
 
-**A binder stops for 90 minutes. How many operations have to move to keep every order on time?**
+**An Odoo 19 addon that reschedules work orders after a machine stops, with as few changes as possible.**
 
 **[Try it in the browser](https://ramez-wael.github.io/shiftrescue/examples/ShiftRescue.html)** (no installation, saved results of the same engine) · [the case study](docs/case-study.md) · [what the tests prove](docs/verification.md)
 
-ShiftRescue is an Odoo 19 Community addon for that decision. It reads planned work orders, compares recovery plans under a hard limit on changes, and lets a second person approve and apply one of them to the native schedule.
+Say a binding machine is down for 90 minutes. ShiftRescue reads the planned work orders, compares recovery plans under a limit you set on the number of changes, and lets a second person approve one and apply it to the Odoo schedule.
 
 ![A recovery from the work order list to the applied plan](docs/images/recovery.gif)
 
-## The decision
+## Example
 
 Three notebook orders share two binders and one packing station. Binding A stops from 09:00 to 10:30. Order 101 is locked.
 
@@ -21,11 +21,11 @@ Three notebook orders share two binders and one packing station. Binding A stops
 | 3 | 0 | 0 | 102 takes B at 09:00 and 103, which has slack, moves back |
 | 4 | 0 | 0 | The fourth change is not needed |
 
-The third change moves an order that the outage never touched. That is the trade-off the screen makes visible. Lock order 103 and the on-time option disappears.
+The third change moves an order that the outage never touched. If you lock order 103, the on-time option disappears.
 
 ![Comparison of recovery plans in Odoo](docs/images/compare.png)
 
-These figures come from live Odoo records on synthetic data. They are not business savings.
+The figures come from Odoo records with synthetic data.
 
 ## Run it
 
@@ -60,13 +60,13 @@ The recording at the top is also available [as a video](docs/images/recovery.web
 
 ## What it does
 
-- **Reads real inputs.** Slots, deadlines, also overdue ones, material dates, calendars, other bookings, started work and alternative stations come from Odoo.
+- **Reads its inputs from Odoo.** Slots, deadlines, also overdue ones, material dates, calendars, other bookings, started work and alternative stations.
 - **Handles more than one problem at a time.** Several stations can stop. Locks, maintenance and material shortages count.
-- **Explains itself.** Each move names the constraint that forced it. The page shows station load, the bottleneck and orders at risk.
+- **Gives a reason for each move.** The plan names the constraint that forced it. The page shows station load, the bottleneck and orders at risk.
 - **Tries assumptions.** Extra working time can be tested as a [what-if](docs/images/whatif.png). Such a plan cannot be proposed, because the time is not in the calendar.
 - **Says what is proven.** A plan is *proven best* or *best found, not proven*. A search that ran out of time is never reported as "no plan exists".
 - **Applies all or nothing.** Changed inputs stop the apply. A failure halfway undoes every write. A repeated apply changes nothing.
-- **Holds up against concurrent bookings.** Database triggers make other bookings wait for an open apply, and make an apply notice them.
+- **Copes with other people booking at the same time.** Database triggers make other bookings wait for an open apply, and make an apply notice them.
 
 | Two stops, twelve orders | The same page in Arabic |
 | --- | --- |
@@ -90,7 +90,7 @@ It needs about 100 MB more memory. At 100 and 250 operations the plans are valid
 
 | Page | Content |
 | --- | --- |
-| [Case study](docs/case-study.md) | Four problems that changed the design |
+| [Case study](docs/case-study.md) | Four problems and how I solved them |
 | [Architecture](docs/architecture.md) | Components, data model, sequence, access |
 | [Algorithm](docs/algorithm.md) | Model, objective, proofs, complexity, alternatives |
 | [Benchmark](docs/benchmark.md) | Both engines, 6 to 250 operations |
@@ -106,7 +106,7 @@ It needs about 100 MB more memory. At 100 and 250 operations the plans are valid
 - At most 250 open work orders in a window of up to 14 days, on a grid of 5 to 60 minutes. Without OR-Tools the limit is 32.
 - Large, tight cases often end without a proof. See the benchmark.
 - One comparison covers up to 13 change limits, and 5 above 50 operations. Each limit shares the search time.
-- Proofs from CP-SAT are confirmed by a second search. That is strong evidence, not a certificate.
+- Proofs from CP-SAT are confirmed by a second search. That makes a wrong proof unlikely but does not rule it out.
 - Odoo allows a person to overbook a station after a plan was applied. ShiftRescue reports it and does not prevent it.
 - Odoo already plans around dependencies, alternatives and time off. ShiftRescue does not replace that planner or a commercial scheduling product.
 - Tested on synthetic data only. No factory has used it.
@@ -123,7 +123,7 @@ A planner who has to protect an order can:
 - **Lock all operations of that order.** They keep their current slots, so its finish does not change. If the outage hits one of these slots, no plan exists.
 - **Compare another change limit.** The late order can differ between limits.
 
-Limits per order would need a new rule in both searches, the plan checker and the tests. That is future work, not a setting.
+Limits per order would need a new rule in both searches, the plan checker and the tests. I have not built that yet.
 
 ## Repository
 
@@ -136,11 +136,6 @@ Limits per order would need a new rule in both searches, the plan checker and th
 | `tests` | Engine tests with an independent exhaustive oracle |
 | `tests_browser` | Browser journeys |
 | `tools` | Lifecycle, transactions, upgrade, scale, benchmark, packaging |
-
-## How this was built
-
-
-The design decisions, the measurements and the checks are written down in [docs](docs/), so you can judge the result yourself.
 
 ## Copyright
 
